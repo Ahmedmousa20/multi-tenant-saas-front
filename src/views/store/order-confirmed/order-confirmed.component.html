@@ -1,0 +1,28 @@
+<section class="confirmation-card">
+  <span class="confirmation-icon"><i class="pi pi-check" aria-hidden="true"></i></span>
+  <h1 class="confirmation-title">{{ 'STORE.ORDER_RECEIVED' | translate }}</h1>
+  <p class="confirmation-text">{{ 'STORE.ORDER_RECEIVED_MESSAGE' | translate }}</p>
+
+  <div class="order-number">
+    <span>{{ 'STORE.ORDER_NUMBER' | translate }}</span>
+    <strong id="confirmedOrderNumber" dir="ltr">#{{ orderNumber }}</strong>
+  </div>
+
+  @if (confirmation) {
+    <dl class="confirmation-details">
+      <div>
+        <dt>{{ 'STORE.PRODUCT' | translate }}</dt>
+        <dd>{{ confirmation.product_name }} × {{ confirmation.quantity }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'STORE.TOTAL' | translate }}</dt>
+        <dd>
+          <span dir="ltr">{{ confirmation.total_amount | number: '1.0-2' }}</span>
+          {{ 'STORE.CURRENCY' | translate }}
+        </dd>
+      </div>
+    </dl>
+  }
+
+  <a class="btn primary-btn back-btn" routerLink="/">{{ 'STORE.BACK_TO_STORE' | translate }}</a>
+</section>

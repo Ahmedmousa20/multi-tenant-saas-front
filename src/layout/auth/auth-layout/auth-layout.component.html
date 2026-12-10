@@ -1,0 +1,24 @@
+<section class="auth-page">
+  <header class="container mx-auto px-4 flex justify-end h-[72px] items-center">
+    @if (isArabic) {
+      <button
+        type="button"
+        (click)="changeLanguage(languageEnum.ENGLISH)"
+        class="py-3 text-[var(--color-onyx)] font-medium cursor-pointer text-sm sm:text-base"
+      >
+        English
+      </button>
+    } @else {
+      <button
+        type="button"
+        (click)="changeLanguage(languageEnum.ARABIC)"
+        class="py-3 text-[var(--color-onyx)] font-medium cursor-pointer text-sm sm:text-base"
+      >
+        العربية
+      </button>
+    }
+  </header>
+  <article class="container mx-auto px-4">
+    <router-outlet></router-outlet>
+  </article>
+</section>

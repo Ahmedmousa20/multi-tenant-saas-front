@@ -1,0 +1,40 @@
+@if (isMobile && sidebarVisible) {
+  <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+}
+<aside class="custom-sidebar" [class.is-open]="sidebarVisible">
+  <div>
+    <div class="sidebar-header flex justify-between items-center mb-3">
+      <span class="sidebar-brand truncate">{{ brandName || ('LOGO.APP_TITLE' | translate) }}</span>
+      <button
+        type="button"
+        (click)="closeSidebar()"
+        class="text-[var(--color-white)] cursor-pointer block md:hidden"
+        [attr.aria-label]="'COMMON.CLOSE' | translate"
+      >
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+    <ul class="menu-list px-4 m-0 list-none">
+      @for (item of menuItems; track item.label) {
+        <li>
+          <a
+            [routerLink]="item.routerLink"
+            routerLinkActive="active"
+            (click)="isMobile && closeSidebar()"
+            class="menu-item flex items-center gap-3 cursor-pointer"
+            title="{{ item.label! | translate }}"
+          >
+            <i [class]="item.icon"></i>
+            <span class="flex-1 truncate block">{{ item.label! | translate }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+  <div class="px-3 pb-3">
+    <button type="button" (click)="logout()" class="logout-btn">
+      {{ 'COMMON.LOG_OUT' | translate }}
+      <i class="pi pi-sign-out"></i>
+    </button>
+  </div>
+</aside>

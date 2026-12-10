@@ -1,0 +1,74 @@
+<div class="bg-[var(--bg-soft-gray-main)] p-3 sm:p-6">
+  <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6 mb-6">
+    <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-[var(--color-onyx)]">
+      {{ 'SIDE_MENU.ACCOUNT' | translate }}
+    </h3>
+  </div>
+
+  <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6 max-w-[640px]">
+    <p class="field-hint mb-6">{{ 'ACCOUNT.HINT' | translate }}</p>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 gap-6">
+        <div>
+          <app-geniric-astric labelKey="ACCOUNT.USER_NAME" for="newUserName"></app-geniric-astric>
+          <input
+            fluid="true"
+            id="newUserName"
+            pInputText
+            type="text"
+            dir="ltr"
+            autocomplete="username"
+            autocapitalize="none"
+            formControlName="new_user_name"
+          />
+          <app-validation-messages [control]="newUserNameControl"></app-validation-messages>
+        </div>
+        <div>
+          <label class="label" for="newPassword">{{ 'ACCOUNT.NEW_PASSWORD' | translate }}</label>
+          <p-password
+            inputId="newPassword"
+            formControlName="new_password"
+            autocomplete="new-password"
+            [fluid]="true"
+            [feedback]="false"
+            [toggleMask]="true"
+          />
+          <app-validation-messages [control]="newPasswordControl"></app-validation-messages>
+          <p class="field-hint">{{ 'ACCOUNT.NEW_PASSWORD_HINT' | translate }}</p>
+        </div>
+        <div>
+          <label class="label" for="confirmPassword">{{ 'ACCOUNT.CONFIRM_PASSWORD' | translate }}</label>
+          <p-password
+            inputId="confirmPassword"
+            formControlName="confirm_password"
+            autocomplete="new-password"
+            [fluid]="true"
+            [feedback]="false"
+            [toggleMask]="true"
+          />
+          <app-validation-messages [control]="confirmPasswordControl"></app-validation-messages>
+        </div>
+        <div class="pt-6 border-t border-[var(--border-silver)]">
+          <app-geniric-astric
+            labelKey="ACCOUNT.CURRENT_PASSWORD"
+            for="currentPassword"
+          ></app-geniric-astric>
+          <p-password
+            inputId="currentPassword"
+            formControlName="current_password"
+            autocomplete="current-password"
+            [fluid]="true"
+            [feedback]="false"
+            [toggleMask]="true"
+          />
+          <app-validation-messages [control]="currentPasswordControl"></app-validation-messages>
+        </div>
+      </div>
+      <div class="flex justify-end mt-6">
+        <button type="submit" class="btn primary-btn" [disabled]="saving">
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

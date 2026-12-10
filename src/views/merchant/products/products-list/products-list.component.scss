@@ -1,0 +1,20 @@
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-silver);
+}
+
+.product-thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-smoke);
+  background: var(--bg-gray-light);
+}
+
+.stock-negative {
+  color: var(--color-crimson);
+  font-weight: 600;
+}

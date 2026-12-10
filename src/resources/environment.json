@@ -1,0 +1,8 @@
+{
+  "ENVIRONMENTS_URLS": {
+    "DEV": "/api",
+    "PROD": "/api"
+  },
+  "API_VERSION": "",
+  "BASE_ENVIRONMENT": "DEV"
+}

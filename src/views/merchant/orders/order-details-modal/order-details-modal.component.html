@@ -1,0 +1,107 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-6">
+    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times"></i>
+    </button>
+    <div class="flex items-center gap-3 flex-wrap mb-4">
+      <h3 class="text-[var(--color-charcoal)] font-[600] text-lg sm:text-xl">
+        {{ 'ORDERS.ORDER' | translate }} <span dir="ltr">#{{ order.order_number }}</span>
+      </h3>
+      <p-tag id="orderStatusTag" [severity]="statusSeverity" [value]="statusLabelKey | translate" />
+      <span class="text-sm text-[var(--color-smoke)] ms-auto" dir="ltr">{{
+        order.created_at | date: 'yyyy-MM-dd HH:mm'
+      }}</span>
+    </div>
+
+    <dl class="details-grid">
+      <div>
+        <dt>{{ 'ORDERS.CUSTOMER_NAME' | translate }}</dt>
+        <dd>{{ order.customer_name }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.PHONE' | translate }}</dt>
+        <dd>
+          <a class="phone-link" dir="ltr" [href]="'tel:' + order.phone">{{ order.phone }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.GOVERNORATE' | translate }}</dt>
+        <dd>{{ order.governorate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ORDERS.CITY' | translate }}</dt>
+        <dd>{{ order.city }}</dd>
+      </div>
+      <div class="full-row">
+        <dt>{{ 'ORDERS.ADDRESS' | translate }}</dt>
+        <dd>{{ order.address }}</dd>
+      </div>
+      <div class="full-row">
+        <dt>{{ 'ORDERS.NOTES' | translate }}</dt>
+        <dd>{{ order.notes || '—' }}</dd>
+      </div>
+    </dl>
+
+    <div class="overflow-x-auto mt-6">
+      <table class="lines-table">
+        <thead>
+          <tr>
+            <th>{{ 'ORDERS.PRODUCT' | translate }}</th>
+            <th>{{ 'ORDERS.UNIT_PRICE' | translate }}</th>
+            <th>{{ 'ORDERS.QUANTITY' | translate }}</th>
+            <th>{{ 'ORDERS.LINE_TOTAL' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of order.lines; track line.id) {
+            <tr>
+              <td>{{ line.product_name }}</td>
+              <td>{{ line.unit_price | number: '1.0-2' }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ line.line_total | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">{{ 'ORDERS.TOTAL' | translate }}</td>
+            <td>{{ order.total_amount | number: '1.0-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
+      <label class="label" for="newStatus">{{ 'ORDERS.CHANGE_STATUS' | translate }}</label>
+      <div class="flex items-start gap-4 flex-wrap">
+        <div class="flex-1 min-w-[220px]">
+          <p-select
+            [(ngModel)]="selectedStatus"
+            [options]="statusOptions"
+            optionValue="value"
+            optionLabel="label"
+            inputId="newStatus"
+            [fluid]="true"
+            appendTo="body"
+            placeholder="{{ 'ORDERS.CHOOSE_STATUS' | translate }}"
+          ></p-select>
+          @if (stockHintKey) {
+            <p class="field-hint">{{ stockHintKey | translate }}</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="btn primary-btn"
+          id="changeStatusBtn"
+          [disabled]="!selectedStatus || saving"
+          (click)="changeStatus()"
+        >
+          {{ 'ORDERS.UPDATE_STATUS' | translate }}
+        </button>
+        <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+          {{ 'COMMON.CLOSE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

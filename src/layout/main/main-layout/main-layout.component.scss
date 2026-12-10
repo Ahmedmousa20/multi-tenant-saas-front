@@ -1,0 +1,14 @@
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+
+  @media (min-width: 768px) {
+    width: calc(100% - 256px);
+  }
+
+  .content {
+    flex: 1;
+  }
+}

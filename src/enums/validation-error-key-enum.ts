@@ -1,0 +1,15 @@
+export enum ValidationErrorKeyEnum {
+  REQUIRED = 'required',
+  MIN_LENGTH = 'minlength',
+  MAX_LENGTH = 'maxlength',
+  MIN = 'min',
+  MAX = 'max',
+  EMAIL = 'EMAIL',
+  PASSWORD = 'PASSWORD',
+  PHONE_NUMBER = 'PHONE_NUMBER',
+  SUBDOMAIN = 'SUBDOMAIN',
+  USER_NAME = 'USER_NAME',
+  INTEGER = 'INTEGER',
+  EG_MOBILE = 'EG_MOBILE',
+  PASSWORD_MISMATCH = 'PASSWORD_MISMATCH',
+}

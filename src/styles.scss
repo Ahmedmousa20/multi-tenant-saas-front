@@ -1,0 +1,267 @@
+// Global styles of the application.
+// The reference project gets its buttons, labels and form classes from a shared style package;
+// this product has a neutral identity, so the same class names are defined here.
+
+:root {
+  // text colors
+  --color-onyx: #18181b;
+  --color-charcoal: #27272a;
+  --color-slate: #3f3f46;
+  --color-smoke: #71717a;
+  --color-white: #ffffff;
+  --color-crimson: #b42318;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-info: #1d4ed8;
+  --color-link: #1d4ed8;
+
+  // backgrounds
+  --bg-white: #ffffff;
+  --bg-black: #18181b;
+  --bg-primary: #18181b;
+  --bg-primary-hover: #3f3f46;
+  --bg-soft-gray-main: #fafafa;
+  --bg-gray-light: #f4f4f5;
+  --bg-gray-soft: #e4e4e7;
+  --bg-sidebar: #18181b;
+  --bg-sidebar-active: #3f3f46;
+  --bg-crimson: #b42318;
+  --bg-crimson-hover: #912018;
+
+  // borders
+  --border-silver: #d4d4d8;
+  --border-smoke: #a1a1aa;
+  --border-storm: #71717a;
+  --border-sidebar: #3f3f46;
+
+  --color-sidebar-text: #d4d4d8;
+  --spinner-overlay: rgba(255, 255, 255, 0.6);
+}
+
+// Dark mode: the application runs in dark mode (index.html puts the .app-dark class on <html>).
+// The same class is PrimeNG's darkModeSelector, so its components switch together with these variables.
+.app-dark {
+  color-scheme: dark;
+
+  // text colors
+  --color-onyx: #fafafa;
+  --color-charcoal: #f4f4f5;
+  --color-slate: #d4d4d8;
+  --color-smoke: #a1a1aa;
+  --color-white: #ffffff; // text on primary buttons and the sidebar
+  --color-crimson: #f87171;
+  --color-success: #16a34a;
+  --color-warning: #fbbf24;
+  --color-info: #60a5fa;
+  --color-link: #60a5fa;
+
+  // backgrounds
+  --bg-white: #18181b; // cards, header, dialogs
+  --bg-black: #09090b;
+  --bg-primary: #52525b;
+  --bg-primary-hover: #71717a;
+  --bg-soft-gray-main: #09090b; // page background
+  --bg-gray-light: #27272a;
+  --bg-gray-soft: #3f3f46;
+  --bg-sidebar: #111113;
+  --bg-sidebar-active: #3f3f46;
+  --bg-crimson: #b42318;
+  --bg-crimson-hover: #d92d20;
+
+  // borders
+  --border-silver: #3f3f46;
+  --border-smoke: #52525b;
+  --border-storm: #71717a;
+  --border-sidebar: #27272a;
+
+  --color-sidebar-text: #d4d4d8;
+  --spinner-overlay: rgba(9, 9, 11, 0.6);
+}
+
+html {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Sans', Arial, sans-serif;
+  color: var(--color-onyx);
+  background-color: var(--bg-soft-gray-main);
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.primary-btn,
+.black-btn {
+  background-color: var(--bg-primary);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--bg-primary-hover);
+  }
+}
+
+.gray-btn {
+  background-color: var(--bg-white);
+  color: var(--color-onyx);
+
+  &:hover {
+    background-color: var(--bg-gray-soft);
+  }
+}
+
+.red-btn {
+  background-color: var(--bg-crimson);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--bg-crimson-hover);
+  }
+}
+
+.table-action-gray-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border-silver);
+  border-radius: 6px;
+  background-color: var(--bg-white);
+  color: var(--color-slate);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--bg-gray-light);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Forms
+// ---------------------------------------------------------------------------
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+  color: var(--color-onyx);
+}
+
+.validation-message {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-crimson);
+}
+
+// A select placed in a grid cell fills the cell
+p-select.w-full .p-select {
+  width: 100%;
+}
+
+// ---------------------------------------------------------------------------
+// Dialogs (Angular Material dialog used as a plain container)
+// ---------------------------------------------------------------------------
+.mat-mdc-dialog-container {
+  --mat-dialog-container-color: var(--bg-white);
+  --mat-dialog-container-shape: 12px;
+}
+
+.mat-mdc-dialog-component-host > div {
+  background-color: var(--bg-white);
+}
+
+.modal-container {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+// PrimeNG overlays (select / datepicker panels, toast) must open above the Material dialog
+.cdk-overlay-container {
+  z-index: 1000;
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+.p-datatable-thead > tr > th {
+  white-space: nowrap;
+  text-align: start;
+}
+
+.p-datatable-tbody > tr > td {
+  text-align: start;
+}
+
+// ---------------------------------------------------------------------------
+// Message pages (404 / 401)
+// ---------------------------------------------------------------------------
+.message-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--bg-soft-gray-main);
+
+  > div {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .message-code {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--border-silver);
+  }
+}
+
+// Small text under a field
+.field-hint {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-smoke);
+}
+
+// The icon of an empty list
+.empty-icon {
+  font-size: 2.5rem;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

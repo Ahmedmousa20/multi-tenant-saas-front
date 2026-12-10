@@ -1,0 +1,20 @@
+html[dir='rtl'] {
+  .mdc-dialog--open .mat-mdc-dialog-inner-container {
+    opacity: 1;
+    direction: rtl;
+  }
+
+  .cdk-global-overlay-wrapper {
+    overflow-x: hidden;
+  }
+
+  // Paginator arrows point the other way in Arabic
+  .p-paginator {
+    .p-paginator-next,
+    .p-paginator-last,
+    .p-paginator-prev,
+    .p-paginator-first {
+      transform: scale(-1);
+    }
+  }
+}

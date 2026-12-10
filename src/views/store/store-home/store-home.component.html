@@ -1,0 +1,70 @@
+<h1 class="sr-only">{{ 'STORE.PRODUCTS' | translate }}</h1>
+
+@if (categories.length > 0) {
+  <nav class="category-bar" [attr.aria-label]="'STORE.CATEGORIES' | translate">
+    <button
+      type="button"
+      class="category-chip"
+      [class.is-selected]="isSelected(null)"
+      [attr.aria-pressed]="isSelected(null)"
+      (click)="selectCategory(null)"
+    >
+      {{ 'STORE.ALL' | translate }}
+    </button>
+    @for (category of categories; track category.id) {
+      <button
+        type="button"
+        class="category-chip"
+        [class.is-selected]="isSelected(category.id)"
+        [attr.aria-pressed]="isSelected(category.id)"
+        (click)="selectCategory(category.id)"
+      >
+        {{ category.name }}
+      </button>
+    }
+  </nav>
+}
+
+@if (products.length > 0) {
+  <ul class="product-grid">
+    @for (product of products; track product.id) {
+      <li>
+        <a class="product-card" [routerLink]="['/p', product.id]">
+          <span class="product-image">
+            @if (product.image_url) {
+              <img [src]="product.image_url" [alt]="product.name" loading="lazy" />
+            } @else {
+              <i class="pi pi-image" aria-hidden="true"></i>
+            }
+          </span>
+          <span class="product-body">
+            <span class="product-name">{{ product.name }}</span>
+            <span class="product-price">
+              <span dir="ltr">{{ product.price | number: '1.0-2' }}</span>
+              {{ 'STORE.CURRENCY' | translate }}
+            </span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  @if (hasMore) {
+    <div class="flex justify-center mt-6">
+      <button
+        type="button"
+        class="btn gray-btn border border-[var(--border-silver)]"
+        id="loadMoreBtn"
+        [disabled]="loading"
+        (click)="loadMore()"
+      >
+        {{ 'STORE.LOAD_MORE' | translate }}
+      </button>
+    </div>
+  }
+} @else {
+  <div class="flex flex-col items-center justify-center gap-2 py-16 text-[var(--color-smoke)]">
+    <i class="pi pi-inbox empty-icon" aria-hidden="true"></i>
+    <p>{{ 'STORE.NO_PRODUCTS' | translate }}</p>
+  </div>
+}

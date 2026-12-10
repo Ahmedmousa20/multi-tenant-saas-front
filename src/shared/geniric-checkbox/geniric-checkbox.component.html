@@ -1,0 +1,24 @@
+@if (hLine) {
+  <div class="w-full h-[1px] bg-[var(--border-silver)] my-5"></div>
+}
+<label [formGroup]="form" class="flex items-center gap-2 cursor-pointer relative">
+  <input
+    type="checkbox"
+    [formControlName]="controlName"
+    class="appearance-none w-6 h-6 border border-[var(--border-storm)] rounded-[2px] checked:bg-[var(--bg-primary)] checked:border-transparent focus:outline-none peer"
+  />
+  <svg
+    class="absolute start-1 top-1 w-4 h-4 text-[var(--color-white)] pointer-events-none scale-0 peer-checked:scale-100 transition-transform"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+  <span class="text-base font-medium text-[var(--color-charcoal)]">
+    {{ labelKey | translate }}
+  </span>
+</label>

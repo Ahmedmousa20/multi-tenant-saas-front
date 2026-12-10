@@ -1,0 +1,21 @@
+.report-result {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-silver);
+}
+
+.report-label {
+  color: var(--color-smoke);
+}
+
+.report-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-onyx);
+}

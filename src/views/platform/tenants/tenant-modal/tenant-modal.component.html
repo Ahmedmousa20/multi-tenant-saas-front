@@ -1,0 +1,183 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-6">
+    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times"></i>
+    </button>
+    <h3 class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+      {{ (isCreateMode ? 'TENANTS.ADD_NEW_TENANT' : 'TENANTS.EDIT_TENANT') | translate }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="save$.next()">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <app-geniric-astric labelKey="TENANTS.BRAND_NAME" for="brandName"></app-geniric-astric>
+          <input
+            fluid="true"
+            id="brandName"
+            pInputText
+            placeholder="{{ 'TENANTS.BRAND_NAME' | translate }}"
+            type="text"
+            formControlName="brand_name"
+          />
+          <app-validation-messages [control]="brandNameControl"></app-validation-messages>
+        </div>
+        <div>
+          <app-geniric-astric labelKey="TENANTS.SUBDOMAIN" for="subdomain"></app-geniric-astric>
+          <div class="flex items-center gap-2" dir="ltr">
+            <input
+              class="flex-1"
+              fluid="true"
+              id="subdomain"
+              pInputText
+              placeholder="brand"
+              type="text"
+              autocapitalize="none"
+              formControlName="subdomain"
+            />
+            <span class="text-sm text-[var(--color-smoke)]">.{{ baseDomain }}</span>
+          </div>
+          <app-validation-messages [control]="subdomainControl"></app-validation-messages>
+          @if (!isCreateMode) {
+            <p class="field-hint">{{ 'TENANTS.SUBDOMAIN_CHANGE_HINT' | translate }}</p>
+          }
+        </div>
+
+        <div>
+          <app-geniric-astric labelKey="TENANTS.MONTHLY_FEE" for="monthlyFee"></app-geniric-astric>
+          <input
+            fluid="true"
+            id="monthlyFee"
+            pInputText
+            type="number"
+            min="0"
+            step="0.01"
+            dir="ltr"
+            formControlName="monthly_fee"
+          />
+          <app-validation-messages [control]="monthlyFeeControl"></app-validation-messages>
+        </div>
+        <div>
+          <label class="label" for="paidUntil">{{ 'TENANTS.PAID_UNTIL' | translate }}</label>
+          <p-datepicker
+            inputId="paidUntil"
+            formControlName="paid_until"
+            dataType="string"
+            dateFormat="yy-mm-dd"
+            [showIcon]="true"
+            [showClear]="true"
+            [fluid]="true"
+            appendTo="body"
+            placeholder="YYYY-MM-DD"
+          />
+          <p class="field-hint">{{ 'TENANTS.PAID_UNTIL_HINT' | translate }}</p>
+        </div>
+
+        <div>
+          <label class="label" for="contactName">{{ 'TENANTS.CONTACT_NAME' | translate }}</label>
+          <input
+            fluid="true"
+            id="contactName"
+            pInputText
+            placeholder="{{ 'TENANTS.CONTACT_NAME' | translate }}"
+            type="text"
+            formControlName="contact_name"
+          />
+          <app-validation-messages [control]="contactNameControl"></app-validation-messages>
+        </div>
+        <div>
+          <label class="label" for="contactPhone">{{ 'TENANTS.CONTACT_PHONE' | translate }}</label>
+          <input
+            fluid="true"
+            id="contactPhone"
+            pInputText
+            placeholder="01xxxxxxxxx"
+            type="tel"
+            dir="ltr"
+            formControlName="contact_phone"
+          />
+          <app-validation-messages [control]="contactPhoneControl"></app-validation-messages>
+        </div>
+
+        <div>
+          <label class="label" for="contactEmail">{{ 'TENANTS.CONTACT_EMAIL' | translate }}</label>
+          <input
+            fluid="true"
+            id="contactEmail"
+            pInputText
+            placeholder="name@example.com"
+            type="email"
+            dir="ltr"
+            formControlName="contact_email"
+          />
+          <app-validation-messages [control]="contactEmailControl"></app-validation-messages>
+        </div>
+        <div>
+          <label class="label" for="notes">{{ 'TENANTS.NOTES' | translate }}</label>
+          <textarea
+            class="w-full"
+            id="notes"
+            pTextarea
+            rows="2"
+            placeholder="{{ 'TENANTS.NOTES' | translate }}"
+            formControlName="notes"
+          ></textarea>
+          <app-validation-messages [control]="notesControl"></app-validation-messages>
+        </div>
+      </div>
+
+      @if (isCreateMode) {
+        <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
+          <h4 class="text-[var(--color-charcoal)] font-[600] text-base">
+            {{ 'TENANTS.MERCHANT_ACCOUNT' | translate }}
+          </h4>
+          <p class="field-hint mb-4">{{ 'TENANTS.MERCHANT_ACCOUNT_HINT' | translate }}</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <app-geniric-astric
+                labelKey="TENANTS.MERCHANT_USER_NAME"
+                for="merchantUserName"
+              ></app-geniric-astric>
+              <input
+                fluid="true"
+                id="merchantUserName"
+                pInputText
+                type="text"
+                dir="ltr"
+                autocomplete="off"
+                autocapitalize="none"
+                formControlName="merchant_user_name"
+              />
+              <app-validation-messages [control]="merchantUserNameControl"></app-validation-messages>
+            </div>
+            <div>
+              <app-geniric-astric
+                labelKey="TENANTS.MERCHANT_PASSWORD"
+                for="merchantPassword"
+              ></app-geniric-astric>
+              <p-password
+                inputId="merchantPassword"
+                formControlName="merchant_password"
+                autocomplete="new-password"
+                [fluid]="true"
+                [feedback]="false"
+                [toggleMask]="true"
+              />
+              <app-validation-messages [control]="merchantPasswordControl"></app-validation-messages>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="pt-6 mt-6 border-t border-[var(--border-silver)] flex items-center gap-6 flex-wrap">
+        <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
+        <div class="flex gap-4 ms-auto">
+          <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <button type="submit" class="btn primary-btn">
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

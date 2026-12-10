@@ -1,0 +1,103 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "useDefineForClassFields": false,
+    "paths": {
+      "@/abstracts/*": [
+        "./src/abstracts/*"
+      ],
+      "@/components/*": [
+        "./src/components/*"
+      ],
+      "@/configs/*": [
+        "./src/app-configs/*"
+      ],
+      "@/constants/*": [
+        "./src/constants/*"
+      ],
+      "@/contracts/*": [
+        "./src/contracts/*"
+      ],
+      "@/enums/*": [
+        "./src/enums/*"
+      ],
+      "@/guards/*": [
+        "./src/guards/*"
+      ],
+      "@/http-contexts/*": [
+        "./src/http-contexts/*"
+      ],
+      "@/http-interceptors/*": [
+        "./src/http-interceptors/*"
+      ],
+      "@/inits/*": [
+        "./src/inits/*"
+      ],
+      "@/layout/*": [
+        "./src/layout/*"
+      ],
+      "@/mixins/*": [
+        "./src/mixins/*"
+      ],
+      "@/model-interceptors/*": [
+        "./src/model-interceptors/*"
+      ],
+      "@/models/*": [
+        "./src/models/*"
+      ],
+      "@/pipes/*": [
+        "./src/pipes/*"
+      ],
+      "@/resolvers/*": [
+        "./src/resolvers/*"
+      ],
+      "@/routes/*": [
+        "./src/routes/*"
+      ],
+      "@/services/*": [
+        "./src/services/*"
+      ],
+      "@/shared/*": [
+        "./src/shared/*"
+      ],
+      "@/types/*": [
+        "./src/types/*"
+      ],
+      "@/utils/*": [
+        "./src/utils/*"
+      ],
+      "@/validators/*": [
+        "./src/validators/*"
+      ],
+      "@/views/*": [
+        "./src/views/*"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "typeCheckHostBindings": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ]
+}

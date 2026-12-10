@@ -1,0 +1,24 @@
+import { ModelInterceptorContract } from 'cast-response';
+import { Product } from '@/models/merchant/product/product';
+import { emptyStringsToNull } from '@/utils/general-helper';
+
+export class ProductInterceptor implements ModelInterceptorContract<Product> {
+  receive(model: Product): Product {
+    model.images = model.images ?? [];
+    return model;
+  }
+
+  send(model: Partial<Product>): Partial<Product> {
+    emptyStringsToNull(model);
+    model.price = Number(model.price ?? 0);
+    model.stock_quantity = Number(model.stock_quantity ?? 0);
+    model.category_id = Number(model.category_id);
+    // The API reads the stored file names, in display order
+    model.images = (model.images ?? []).map((image) => ({
+      id: image.id ?? null,
+      file_name: image.file_name,
+      url: null,
+    }));
+    return model;
+  }
+}

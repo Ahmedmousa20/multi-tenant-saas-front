@@ -1,0 +1,161 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-6">
+    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times"></i>
+    </button>
+    <h3 class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+      {{ (isCreateMode ? 'PRODUCTS.ADD_NEW_PRODUCT' : 'PRODUCTS.EDIT_PRODUCT') | translate }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="save$.next()">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <app-geniric-astric labelKey="PRODUCTS.NAME" for="productName"></app-geniric-astric>
+          <input
+            fluid="true"
+            id="productName"
+            pInputText
+            placeholder="{{ 'PRODUCTS.NAME' | translate }}"
+            type="text"
+            formControlName="name"
+          />
+          <app-validation-messages [control]="nameControl"></app-validation-messages>
+        </div>
+        <div>
+          <app-geniric-astric labelKey="PRODUCTS.CATEGORY" for="productCategory"></app-geniric-astric>
+          <p-select
+            formControlName="category_id"
+            [options]="categories"
+            optionValue="id"
+            optionLabel="name"
+            inputId="productCategory"
+            [fluid]="true"
+            appendTo="body"
+            placeholder="{{ 'PRODUCTS.CATEGORY' | translate }}"
+            [emptyMessage]="'PRODUCTS.NO_ACTIVE_CATEGORIES' | translate"
+          ></p-select>
+          <app-validation-messages [control]="categoryControl"></app-validation-messages>
+        </div>
+
+        <div>
+          <app-geniric-astric labelKey="PRODUCTS.PRICE" for="productPrice"></app-geniric-astric>
+          <input
+            fluid="true"
+            id="productPrice"
+            pInputText
+            type="number"
+            min="0"
+            step="0.01"
+            dir="ltr"
+            formControlName="price"
+          />
+          <app-validation-messages [control]="priceControl"></app-validation-messages>
+        </div>
+        <div>
+          <app-geniric-astric
+            labelKey="PRODUCTS.STOCK_QUANTITY"
+            for="productStock"
+          ></app-geniric-astric>
+          <input
+            fluid="true"
+            id="productStock"
+            pInputText
+            type="number"
+            step="1"
+            dir="ltr"
+            formControlName="stock_quantity"
+          />
+          <app-validation-messages [control]="stockQuantityControl"></app-validation-messages>
+          <p class="field-hint">{{ 'PRODUCTS.STOCK_HINT' | translate }}</p>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="label" for="productDescription">{{ 'PRODUCTS.DESCRIPTION' | translate }}</label>
+          <textarea
+            class="w-full"
+            id="productDescription"
+            pTextarea
+            rows="4"
+            placeholder="{{ 'PRODUCTS.DESCRIPTION' | translate }}"
+            formControlName="description"
+          ></textarea>
+          <app-validation-messages [control]="descriptionControl"></app-validation-messages>
+        </div>
+      </div>
+
+      <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h4 class="text-[var(--color-charcoal)] font-[600] text-base">
+              {{ 'PRODUCTS.IMAGES' | translate }}
+            </h4>
+            <p class="field-hint">{{ 'PRODUCTS.IMAGES_HINT' | translate }}</p>
+          </div>
+          <label
+            for="productImages"
+            class="btn gray-btn border border-[var(--border-silver)] cursor-pointer"
+            [class.is-disabled]="uploading"
+          >
+            <i class="pi" [class.pi-upload]="!uploading" [class.pi-spinner]="uploading" [class.pi-spin]="uploading"></i>
+            <span>{{ (uploading ? 'PRODUCTS.UPLOADING' : 'PRODUCTS.ADD_IMAGES') | translate }}</span>
+          </label>
+          <input
+            #fileUploader
+            id="productImages"
+            type="file"
+            multiple
+            hidden
+            [accept]="imageAccept"
+            [disabled]="uploading"
+            (change)="onFilesSelected($event)"
+          />
+        </div>
+
+        @if (images.length > 0) {
+          <ul class="image-list">
+            @for (image of images; track image.file_name; let first = $first) {
+              <li class="image-item" [class.is-main]="first">
+                <img [src]="image.url" alt="" />
+                @if (first) {
+                  <span class="main-badge">{{ 'PRODUCTS.MAIN_IMAGE' | translate }}</span>
+                }
+                <div class="image-actions">
+                  @if (!first) {
+                    <button
+                      type="button"
+                      (click)="setAsMain(image)"
+                      [title]="'PRODUCTS.SET_AS_MAIN' | translate"
+                      [attr.aria-label]="'PRODUCTS.SET_AS_MAIN' | translate"
+                    >
+                      <i class="pi pi-star"></i>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="remove-image"
+                    (click)="removeImage(image)"
+                    [title]="'PRODUCTS.REMOVE_IMAGE' | translate"
+                    [attr.aria-label]="'PRODUCTS.REMOVE_IMAGE' | translate"
+                  >
+                    <i class="pi pi-trash"></i>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="pt-6 mt-6 border-t border-[var(--border-silver)] flex items-center gap-6 flex-wrap">
+        <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
+        <div class="flex gap-4 ms-auto">
+          <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <button type="submit" class="btn primary-btn" [disabled]="uploading">
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

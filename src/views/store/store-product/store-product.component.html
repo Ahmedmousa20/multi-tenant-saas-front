@@ -1,0 +1,184 @@
+<a class="back-link" routerLink="/">
+  <i class="pi pi-arrow-right rtl-only" aria-hidden="true"></i>
+  <i class="pi pi-arrow-left ltr-only" aria-hidden="true"></i>
+  <span>{{ 'STORE.ALL_PRODUCTS' | translate }}</span>
+</a>
+
+<div class="product-page">
+  <section class="gallery" [attr.aria-label]="'STORE.PRODUCT_IMAGES' | translate">
+    <div class="main-image">
+      @if (selectedImage) {
+        <img id="mainProductImage" [src]="selectedImage" [alt]="product.name" />
+      } @else {
+        <i class="pi pi-image" aria-hidden="true"></i>
+      }
+    </div>
+    @if (product.images.length > 1) {
+      <ul class="thumbnails">
+        @for (image of product.images; track image; let index = $index) {
+          <li>
+            <button
+              type="button"
+              class="thumbnail"
+              [class.is-selected]="image === selectedImage"
+              [attr.aria-pressed]="image === selectedImage"
+              [attr.aria-label]="('STORE.IMAGE' | translate) + ' ' + (index + 1)"
+              (click)="selectedImage = image"
+            >
+              <img [src]="image" alt="" loading="lazy" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="product-side">
+    <section class="product-info">
+      @if (product.category_name) {
+        <p class="product-category">{{ product.category_name }}</p>
+      }
+      <h1 class="product-title">{{ product.name }}</h1>
+      <p class="product-price" id="productPrice">
+        <span dir="ltr">{{ product.price | number: '1.0-2' }}</span>
+        {{ 'STORE.CURRENCY' | translate }}
+      </p>
+      @if (product.description) {
+        <p class="product-description">{{ product.description }}</p>
+      }
+    </section>
+
+    <section class="order-card" aria-labelledby="orderFormTitle">
+      <h2 id="orderFormTitle" class="order-title">{{ 'STORE.ORDER_NOW' | translate }}</h2>
+      <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <app-geniric-astric labelKey="STORE.CUSTOMER_NAME" for="customerName"></app-geniric-astric>
+            <input
+              fluid="true"
+              id="customerName"
+              pInputText
+              type="text"
+              autocomplete="name"
+              formControlName="customer_name"
+            />
+            <app-validation-messages [control]="customerNameControl"></app-validation-messages>
+          </div>
+          <div class="sm:col-span-2">
+            <app-geniric-astric labelKey="STORE.PHONE" for="customerPhone"></app-geniric-astric>
+            <input
+              fluid="true"
+              id="customerPhone"
+              pInputText
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              dir="ltr"
+              placeholder="01XXXXXXXXX"
+              formControlName="phone"
+            />
+            <app-validation-messages [control]="phoneControl"></app-validation-messages>
+          </div>
+          <div>
+            <app-geniric-astric labelKey="STORE.GOVERNORATE" for="governorate"></app-geniric-astric>
+            <p-select
+              formControlName="governorate"
+              [options]="governorates"
+              optionValue="value"
+              optionLabel="label"
+              inputId="governorate"
+              [fluid]="true"
+              appendTo="body"
+              scrollHeight="260px"
+              placeholder="{{ 'STORE.CHOOSE_GOVERNORATE' | translate }}"
+            ></p-select>
+            <app-validation-messages [control]="governorateControl"></app-validation-messages>
+          </div>
+          <div>
+            <app-geniric-astric labelKey="STORE.CITY" for="city"></app-geniric-astric>
+            <input
+              fluid="true"
+              id="city"
+              pInputText
+              type="text"
+              autocomplete="address-level2"
+              formControlName="city"
+            />
+            <app-validation-messages [control]="cityControl"></app-validation-messages>
+          </div>
+          <div class="sm:col-span-2">
+            <app-geniric-astric labelKey="STORE.ADDRESS" for="address"></app-geniric-astric>
+            <textarea
+              class="w-full"
+              id="address"
+              pTextarea
+              rows="2"
+              autocomplete="street-address"
+              placeholder="{{ 'STORE.ADDRESS_PLACEHOLDER' | translate }}"
+              formControlName="address"
+            ></textarea>
+            <app-validation-messages [control]="addressControl"></app-validation-messages>
+          </div>
+          <div class="sm:col-span-2">
+            <app-geniric-astric labelKey="STORE.QUANTITY" for="quantity"></app-geniric-astric>
+            <div class="quantity-stepper">
+              <button
+                type="button"
+                id="quantityMinus"
+                [disabled]="quantity <= 1"
+                [attr.aria-label]="'STORE.DECREASE_QUANTITY' | translate"
+                (click)="changeQuantity(-1)"
+              >
+                <i class="pi pi-minus" aria-hidden="true"></i>
+              </button>
+              <input
+                id="quantity"
+                pInputText
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [max]="maxQuantity"
+                step="1"
+                dir="ltr"
+                formControlName="quantity"
+              />
+              <button
+                type="button"
+                id="quantityPlus"
+                [disabled]="quantity >= maxQuantity"
+                [attr.aria-label]="'STORE.INCREASE_QUANTITY' | translate"
+                (click)="changeQuantity(1)"
+              >
+                <i class="pi pi-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+            <app-validation-messages [control]="quantityControl"></app-validation-messages>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="notes">{{ 'STORE.NOTES' | translate }}</label>
+            <textarea
+              class="w-full"
+              id="notes"
+              pTextarea
+              rows="2"
+              formControlName="notes"
+            ></textarea>
+            <app-validation-messages [control]="notesControl"></app-validation-messages>
+          </div>
+        </div>
+
+        <div class="order-total" aria-live="polite">
+          <span>{{ 'STORE.TOTAL' | translate }}</span>
+          <strong id="orderTotal">
+            <span dir="ltr">{{ total | number: '1.0-2' }}</span>
+            {{ 'STORE.CURRENCY' | translate }}
+          </strong>
+        </div>
+
+        <button type="submit" class="btn primary-btn submit-btn" id="placeOrderBtn" [disabled]="submitting">
+          {{ (submitting ? 'STORE.SENDING_ORDER' : 'STORE.CONFIRM_ORDER') | translate }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,154 @@
+<div class="bg-[var(--bg-white)]">
+  <div class="bg-[var(--bg-soft-gray-main)] p-3 sm:p-6">
+    <app-breed-crumb
+      title="SIDE_MENU.PRODUCTS"
+      [breadcrumbs]="breadcrumbs"
+      homeTitle="SIDE_MENU.STORE_ADMIN"
+    ></app-breed-crumb>
+
+    <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6">
+      <div class="p-6 sm:p-8 rounded-2xl bg-[var(--bg-gray-light)]">
+        <div class="flex items-center justify-between">
+          <h5 class="text-base sm:text-lg md:text-xl font-bold text-[var(--color-onyx)]">
+            {{ 'COMMON.SEARCH_FILTERS' | translate }}
+          </h5>
+        </div>
+        <form class="pt-6" (ngSubmit)="search()">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label class="label" for="filterName">{{ 'PRODUCTS.NAME' | translate }}</label>
+              <input
+                placeholder="{{ 'PRODUCTS.NAME' | translate }}"
+                [(ngModel)]="filterModel.name"
+                name="name"
+                fluid="true"
+                id="filterName"
+                pInputText
+                type="text"
+              />
+            </div>
+            <div>
+              <label class="label" for="filterCategory">{{ 'PRODUCTS.CATEGORY' | translate }}</label>
+              <p-select
+                [(ngModel)]="filterModel.category_id"
+                [options]="categories"
+                optionValue="id"
+                optionLabel="name"
+                [showClear]="true"
+                class="w-full"
+                inputId="filterCategory"
+                name="category_id"
+                placeholder="{{ 'PRODUCTS.CATEGORY' | translate }}"
+              ></p-select>
+            </div>
+            <div>
+              <label class="label" for="filterIsActive">
+                {{ 'COMMON.ACTIVATION_STATUS' | translate }}</label
+              >
+              <p-select
+                [(ngModel)]="filterModel.is_active"
+                [options]="isActiveOptions"
+                optionValue="value"
+                optionLabel="label"
+                [showClear]="true"
+                class="w-full"
+                inputId="filterIsActive"
+                name="is_active"
+                placeholder="{{ 'COMMON.ACTIVATION_STATUS' | translate }}"
+              ></p-select>
+            </div>
+          </div>
+          <div class="actions flex items-center gap-4 pt-6">
+            <button type="submit" class="btn black-btn">
+              {{ 'COMMON.SEARCH' | translate }}
+            </button>
+            <button
+              type="button"
+              (click)="resetSearch()"
+              class="btn gray-btn border border-[var(--border-silver)]"
+            >
+              {{ 'COMMON.RESET_SEARCH' | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="mt-6">
+        <div class="flex items-center justify-between flex-wrap gap-4 rounded-lg p-4 sm:p-6">
+          <h4 class="text-lg sm:text-xl md:text-2xl font-bold text-[var(--color-onyx)]">
+            {{ 'PRODUCTS.PRODUCTS_LIST' | translate }}
+          </h4>
+          <div class="actions flex items-center gap-4 ms-auto">
+            <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
+              <i class="pi pi-plus"></i>
+              <span> {{ 'PRODUCTS.ADD_NEW_PRODUCT' | translate }}</span>
+            </button>
+          </div>
+        </div>
+        @if (list && list.length > 0) {
+          <p-table [value]="list" [scrollable]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'PRODUCTS.IMAGE' | translate }}</th>
+                <th>{{ 'PRODUCTS.NAME' | translate }}</th>
+                <th>{{ 'PRODUCTS.CATEGORY' | translate }}</th>
+                <th>{{ 'PRODUCTS.PRICE' | translate }}</th>
+                <th class="whitespace-nowrap">{{ 'PRODUCTS.STOCK_QUANTITY' | translate }}</th>
+                <th class="whitespace-nowrap">{{ 'COMMON.ACTIVATION_STATUS' | translate }}</th>
+                <th class="whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-product>
+              <tr>
+                <td>
+                  @if (product.getMainImageUrl(); as imageUrl) {
+                    <img class="product-thumb" [src]="imageUrl" [alt]="product.name" loading="lazy" />
+                  } @else {
+                    <span class="product-thumb product-thumb-empty"><i class="pi pi-image"></i></span>
+                  }
+                </td>
+                <td title="{{ product.name }}">{{ product.name }}</td>
+                <td>{{ product.category_name }}</td>
+                <td>{{ product.price | number: '1.0-2' }}</td>
+                <td>
+                  <span dir="ltr" [class.stock-negative]="product.stock_quantity < 0">{{
+                    product.stock_quantity
+                  }}</span>
+                </td>
+                <td>
+                  <div class="flex justify-center">
+                    <app-geniric-status-icon [value]="product.is_active"></app-geniric-status-icon>
+                  </div>
+                </td>
+                <td>
+                  <div class="actions flex gap-2">
+                    <button
+                      type="button"
+                      (click)="addOrEditModel(product)"
+                      class="table-action-gray-btn"
+                      [title]="'COMMON.EDIT' | translate"
+                      [attr.aria-label]="'COMMON.EDIT' | translate"
+                    >
+                      <i class="pi pi-pencil"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+          <p-paginator
+            (onPageChange)="onPageChange($event)"
+            [first]="first"
+            [rows]="rows"
+            [totalRecords]="paginationInfo.total_items"
+            [rowsPerPageOptions]="[10, 20, 50]"
+          />
+        } @else {
+          <div class="flex flex-col items-center justify-center gap-2 py-12 text-[var(--color-smoke)]">
+            <i class="pi pi-inbox empty-icon"></i>
+            <p>{{ 'COMMON.NO_DATA' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+/* PrimeNG styles sit between Tailwind's base and utilities, so utility classes can adjust PrimeNG components */
+@layer theme, base, primeng, components, utilities;
+
+@import 'tailwindcss';

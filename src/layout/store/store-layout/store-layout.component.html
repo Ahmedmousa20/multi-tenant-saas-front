@@ -1,0 +1,26 @@
+<div class="store-shell">
+  <header class="store-header">
+    <div class="store-container flex items-center justify-between gap-4 h-[64px]">
+      <a class="brand" routerLink="/">{{ brandName }}</a>
+      @if (isArabic) {
+        <button type="button" class="language-btn" lang="en" (click)="changeLanguage(languageEnum.ENGLISH)">
+          English
+        </button>
+      } @else {
+        <button type="button" class="language-btn" lang="ar" (click)="changeLanguage(languageEnum.ARABIC)">
+          العربية
+        </button>
+      }
+    </div>
+  </header>
+
+  <main class="store-main">
+    <div class="store-container">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-container">{{ brandName }}</div>
+  </footer>
+</div>
