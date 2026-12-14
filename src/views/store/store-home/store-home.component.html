@@ -25,6 +25,15 @@
   </nav>
 }
 
+@if (failedLoad) {
+  <div class="workspace-state workspace-state-error mb-4">
+    <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+    <button type="button" class="btn gray-btn" [disabled]="loading" (click)="retryLoad()">
+      {{ 'COMMON.RETRY' | translate }}
+    </button>
+  </div>
+}
+
 @if (products.length > 0) {
   <ul class="product-grid">
     @for (product of products; track product.id) {
@@ -62,8 +71,8 @@
       </button>
     </div>
   }
-} @else {
-  <div class="flex flex-col items-center justify-center gap-2 py-16 text-[var(--color-smoke)]">
+} @else if (!failedLoad) {
+  <div class="workspace-panel workspace-state" role="status">
     <i class="pi pi-inbox empty-icon" aria-hidden="true"></i>
     <p>{{ 'STORE.NO_PRODUCTS' | translate }}</p>
   </div>

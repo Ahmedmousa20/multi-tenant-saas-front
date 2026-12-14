@@ -6,6 +6,10 @@ export const ORDER_STATUS = {
   DELIVERED: 'delivered',
   RETURNED: 'returned',
   CANCELLED: 'cancelled',
+  UNREACHABLE: 'unreachable',
+  DEFERRED: 'deferred',
+  NO_ANSWER: 'no_answer',
+  REFUSED: 'refused',
 } as const;
 
 export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
@@ -22,13 +26,17 @@ export const ORDER_STATUS_SEVERITY: Record<OrderStatus, TagSeverity> = {
   delivered: 'success',
   returned: 'danger',
   cancelled: 'secondary',
+  unreachable: 'warn',
+  deferred: 'secondary',
+  no_answer: 'warn',
+  refused: 'danger',
 };
 
 // The statuses an order can be moved to. Same rule as the API:
-// a delivered order can only become returned or cancelled, anything else is free.
+// a delivered order can only become returned, refused, or cancelled.
 export function getNextOrderStatuses(current: OrderStatus): OrderStatus[] {
   if (current === ORDER_STATUS.DELIVERED) {
-    return [ORDER_STATUS.RETURNED, ORDER_STATUS.CANCELLED];
+    return [ORDER_STATUS.RETURNED, ORDER_STATUS.REFUSED, ORDER_STATUS.CANCELLED];
   }
   return ORDER_STATUSES.filter((status) => status !== current);
 }

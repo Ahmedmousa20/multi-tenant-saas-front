@@ -1,0 +1,206 @@
+<form class="order-dialog" #form="ngForm" (ngSubmit)="save(form)">
+  <header class="order-dialog-header" [class.delete-header]="mode === 'delete'">
+    <div class="order-dialog-heading">
+      @if (mode === 'delete') {
+        <span class="warning-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
+      }
+      <div>
+        <h2>
+          {{ title | translate }}
+          @if ((mode === 'delete' || mode === 'delivery') && order) {
+            <bdi class="dialog-invoice">#{{ order.order_number }}</bdi>
+          }
+        </h2>
+        @if (mode === 'create' || mode === 'edit' || mode === 'delete') {
+          <p>{{ ('ORDERS.' + (mode === 'create' ? 'CREATE_HINT' : mode === 'edit' ? 'EDIT_HINT' : 'DELETE_HINT'))
+            | translate: { number: order?.order_number } }}</p>
+        }
+      </div>
+    </div>
+    <button class="order-button icon-only quiet" type="button" [disabled]="saving" (click)="close()"
+      [attr.aria-label]="'COMMON.CLOSE' | translate"><i class="pi pi-times" aria-hidden="true"></i></button>
+  </header>
+
+  <div class="order-dialog-body">
+    @switch (mode) {
+      @case ('delete') {
+        @if (order; as item) {
+          <p class="delete-message">{{ 'ORDERS.DELETE_MESSAGE' | translate }}</p>
+          <dl class="order-surface deletion-preview">
+            <div><dt>{{ 'ORDERS.INVOICE' | translate }}</dt><dd><bdi>#{{ item.order_number }}</bdi></dd></div>
+            <div><dt>{{ 'ORDERS.CUSTOMER_NAME' | translate }}</dt><dd dir="auto">{{ item.customer_name }}</dd></div>
+            <div><dt>{{ 'ORDERS.ADDRESS' | translate }}</dt><dd>{{ item.address || '—' }}</dd></div>
+            <div><dt>{{ 'ORDERS.TOTAL' | translate }}</dt><dd>{{ item.total_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+          </dl>
+        }
+      }
+      @case ('delivery') {
+        <div class="order-surface delivery-products">
+          @for (line of deliveryLines; track line.id; let index = $index) {
+            <section class="delivery-line">
+              <span class="muted">{{ 'ORDERS.PRODUCT' | translate }}</span>
+              <h3>{{ line.product_name }}</h3>
+              @if (line.specifications) { <p class="muted">{{ line.specifications }}</p> }
+              <div class="order-grid">
+                <label class="order-field">{{ 'ORDERS.DELIVERED_QUANTITY' | translate }}
+                  <span class="unit-field">
+                    <input type="number" [name]="'received_' + index" min="0" [max]="line.quantity" step="1"
+                      [(ngModel)]="line.delivered_quantity" (ngModelChange)="updateDelivery()" required />
+                    <span>{{ 'ORDERS.OUT_OF' | translate: { quantity: line.quantity } }}</span>
+                  </span>
+                </label>
+                <label class="order-field">{{ 'ORDERS.UNIT_PRICE' | translate }}
+                  <span class="unit-field">
+                    <input type="number" min="0" [max]="maxPrice" step="0.01" [name]="'price_' + index"
+                      [(ngModel)]="line.unit_price" (ngModelChange)="updateDelivery()" required />
+                    <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
+                  </span>
+                </label>
+              </div>
+            </section>
+          }
+          <label class="order-field">{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}
+            <span class="unit-field">
+              <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping"
+                [(ngModel)]="deliveryShipping" (ngModelChange)="updateDelivery()" required />
+              <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
+            </span>
+          </label>
+          <dl class="delivery-totals">
+            <div><dt>{{ 'ORDERS.PRODUCT_SUBTOTAL' | translate }}</dt><dd>{{ subtotal | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+            <div><dt>{{ 'ORDERS.SHIPPING' | translate }}</dt><dd>{{ deliveryShipping | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+            <div class="amount-due"><dt>{{ 'ORDERS.AMOUNT_DUE' | translate }}</dt><dd>{{ deliveryTotal | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+          </dl>
+        </div>
+        <div class="carrier-summary">
+          <span>{{ order?.governorate || ('ORDERS.NO_GOVERNORATE' | translate) }} · {{ 'ORDERS.CARRIER_COST' | translate }}</span>
+          <strong>{{ order?.carrier_shipping_cost | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong>
+        </div>
+        <label class="order-field collected-field">{{ 'ORDERS.COLLECTED' | translate }}
+          <span class="unit-field">
+            <input type="number" min="0" [max]="maxAmount" step="0.01" name="collected"
+              [ngModel]="collection" (ngModelChange)="setCollection($event)" required />
+            <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
+          </span>
+        </label>
+        <div class="collection-feedback">
+          @if (collection != null) {
+            <span class="order-status" [attr.data-status]="collectionDifference === 0 ? 'delivered' : 'new'">
+              <i [class]="collectionDifference === 0 ? 'pi pi-check' : 'pi pi-info-circle'" aria-hidden="true"></i>
+              @if (collectionDifference === 0) {
+                {{ 'ORDERS.COLLECTION_MATCH' | translate }}
+              } @else {
+                {{ 'ORDERS.COLLECTION_DIFFERENCE' | translate }} {{ collectionDifference | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}
+              }
+            </span>
+          }
+          <p class="muted">{{ 'ORDERS.COLLECTION_HINT' | translate }}</p>
+          @if (!deliveryHasItems) { <p class="field-error">{{ 'ORDERS.DELIVERY_NO_ITEMS' | translate }}</p> }
+        </div>
+      }
+      @default {
+        <div class="order-grid edit-contact">
+          <label class="order-field span-two">{{ 'ORDERS.CUSTOMER_NAME' | translate }}
+            <input type="text" name="customer" maxlength="150" [(ngModel)]="formModel.customer_name" required />
+          </label>
+          <label class="order-field">{{ 'ORDERS.PHONE' | translate }}
+            <input type="tel" name="phone" maxlength="40" [(ngModel)]="formModel.phone" required />
+          </label>
+          <label class="order-field">{{ 'ORDERS.GOVERNORATE' | translate }}
+            <select name="governorate" [(ngModel)]="formModel.governorate">
+              <option value="">{{ 'ORDERS.NO_GOVERNORATE' | translate }}</option>
+              @for (governorate of governorates; track governorate.value) {
+                <option [value]="governorate.value">{{ language.getCurrentLanguage() === 'ar' ? governorate.value : governorate.label_en }}</option>
+              }
+            </select>
+          </label>
+          <label class="order-field span-two">{{ 'ORDERS.ADDRESS' | translate }}
+            <input type="text" name="address" maxlength="500" [(ngModel)]="formModel.address" />
+          </label>
+        </div>
+        <h3 class="lines-title">{{ 'ORDERS.PRODUCTS' | translate }}</h3>
+        @if (catalogFailed) {
+          <div class="orders-error" role="alert">
+            {{ 'ORDERS.PRODUCTS_FAILED' | translate }}
+            <button class="order-button" type="button" (click)="loadProducts()">{{ 'ORDERS.RETRY' | translate }}</button>
+          </div>
+        }
+        @for (line of formModel.lines; track line; let index = $index) {
+          <fieldset class="order-surface edit-line">
+            <legend>{{ 'ORDERS.PRODUCT' | translate }} {{ index + 1 }}</legend>
+            <label class="order-field">{{ 'ORDERS.PRODUCT_NAME' | translate }}
+              <select [name]="'product_' + index" [ngModel]="line.product_id" (ngModelChange)="selectProduct(line, $event)"
+                [disabled]="loadingCatalog || catalogFailed" required>
+                <option [ngValue]="null">{{ (loadingCatalog ? 'ORDERS.LOADING' : 'ORDERS.CHOOSE_PRODUCT') | translate }}</option>
+                @if (line.product_id && archivedName(line); as archived) {
+                  <option [ngValue]="line.product_id">{{ archived }} ({{ 'ORDERS.ARCHIVED' | translate }})</option>
+                }
+                @for (product of activeProducts; track product.id) { <option [ngValue]="product.id">{{ product.name }}</option> }
+              </select>
+            </label>
+            <div class="order-grid">
+              <label class="order-field">{{ 'ORDERS.QUANTITY' | translate }}
+                <input type="number" min="1" [max]="maxQuantity" step="1" [name]="'quantity_' + index" [(ngModel)]="line.quantity" required />
+              </label>
+              <label class="order-field">{{ 'ORDERS.UNIT_PRICE' | translate }}
+                <input type="number" min="0" [max]="maxPrice" step="0.01" [name]="'unit_price_' + index" [(ngModel)]="line.unit_price" required />
+              </label>
+              @if (isDelivered) {
+                <label class="order-field">{{ 'ORDERS.DELIVERED_QUANTITY' | translate }}
+                  <input type="number" min="0" [max]="line.quantity ?? 0" step="1" [name]="'delivered_' + index"
+                    [(ngModel)]="line.delivered_quantity" required />
+                </label>
+              }
+            </div>
+            <label class="order-field">{{ 'ORDERS.SPECIFICATIONS' | translate }}
+              <input type="text" maxlength="500" [name]="'specs_' + index" [(ngModel)]="line.specifications" />
+            </label>
+            <button class="order-button quiet remove-line" type="button" [disabled]="formModel.lines.length === 1"
+              (click)="removeLine(index)"><i class="pi pi-trash" aria-hidden="true"></i>{{ 'ORDERS.REMOVE_PRODUCT' | translate }}</button>
+          </fieldset>
+        }
+        <button class="order-button add-line" type="button" [disabled]="formModel.lines.length >= 100" (click)="addLine()">
+          <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.ADD_PRODUCT' | translate }}
+        </button>
+        <div class="order-grid edit-extra">
+          <label class="order-field">{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}
+            <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping_fee" [(ngModel)]="formModel.shipping_fee" required />
+          </label>
+          <label class="order-field">{{ 'ORDERS.CARRIER_COST' | translate }}
+            <input type="number" min="0" [max]="maxAmount" step="0.01" name="carrier_shipping_cost" [(ngModel)]="formModel.carrier_shipping_cost" required />
+          </label>
+          <label class="order-field">{{ 'ORDERS.CITY' | translate }}
+            <input type="text" maxlength="100" name="city" [(ngModel)]="formModel.city" />
+          </label>
+          <label class="order-field">{{ 'ORDERS.FOLLOW_UP_DATE' | translate }}
+            <input type="date" min="0001-01-01" max="9999-12-30" name="follow_up_date" [(ngModel)]="formModel.follow_up_date" />
+          </label>
+          <label class="order-field full-width">{{ 'ORDERS.NOTES' | translate }}
+            <textarea rows="2" name="notes" maxlength="1000" [(ngModel)]="formModel.notes"></textarea>
+          </label>
+        </div>
+        @if (!editHasItems) { <p class="field-error">{{ 'ORDERS.DELIVERY_NO_ITEMS' | translate }}</p> }
+      }
+    }
+  </div>
+
+  <footer class="order-dialog-footer">
+    <div aria-live="polite">
+      @if (mode === 'create' || mode === 'edit') {
+        {{ 'ORDERS.TOTAL_WITH_SHIPPING' | translate }}
+        <strong>{{ editTotal | number: '1.2-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong>
+      }
+    </div>
+    <div class="order-buttons">
+      <button class="order-button" type="button" [disabled]="saving" (click)="close()">{{ 'ORDERS.CANCEL' | translate }}</button>
+      <button type="submit" class="order-button" [class.danger]="mode === 'delete'" [class.primary]="mode !== 'delete'"
+        [disabled]="saving || form.invalid || loadingCatalog || catalogFailed ||
+          (mode === 'delivery' && (!deliveryHasItems || deliveryTotal > maxAmount)) ||
+          ((mode === 'create' || mode === 'edit') && (!editHasItems || editTotal > maxAmount))">
+        @if (saving) { <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> }
+        @else if (mode === 'delete') { <i class="pi pi-trash" aria-hidden="true"></i> }
+        {{ ('ORDERS.' + (mode === 'create' ? 'CREATE_BUTTON' : mode === 'edit' ? 'SAVE' : mode === 'delivery' ? 'CONFIRM_DELIVERY' : 'DELETE')) | translate }}
+      </button>
+    </div>
+  </footer>
+</form>

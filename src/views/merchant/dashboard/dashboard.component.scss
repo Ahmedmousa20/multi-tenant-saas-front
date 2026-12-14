@@ -5,13 +5,13 @@
   gap: 1rem;
   max-width: 520px;
   padding: 1.5rem;
-  border-radius: 16px;
+  border-radius: var(--surface-radius);
   background: var(--bg-white);
   border: 1px solid var(--border-silver);
   text-decoration: none;
 
   &:hover {
-    border-color: var(--border-storm);
+    border-color: var(--bg-primary);
   }
 }
 
@@ -23,8 +23,8 @@
   justify-content: center;
   border-radius: 14px;
   font-size: 1.5rem;
-  color: var(--color-white);
-  background: var(--bg-primary);
+  color: var(--bg-primary);
+  background: var(--bg-primary-soft);
 }
 
 .stat-label {
@@ -43,4 +43,9 @@
 .stat-link {
   color: var(--color-link);
   text-decoration: underline;
+}
+
+.stat-error {
+  max-width: 520px;
+  margin-block-start: 0.75rem;
 }

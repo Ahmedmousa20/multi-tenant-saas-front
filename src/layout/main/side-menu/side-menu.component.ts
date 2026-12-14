@@ -1,5 +1,6 @@
 import { SharedService } from '@/services/shared.service';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { RouterModule } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { Subscription } from 'rxjs';
@@ -11,7 +12,7 @@ import { StoreInfoService } from '@/services/store/store-info.service';
 @Component({
   selector: 'app-side-menu',
   standalone: true,
-  imports: [RouterModule, TranslatePipe],
+  imports: [RouterModule, TranslatePipe, CdkTrapFocus],
   templateUrl: './side-menu.component.html',
   styleUrl: './side-menu.component.scss',
 })
@@ -19,8 +20,10 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   sharedService = inject(SharedService);
   storeInfoService = inject(StoreInfoService);
-  sidebarVisible = false;
+  sidebarVisible = true;
   isMobile = false;
+  private closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
+  private menuTrigger?: HTMLElement;
   private toggleSubscription!: Subscription;
 
   // Every item lists the roles that see it
@@ -104,16 +107,34 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   }
 
   checkScreenSize(): void {
-    this.isMobile = window.innerWidth <= 767;
-    this.sidebarVisible = !this.isMobile;
+    const isMobile = window.innerWidth < 768;
+    if (isMobile === this.isMobile) return;
+
+    this.menuTrigger = undefined;
+    this.isMobile = isMobile;
+    this.sidebarVisible = !isMobile;
   }
 
   toggleSidebar(): void {
-    this.sidebarVisible = !this.sidebarVisible;
+    if (this.sidebarVisible) {
+      this.closeSidebar();
+      return;
+    }
+
+    this.sidebarVisible = true;
+    if (this.isMobile) {
+      const activeElement = document.activeElement;
+      this.menuTrigger = activeElement instanceof HTMLElement ? activeElement : undefined;
+      requestAnimationFrame(() => {
+        if (this.sidebarVisible) this.closeButton().nativeElement.focus({ preventScroll: true });
+      });
+    }
   }
 
   closeSidebar(): void {
     this.sidebarVisible = false;
+    this.menuTrigger?.focus({ preventScroll: true });
+    this.menuTrigger = undefined;
   }
 
   logout(): void {

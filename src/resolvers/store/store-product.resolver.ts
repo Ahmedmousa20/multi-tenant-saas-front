@@ -9,11 +9,11 @@ import { catchError, of } from 'rxjs';
 export const STORE_PAGE_SIZE = 12;
 
 // First page of the storefront listing
-export const storeProductsResolver: ResolveFn<PaginatedList<StoreProduct>> = () => {
+export const storeProductsResolver: ResolveFn<PaginatedList<StoreProduct> | null> = () => {
   const storeProductService = inject(StoreProductService);
   const paginationParams = new PaginationParams();
   paginationParams.page_size = STORE_PAGE_SIZE;
-  return storeProductService.loadPaginated(paginationParams);
+  return storeProductService.loadPaginated(paginationParams).pipe(catchError(() => of(null)));
 };
 
 export const storeCategoriesResolver: ResolveFn<StoreCategory[]> = () => {

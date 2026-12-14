@@ -1,14 +1,14 @@
-<div class="bg-[var(--bg-soft-gray-main)] p-3 sm:p-6">
-  <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6 mb-6">
-    <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-[var(--color-onyx)]">
+<div class="workspace-page">
+  <header class="workspace-heading">
+    <h1>
       {{ 'SIDE_MENU.ORDERS_REPORT' | translate }}
-    </h3>
-  </div>
+    </h1>
+  </header>
 
-  <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6">
-    <div class="p-6 sm:p-8 rounded-2xl bg-[var(--bg-gray-light)]">
+  <div class="workspace-panel">
+    <div class="workspace-filters">
       <form (ngSubmit)="showReport()">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           <div>
             <label class="label" for="reportDateFrom">{{ 'ORDERS.DATE_FROM' | translate }}</label>
             <p-datepicker
@@ -19,7 +19,8 @@
               dateFormat="yy-mm-dd"
               [showIcon]="true"
               [showClear]="true"
-              [fluid]="true"
+            [fluid]="true"
+            appendTo="body"
               placeholder="YYYY-MM-DD"
             />
           </div>
@@ -33,7 +34,8 @@
               dateFormat="yy-mm-dd"
               [showIcon]="true"
               [showClear]="true"
-              [fluid]="true"
+            [fluid]="true"
+            appendTo="body"
               placeholder="YYYY-MM-DD"
             />
           </div>
@@ -52,14 +54,15 @@
             ></p-select>
           </div>
         </div>
-        <div class="actions flex items-center gap-4 pt-6">
+        <div class="actions flex flex-wrap items-center gap-3 pt-6">
           <button type="submit" class="btn black-btn" id="showReportBtn" [disabled]="loading">
             {{ 'REPORT.SHOW' | translate }}
           </button>
           <button
             type="button"
             (click)="reset()"
-            class="btn gray-btn border border-[var(--border-silver)]"
+            class="btn gray-btn"
+            [disabled]="loading"
           >
             {{ 'COMMON.RESET_SEARCH' | translate }}
           </button>
@@ -67,7 +70,11 @@
       </form>
     </div>
 
-    @if (ordersCount !== null) {
+    @if (loadFailed) {
+      <p class="workspace-state workspace-state-error mt-4" role="alert">
+        {{ 'COMMON.LOAD_FAILED' | translate }}
+      </p>
+    } @else if (ordersCount !== null) {
       <div class="report-result" id="reportResult" aria-live="polite">
         <span class="report-label">{{ 'REPORT.ORDERS_COUNT' | translate }}</span>
         <span class="report-value" dir="ltr">{{ ordersCount }}</span>

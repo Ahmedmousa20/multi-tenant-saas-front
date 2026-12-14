@@ -5,8 +5,9 @@
   flex-wrap: wrap;
   margin-top: 1.5rem;
   padding: 1.5rem;
-  border-radius: 16px;
+  border-radius: var(--surface-radius);
   border: 1px solid var(--border-silver);
+  background: var(--bg-primary-soft);
 }
 
 .report-label {
@@ -17,5 +18,5 @@
   font-size: 2.25rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--color-onyx);
+  color: var(--bg-primary);
 }

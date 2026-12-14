@@ -4,8 +4,9 @@ import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { ProductService } from '@/services/merchant/product.service';
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
+import { catchError, of } from 'rxjs';
 
-export const productResolver: ResolveFn<PaginatedList<Product>> = () => {
+export const productResolver: ResolveFn<PaginatedList<Product> | null> = () => {
   const productService = inject(ProductService);
-  return productService.loadPaginated(new PaginationParams());
+  return productService.loadPaginated(new PaginationParams()).pipe(catchError(() => of(null)));
 };

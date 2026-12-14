@@ -8,13 +8,9 @@ html[dir='rtl'] {
     overflow-x: hidden;
   }
 
-  // Paginator arrows point the other way in Arabic
-  .p-paginator {
-    .p-paginator-next,
-    .p-paginator-last,
-    .p-paginator-prev,
-    .p-paginator-first {
-      transform: scale(-1);
-    }
+  .p-breadcrumb-separator > svg,
+  .p-paginator :is(.p-paginator-next, .p-paginator-last, .p-paginator-prev, .p-paginator-first) svg,
+  .p-datepicker-header :is(.p-datepicker-prev-button, .p-datepicker-next-button) svg {
+    transform: scaleX(-1);
   }
 }

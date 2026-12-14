@@ -1,11 +1,11 @@
 <div class="modal-container" [attr.dir]="direction">
-  <div class="p-6">
-    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
       <i class="pi pi-times"></i>
     </button>
-    <h3 class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+    <h2 id="editor-dialog-title" class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
       {{ (isCreateMode ? 'TENANTS.ADD_NEW_TENANT' : 'TENANTS.EDIT_TENANT') | translate }}
-    </h3>
+    </h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
@@ -24,7 +24,7 @@
           <app-geniric-astric labelKey="TENANTS.SUBDOMAIN" for="subdomain"></app-geniric-astric>
           <div class="flex items-center gap-2" dir="ltr">
             <input
-              class="flex-1"
+              class="min-w-0 flex-1"
               fluid="true"
               id="subdomain"
               pInputText
@@ -33,7 +33,7 @@
               autocapitalize="none"
               formControlName="subdomain"
             />
-            <span class="text-sm text-[var(--color-smoke)]">.{{ baseDomain }}</span>
+            <span class="max-w-[45%] wrap-anywhere text-sm text-[var(--color-smoke)]">.{{ baseDomain }}</span>
           </div>
           <app-validation-messages [control]="subdomainControl"></app-validation-messages>
           @if (!isCreateMode) {
@@ -169,7 +169,7 @@
 
       <div class="pt-6 mt-6 border-t border-[var(--border-silver)] flex items-center gap-6 flex-wrap">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
-        <div class="flex gap-4 ms-auto">
+        <div class="flex flex-wrap gap-3 ms-auto">
           <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>

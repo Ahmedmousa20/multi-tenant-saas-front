@@ -1,214 +1,278 @@
-<div class="bg-[var(--bg-white)]">
-  <div class="bg-[var(--bg-soft-gray-main)] p-3 sm:p-6">
-    <app-breed-crumb
-      title="SIDE_MENU.ORDERS"
-      [breadcrumbs]="breadcrumbs"
-      homeTitle="SIDE_MENU.STORE_ADMIN"
-    ></app-breed-crumb>
+<section class="orders-workspace">
+  <header class="workspace-header">
+    <div class="workspace-title">
+      <button type="button" class="order-button icon-only" [attr.aria-label]="'COMMON.MENU' | translate"
+        (click)="sharedService.toggleSideMenu()"><i class="pi pi-objects-column" aria-hidden="true"></i></button>
+      <h1>{{ 'ORDERS.ORDERS' | translate }}</h1>
+    </div>
+    <div class="workspace-actions">
+      <button type="button" class="order-button quiet language-button"
+        (click)="langService.setLanguage(langService.getCurrentLanguage() === 'ar' ? 'en' : 'ar')">
+        {{ langService.getCurrentLanguage() === 'ar' ? 'English' : 'العربية' }}
+      </button>
+      <button type="button" class="order-button primary" (click)="openAction('create')">
+        <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.CREATE' | translate }}
+      </button>
+    </div>
+  </header>
 
-    <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6">
-      <div class="tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          id="tabAll"
-          class="tab"
-          [class.is-active]="activeTab === 'all'"
-          [attr.aria-selected]="activeTab === 'all'"
-          (click)="setTab('all')"
-        >
-          {{ 'ORDERS.ALL_ORDERS' | translate }}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tabToday"
-          class="tab"
-          [class.is-active]="activeTab === 'today'"
-          [attr.aria-selected]="activeTab === 'today'"
-          (click)="setTab('today')"
-        >
-          {{ 'ORDERS.TODAY' | translate }}
-        </button>
-      </div>
+  <div class="orders-card">
+    <nav #statusTabs class="status-tabs" [attr.aria-label]="'ORDERS.STATUS' | translate">
+      @for (tab of tabs; track tab) {
+        <button type="button" [class.active]="activeTab === tab" [attr.aria-pressed]="activeTab === tab"
+          (click)="setTab(tab)">{{ tabLabel(tab) | translate }}</button>
+      }
+    </nav>
 
-      <div class="p-6 sm:p-8 rounded-2xl bg-[var(--bg-gray-light)] mt-6">
-        <div class="flex items-center justify-between">
-          <h5 class="text-base sm:text-lg md:text-xl font-bold text-[var(--color-onyx)]">
-            {{ 'COMMON.SEARCH_FILTERS' | translate }}
-          </h5>
-        </div>
-        <form class="pt-6" (ngSubmit)="search()">
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            <div>
-              <label class="label" for="filterOrderNumber">{{ 'ORDERS.ORDER_NUMBER' | translate }}</label>
-              <input
-                placeholder="{{ 'ORDERS.ORDER_NUMBER' | translate }}"
-                [(ngModel)]="filterModel.order_number"
-                name="order_number"
-                fluid="true"
-                id="filterOrderNumber"
-                pInputText
-                type="number"
-                min="1"
-                step="1"
-                dir="ltr"
-              />
-            </div>
-            <div>
-              <label class="label" for="filterCustomerName">{{ 'ORDERS.CUSTOMER_NAME' | translate }}</label>
-              <input
-                placeholder="{{ 'ORDERS.CUSTOMER_NAME' | translate }}"
-                [(ngModel)]="filterModel.customer_name"
-                name="customer_name"
-                fluid="true"
-                id="filterCustomerName"
-                pInputText
-                type="text"
-              />
-            </div>
-            <div>
-              <label class="label" for="filterPhone">{{ 'ORDERS.PHONE' | translate }}</label>
-              <input
-                placeholder="{{ 'ORDERS.PHONE' | translate }}"
-                [(ngModel)]="filterModel.phone"
-                name="phone"
-                fluid="true"
-                id="filterPhone"
-                pInputText
-                type="tel"
-                dir="ltr"
-              />
-            </div>
-            <div>
-              <label class="label" for="filterStatus">{{ 'ORDERS.STATUS' | translate }}</label>
-              <p-select
-                [(ngModel)]="filterModel.status"
-                [options]="statusOptions"
-                optionValue="value"
-                optionLabel="label"
-                [showClear]="true"
-                class="w-full"
-                inputId="filterStatus"
-                name="status"
-                placeholder="{{ 'ORDERS.STATUS' | translate }}"
-              ></p-select>
-            </div>
-            @if (activeTab === 'all') {
-              <div>
-                <label class="label" for="filterDateFrom">{{ 'ORDERS.DATE_FROM' | translate }}</label>
-                <p-datepicker
-                  inputId="filterDateFrom"
-                  [(ngModel)]="filterModel.date_from"
-                  name="date_from"
-                  dataType="string"
-                  dateFormat="yy-mm-dd"
-                  [showIcon]="true"
-                  [showClear]="true"
-                  [fluid]="true"
-                  placeholder="YYYY-MM-DD"
-                />
+    <div class="orders-toolbar">
+      <label class="order-search">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input type="search" [placeholder]="'ORDERS.SEARCH_PLACEHOLDER' | translate"
+          [attr.aria-label]="'ORDERS.SEARCH_PLACEHOLDER' | translate" [ngModel]="query"
+          (ngModelChange)="updateQuery($event)" (keydown.enter)="search()" />
+      </label>
+      <div class="toolbar-actions">
+        <button type="button" class="order-button" (click)="openFilters(filtersDialog)">
+          <i class="pi pi-filter" aria-hidden="true"></i>{{ 'ORDERS.FILTER_BUTTON' | translate }}
+          @if (filterCount) { <span class="filter-count">{{ filterCount }}</span> }
+        </button>
+        <div class="columns-control" (click)="$event.stopPropagation()">
+          <button type="button" class="order-button" [attr.aria-expanded]="columnMenuOpen"
+            aria-controls="order-column-options" (click)="columnMenuOpen = !columnMenuOpen">
+            <i class="pi pi-table" aria-hidden="true"></i>{{ 'ORDERS.COLUMNS' | translate }}
+          </button>
+          @if (columnMenuOpen) {
+            <div class="columns-menu" id="order-column-options">
+              <p>{{ 'ORDERS.VISIBLE_COLUMNS' | translate }}</p>
+              <div class="column-items">
+                @for (column of columns; track column[0]) {
+                  <label>
+                    <span>{{ 'ORDERS.' + column[1] | translate }}</span>
+                    <input type="checkbox" [checked]="visibleColumns.includes(column[0])" (change)="toggleColumn(column[0])" />
+                  </label>
+                }
               </div>
-              <div>
-                <label class="label" for="filterDateTo">{{ 'ORDERS.DATE_TO' | translate }}</label>
-                <p-datepicker
-                  inputId="filterDateTo"
-                  [(ngModel)]="filterModel.date_to"
-                  name="date_to"
-                  dataType="string"
-                  dateFormat="yy-mm-dd"
-                  [showIcon]="true"
-                  [showClear]="true"
-                  [fluid]="true"
-                  placeholder="YYYY-MM-DD"
-                />
-              </div>
-            }
-          </div>
-          <div class="actions flex items-center gap-4 pt-6">
-            <button type="submit" class="btn black-btn">
-              {{ 'COMMON.SEARCH' | translate }}
-            </button>
-            <button
-              type="button"
-              (click)="resetOrdersSearch()"
-              class="btn gray-btn border border-[var(--border-silver)]"
-            >
-              {{ 'COMMON.RESET_SEARCH' | translate }}
-            </button>
-          </div>
-        </form>
-      </div>
-      <div class="mt-6">
-        <div class="flex items-center justify-between flex-wrap gap-4 rounded-lg p-4 sm:p-6">
-          <h4 class="text-lg sm:text-xl md:text-2xl font-bold text-[var(--color-onyx)]">
-            {{ (activeTab === 'today' ? 'ORDERS.TODAY_ORDERS_LIST' : 'ORDERS.ORDERS_LIST') | translate }}
-          </h4>
-          <span class="text-sm text-[var(--color-smoke)]">
-            {{ 'ORDERS.ORDERS_COUNT' | translate }}: {{ paginationInfo.total_items }}
-          </span>
+              <button type="button" class="column-reset" (click)="resetColumns()">{{ 'ORDERS.RESET_COLUMNS' | translate }}</button>
+            </div>
+          }
         </div>
-        @if (list && list.length > 0) {
-          <p-table [value]="list" [scrollable]="true">
-            <ng-template #header>
-              <tr>
-                <th class="whitespace-nowrap">{{ 'ORDERS.ORDER_NUMBER' | translate }}</th>
-                <th>{{ 'ORDERS.DATE' | translate }}</th>
-                <th>{{ 'ORDERS.CUSTOMER_NAME' | translate }}</th>
-                <th>{{ 'ORDERS.PHONE' | translate }}</th>
-                <th>{{ 'ORDERS.GOVERNORATE' | translate }}</th>
-                <th>{{ 'ORDERS.ITEMS' | translate }}</th>
-                <th>{{ 'ORDERS.TOTAL' | translate }}</th>
-                <th>{{ 'ORDERS.STATUS' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
-              </tr>
-            </ng-template>
-            <ng-template #body let-order>
-              <tr>
-                <td><span dir="ltr">#{{ order.order_number }}</span></td>
-                <td class="whitespace-nowrap">
-                  <span dir="ltr">{{ order.created_at | date: 'yyyy-MM-dd HH:mm' }}</span>
-                </td>
-                <td title="{{ order.customer_name }}">{{ order.customer_name }}</td>
-                <td><span dir="ltr">{{ order.phone }}</span></td>
-                <td>{{ order.governorate }}</td>
-                <td title="{{ order.getSummary() }}">{{ order.getSummary() }}</td>
-                <td>{{ order.total_amount | number: '1.0-2' }}</td>
-                <td>
-                  <p-tag
-                    [severity]="getStatusSeverity(order.status)"
-                    [value]="getStatusLabelKey(order.status) | translate"
-                  />
-                </td>
-                <td>
-                  <div class="actions flex gap-2">
-                    <button
-                      type="button"
-                      (click)="openDialog(order)"
-                      class="table-action-gray-btn whitespace-nowrap"
-                    >
-                      <i class="pi pi-eye"></i>
-                      <span>{{ 'ORDERS.DETAILS' | translate }}</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-          <p-paginator
-            (onPageChange)="onPageChange($event)"
-            [first]="first"
-            [rows]="rows"
-            [totalRecords]="paginationInfo.total_items"
-            [rowsPerPageOptions]="[10, 20, 50]"
-          />
-        } @else {
-          <div class="flex flex-col items-center justify-center gap-2 py-12 text-[var(--color-smoke)]">
-            <i class="pi pi-inbox empty-icon"></i>
-            <p>{{ (activeTab === 'today' ? 'ORDERS.NO_ORDERS_TODAY' : 'COMMON.NO_DATA') | translate }}</p>
-          </div>
-        }
       </div>
     </div>
+
+    @if (selected.size) {
+      <div class="selection-bar">
+        <span role="status">{{ 'ORDERS.SELECTED' | translate: { count: selected.size } }}</span>
+        <button class="order-button quiet" type="button" (click)="selectPage(false)">{{ 'ORDERS.CLEAR_SELECTION' | translate }}</button>
+      </div>
+    }
+
+    <div class="order-table-wrap" [attr.aria-busy]="loading">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th class="check-cell" scope="col">
+              <input type="checkbox" [disabled]="!list.length || loading"
+                [checked]="list.length > 0 && selected.size === list.length"
+                [indeterminate]="selected.size > 0 && selected.size < list.length"
+                [attr.aria-label]="'ORDERS.SELECT_PAGE' | translate" (change)="selectPage($any($event.target).checked)" />
+            </th>
+            <th class="invoice-cell" scope="col">{{ 'ORDERS.INVOICE' | translate }}</th>
+            @for (column of visibleColumns; track column) {
+              <th [class.customer-cell]="column === 'customer_name'" [class.status-cell]="column === 'status'"
+                scope="col">{{ columnLabel(column) | translate }}</th>
+            }
+            <th class="action-cell" scope="col">{{ 'COMMON.ACTION' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of list; track order.id) {
+            <tr [class.is-selected]="selected.has(order.id)">
+              <td class="check-cell">
+                <input type="checkbox" [checked]="selected.has(order.id)" [disabled]="loading"
+                  [attr.aria-label]="('ORDERS.SELECT_ORDER' | translate) + ' #' + order.order_number"
+                  (change)="selectOrder(order, $any($event.target).checked)" />
+              </td>
+              <td class="invoice-cell">
+                <button type="button" class="order-link invoice-number" dir="ltr" (click)="openDialog(order)">#{{ order.order_number }}</button>
+              </td>
+              @for (column of visibleColumns; track column) {
+                <td [class.status-cell]="column === 'status'" [class.customer-cell]="column === 'customer_name'">
+                  @switch (column) {
+                    @case ('customer_name') { <span dir="auto" [title]="order.customer_name">{{ order.customer_name }}</span> }
+                    @case ('phone') {
+                      <a class="order-link phone-link" [href]="whatsapp(order.phone)" target="_blank" rel="noopener noreferrer"
+                        [attr.aria-label]="('ORDERS.WHATSAPP' | translate) + ' ' + formatPhone(order.phone)">
+                        <i class="pi pi-whatsapp" aria-hidden="true"></i><bdi>{{ formatPhone(order.phone) }}</bdi>
+                      </a>
+                    }
+                    @case ('product') {
+                      <div class="cell-lines">
+                        @for (line of order.lines; track line.id) {
+                          <span [title]="line.specifications || line.product_name">{{ line.product_name }}</span>
+                        }
+                      </div>
+                    }
+                    @case ('quantity') { {{ orderedPieces(order) }} }
+                    @case ('delivered_quantity') { {{ deliveredPieces(order) ?? '—' }} }
+                    @case ('unit_price') {
+                      <div class="cell-lines">
+                        @for (line of order.lines; track line.id) {
+                          <span>{{ line.unit_price | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</span>
+                        }
+                      </div>
+                    }
+                    @case ('shipping_fee') { {{ order.shipping_fee | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }} }
+                    @case ('total') { <strong>{{ order.total_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong> }
+                    @case ('collected') {
+                      @if (order.collected_amount != null) {
+                        {{ order.collected_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}
+                      } @else { — }
+                    }
+                    @case ('status') {
+                      <span class="order-status" [attr.data-status]="order.status">
+                        <i [class]="'pi pi-' + icons[order.status]" aria-hidden="true"></i>
+                        {{ getStatusLabel(order.status) | translate }}
+                      </span>
+                    }
+                    @case ('created_at') { {{ date(order.created_at) }} }
+                    @case ('shipped_at') { {{ date(order.shipped_at) }} }
+                    @case ('updated_at') { {{ date(order.updated_at) }} }
+                    @case ('governorate') { {{ order.governorate || '—' }} }
+                    @case ('address') { <span [title]="order.address">{{ order.address || '—' }}</span> }
+                    @case ('notes') { <span [title]="order.notes || ''">{{ order.notes || '—' }}</span> }
+                  }
+                </td>
+              }
+              <td class="action-cell">
+                <div class="row-actions">
+                  @if (quickAction(order.status); as action) {
+                    <button type="button" class="order-button tint" [disabled]="updating.has(order.id) || loading" (click)="runQuickAction(order)">
+                      <i class="pi pi-check" aria-hidden="true"></i>{{ 'ORDERS.' + action.label | translate }}
+                    </button>
+                  }
+                  <button class="order-button icon-only quiet" type="button" (click)="openDialog(order)"
+                    [attr.aria-label]="'ORDERS.DETAILS' | translate" [title]="'ORDERS.DETAILS' | translate">
+                    <i class="pi pi-eye" aria-hidden="true"></i>
+                  </button>
+                  <button class="order-button icon-only quiet" type="button" (click)="openAction('edit', order)"
+                    [attr.aria-label]="'ORDERS.EDIT' | translate" [title]="'ORDERS.EDIT' | translate">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </button>
+                  <button class="order-button icon-only quiet danger-text" type="button" (click)="openAction('delete', order)"
+                    [attr.aria-label]="'ORDERS.DELETE' | translate" [title]="'ORDERS.DELETE' | translate">
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty-cell" [attr.colspan]="visibleColumns.length + 3">
+                @if (loading) {
+                  <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'ORDERS.LOADING' | translate }}
+                } @else if (listFailed) {
+                  {{ 'ORDERS.LOAD_FAILED' | translate }}
+                  <button type="button" class="order-button" (click)="reloadList()">{{ 'ORDERS.RETRY' | translate }}</button>
+                } @else {
+                  <i class="pi pi-inbox" aria-hidden="true"></i>
+                  {{ (activeTab === 'today' ? 'ORDERS.NO_ORDERS_TODAY' : 'ORDERS.NO_MATCHES') | translate }}
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="order-pagination">
+      <div class="page-summary">
+        <span aria-live="polite">{{ 'ORDERS.PAGE_RANGE' | translate: {
+          start: paginationInfo.total_items ? first + 1 : 0, end: rangeEnd, total: paginationInfo.total_items
+        } }}</span>
+        <label>
+          {{ 'ORDERS.PER_PAGE' | translate }}
+          <select [ngModel]="rows" (ngModelChange)="changePageSize($event)" [disabled]="loading">
+            @for (size of [10, 20, 50, 100]; track size) { <option [ngValue]="size">{{ size }}</option> }
+          </select>
+        </label>
+      </div>
+      <div class="page-controls">
+        <button type="button" class="order-button" [disabled]="page <= 1 || loading" (click)="goToPage(page - 1)">
+          <i class="pi pi-angle-left previous-arrow" aria-hidden="true"></i>{{ 'ORDERS.PREVIOUS' | translate }}
+        </button>
+        <span>{{ 'ORDERS.PAGE_OF' | translate: { page, pages: pageCount } }}</span>
+        <button type="button" class="order-button" [disabled]="page >= pageCount || loading" (click)="goToPage(page + 1)">
+          {{ 'ORDERS.NEXT' | translate }}<i class="pi pi-angle-right next-arrow" aria-hidden="true"></i>
+        </button>
+      </div>
+    </footer>
   </div>
-</div>
+</section>
+
+<ng-template #filtersDialog let-dialogRef="dialogRef">
+  <form class="order-dialog" #filterForm="ngForm" (ngSubmit)="applyFilters(filterForm)">
+    <header class="order-dialog-header">
+      <div>
+        <h2>{{ 'ORDERS.FILTERS' | translate }}</h2>
+        <p>{{ 'ORDERS.FILTER_HINT' | translate }}</p>
+      </div>
+      <button type="button" class="order-button icon-only quiet" [attr.aria-label]="'COMMON.CLOSE' | translate"
+        (click)="dialogRef.close()"><i class="pi pi-times" aria-hidden="true"></i></button>
+    </header>
+    <div class="order-dialog-body order-grid">
+      <label class="order-field">{{ 'ORDERS.PRODUCT' | translate }}
+        <select [(ngModel)]="filterDraft.product_id" name="product_id">
+          <option [ngValue]="null">{{ (loadingProducts ? 'ORDERS.LOADING' : 'ORDERS.ALL_PRODUCTS') | translate }}</option>
+          @for (product of products; track product.id) {
+            <option [ngValue]="product.id">{{ product.name }}</option>
+          }
+        </select>
+        @if (productsFailed) {
+          <button type="button" class="order-link" (click)="loadFilterProducts()">{{ 'ORDERS.RETRY' | translate }}</button>
+        }
+      </label>
+      <label class="order-field">{{ 'ORDERS.INVOICE' | translate }}
+        <input type="number" min="1" max="2147483647" step="1" [(ngModel)]="filterDraft.order_number" name="order_number" />
+      </label>
+      <label class="order-field">{{ 'ORDERS.CUSTOMER_NAME' | translate }}
+        <input type="text" maxlength="150" [(ngModel)]="filterDraft.customer_name" name="customer_name" />
+      </label>
+      <label class="order-field">{{ 'ORDERS.PHONE' | translate }}
+        <input type="tel" maxlength="40" [(ngModel)]="filterDraft.phone" name="phone" />
+      </label>
+      <label class="order-field">{{ 'ORDERS.ADDRESS' | translate }}
+        <input type="text" maxlength="500" [(ngModel)]="filterDraft.address" name="address" />
+      </label>
+      <label class="order-field">{{ 'ORDERS.GOVERNORATES' | translate }}
+        <select [(ngModel)]="filterDraft.governorate" name="governorate">
+          <option [ngValue]="null">{{ 'ORDERS.ALL_GOVERNORATES' | translate }}</option>
+          @for (governorate of governorates; track governorate.value) {
+            <option [ngValue]="governorate.value">{{ langService.getCurrentLanguage() === 'ar' ? governorate.value : governorate.label_en }}</option>
+          }
+        </select>
+      </label>
+      @for (filter of filterDates; track filter[0]) {
+        @if (activeTab !== 'today' || (filter[0] !== 'date_from' && filter[0] !== 'date_to')) {
+          <label class="order-field">{{ 'ORDERS.' + filter[1] | translate }}
+            <input type="date" min="0001-01-01" max="9999-12-30" [name]="filter[0]" [(ngModel)]="filterDraft[filter[0]]" />
+          </label>
+        }
+      }
+      <label class="order-field">{{ 'ORDERS.SHIPPING_DAY' | translate }}
+        <select [(ngModel)]="filterDraft.shipping_weekday" name="shipping_weekday">
+          <option [ngValue]="null">{{ 'ORDERS.ALL_DAYS' | translate }}</option>
+          @for (day of weekdays; track day) {
+            <option [ngValue]="day">{{ 'ORDERS.DAYS.' + day | translate }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <footer class="order-dialog-footer">
+      <button class="order-button quiet" type="button" (click)="clearFilters()">{{ 'ORDERS.CLEAR_FILTERS' | translate }}</button>
+      <div class="order-buttons">
+        <button class="order-button" type="button" (click)="dialogRef.close()">{{ 'ORDERS.CANCEL' | translate }}</button>
+        <button class="order-button primary" type="submit" [disabled]="filterForm.invalid">{{ 'ORDERS.APPLY_FILTERS' | translate }}</button>
+      </div>
+    </footer>
+  </form>
+</ng-template>

@@ -27,12 +27,17 @@ export class StoreHomeComponent implements OnInit {
   totalItems = 0;
   private pageNumber = 1;
   loading = false;
+  failedLoad: { categoryId: number | null; append: boolean } | null = null;
 
   ngOnInit(): void {
     // The first page and the categories come from the route resolvers
-    const firstPage: PaginatedList<StoreProduct> = this.activatedRoute.snapshot.data['list'];
+    const firstPage: PaginatedList<StoreProduct> | null = this.activatedRoute.snapshot.data['list'];
     this.categories = this.activatedRoute.snapshot.data['categories'] ?? [];
-    this.setPage(firstPage, false);
+    if (firstPage) {
+      this.setPage(firstPage, false);
+    } else {
+      this.failedLoad = { categoryId: null, append: false };
+    }
   }
 
   get hasMore(): boolean {
@@ -41,41 +46,46 @@ export class StoreHomeComponent implements OnInit {
 
   // null = all the categories
   selectCategory(categoryId: number | null): void {
-    if (this.filterModel.category_id === categoryId || this.loading) return;
+    if (this.loading || (this.isSelected(categoryId) && !this.failedLoad)) return;
 
-    this.filterModel.category_id = categoryId;
-    this.pageNumber = 1;
-    this.loadPage(false);
+    this.loadPage(categoryId, false);
   }
 
   loadMore(): void {
     if (!this.hasMore || this.loading) return;
 
-    this.pageNumber++;
-    this.loadPage(true);
+    this.loadPage(this.filterModel.category_id ?? null, true);
+  }
+
+  retryLoad(): void {
+    if (this.failedLoad && !this.loading) {
+      this.loadPage(this.failedLoad.categoryId, this.failedLoad.append);
+    }
   }
 
   isSelected(categoryId: number | null): boolean {
     return (this.filterModel.category_id ?? null) === categoryId;
   }
 
-  private loadPage(append: boolean): void {
+  private loadPage(categoryId: number | null, append: boolean): void {
     const paginationParams = new PaginationParams();
-    paginationParams.page_number = this.pageNumber;
+    paginationParams.page_number = append ? this.pageNumber + 1 : 1;
     paginationParams.page_size = STORE_PAGE_SIZE;
 
-    const filter = this.filterModel.category_id ? { category_id: this.filterModel.category_id } : {};
+    const filter = categoryId === null ? {} : { category_id: categoryId };
 
     this.loading = true;
     this.storeProductService
       .loadPaginated(paginationParams, filter)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: (page) => this.setPage(page, append),
-        error: () => {
-          // already shown to the user by the auth interceptor
-          if (append) this.pageNumber--;
+        next: (page) => {
+          this.failedLoad = null;
+          this.filterModel.category_id = categoryId;
+          this.pageNumber = paginationParams.page_number;
+          this.setPage(page, append);
         },
+        error: () => (this.failedLoad = { categoryId, append }),
       });
   }
 

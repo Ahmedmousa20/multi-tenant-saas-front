@@ -8,7 +8,6 @@ import { OrderStatus } from '@/constants/order-status';
 const { send, receive } = new OrderInterceptor();
 
 // Property names are the column names of the "orders" table.
-// Orders are placed from the storefront: the merchant only reads them and changes their status.
 @InterceptModel({ send, receive })
 export class Order extends BaseCrudModel<Order, OrderService> {
   override $$__service_name__$$: string = 'OrderService';
@@ -21,13 +20,26 @@ export class Order extends BaseCrudModel<Order, OrderService> {
   declare notes: string | null;
   declare status: OrderStatus;
   declare total_amount: number;
+  declare shipping_fee: number;
+  declare carrier_shipping_cost: number;
+  declare collected_amount: number | null;
+  declare shipped_at: string | null;
+  declare follow_up_date: string | null;
   declare created_at: string;
   declare updated_at: string | null;
   declare row_version: number;
   declare lines: OrderLine[];
+  declare comments: OrderComment[];
 
   // "Product name × quantity" of every line, for the list
   getSummary(): string {
     return (this.lines ?? []).map((line) => `${line.product_name} × ${line.quantity}`).join(', ');
   }
+}
+
+export interface OrderComment {
+  id: number;
+  author: string;
+  text: string;
+  created_at: string;
 }

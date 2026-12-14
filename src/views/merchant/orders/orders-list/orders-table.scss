@@ -1,0 +1,92 @@
+.selection-bar {
+  padding: 4px 14px;
+  color: var(--order-accent);
+  border-bottom: 1px solid var(--order-line);
+  background: var(--order-tint);
+}
+
+.order-table-wrap {
+  max-height: clamp(240px, calc(100dvh - 325px), 650px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a3b0c2 var(--order-soft);
+  scrollbar-width: thin;
+}
+
+.order-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: .975rem;
+
+  th, td {
+    border-bottom: 1px solid var(--order-line);
+    text-align: start;
+    white-space: nowrap;
+    padding: 9px 12px;
+  }
+
+  th {
+    background: var(--bg-table-header);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 49px;
+    font-weight: 600;
+  }
+
+  td { height: 63px; }
+  tr:last-child td { border-bottom: 0; }
+  tr.is-selected td { background: #f0f5ff; }
+  tbody tr:hover td { background: var(--bg-row-hover); }
+  .customer-cell { min-width: 156px; width: 100%; }
+  .check-cell, .invoice-cell, .status-cell, .action-cell { text-align: center; }
+  .invoice-cell { border-inline-end: 1px solid var(--order-line); }
+  .action-cell { border-inline-start: 1px solid var(--order-line); }
+  .empty-cell { text-align: center; height: 104px; color: var(--order-muted); white-space: normal; }
+}
+
+.phone-link, .row-actions { display: flex; align-items: center; gap: 6px; }
+.row-actions {
+  justify-content: flex-end;
+  min-width: 185px;
+  .order-button { min-height: 38px; }
+  .icon-only { width: 32px; }
+}
+.invoice-number { font-weight: 700; }
+.cell-lines { display: grid; gap: 4px; }
+.cell-lines > span, .order-table td > span[title] {
+  display: block;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.order-pagination {
+  border-top: 1px solid var(--order-line);
+  padding: 13px 14px;
+  flex-wrap: wrap;
+  font-size: .925rem;
+}
+
+.page-summary {
+  flex-wrap: wrap;
+  color: var(--order-muted);
+  label { display: flex; align-items: center; gap: 8px; }
+  select { min-height: 40px; }
+}
+
+.page-controls { gap: 10px; white-space: nowrap; }
+:host-context([dir='rtl']) :is(.previous-arrow, .next-arrow) { transform: rotate(180deg); }
+
+@media (max-width: 760px) {
+  .order-table-wrap { max-height: min(58dvh, 510px); }
+  .order-table .customer-cell { width: auto; }
+  .order-table td.customer-cell > span {
+    display: inline-block;
+    max-width: 155px;
+    vertical-align: middle;
+  }
+  .order-pagination { gap: 8px; }
+  .page-summary, .page-controls { display: flex; justify-content: space-between; width: 100%; }
+}

@@ -1,81 +1,54 @@
-// Global styles of the application.
-// The reference project gets its buttons, labels and form classes from a shared style package;
-// this product has a neutral identity, so the same class names are defined here.
+@use './views/merchant/orders/order-theme';
+
+// The Orders palette is shared by the storefront, admin pages, and overlays.
 
 :root {
   // text colors
-  --color-onyx: #18181b;
-  --color-charcoal: #27272a;
-  --color-slate: #3f3f46;
-  --color-smoke: #71717a;
+  color-scheme: light;
+  --color-onyx: #182438;
+  --color-charcoal: #24344c;
+  --color-slate: #384b64;
+  --color-smoke: #52637a;
   --color-white: #ffffff;
-  --color-crimson: #b42318;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-info: #1d4ed8;
-  --color-link: #1d4ed8;
+  --color-crimson: #ba233a;
+  --color-success: #126344;
+  --color-warning: #835a18;
+  --color-info: var(--bg-primary);
+  --color-link: var(--bg-primary);
 
   // backgrounds
   --bg-white: #ffffff;
-  --bg-black: #18181b;
-  --bg-primary: #18181b;
-  --bg-primary-hover: #3f3f46;
-  --bg-soft-gray-main: #fafafa;
-  --bg-gray-light: #f4f4f5;
-  --bg-gray-soft: #e4e4e7;
-  --bg-sidebar: #18181b;
-  --bg-sidebar-active: #3f3f46;
-  --bg-crimson: #b42318;
-  --bg-crimson-hover: #912018;
+  --bg-primary: #254bdc;
+  --bg-primary-hover: #193bc1;
+  --bg-primary-soft: #eaf0ff;
+  --bg-primary-soft-hover: #dce7ff;
+  --bg-soft-gray-main: #f1f5fa;
+  --bg-gray-light: #f5f7fb;
+  --bg-gray-soft: #eaf0f7;
+  --bg-table-header: #eff3f8;
+  --bg-row-hover: #f8faff;
+  --bg-sidebar: #152137;
+  --bg-sidebar-active: #25385c;
+  --bg-crimson: var(--color-crimson);
+  --bg-crimson-hover: #9b2940;
+  --bg-crimson-soft: #fcebee;
+  --bg-success-soft: #e6f7ee;
+  --bg-warning-soft: #fff5e4;
 
   // borders
-  --border-silver: #d4d4d8;
-  --border-smoke: #a1a1aa;
-  --border-storm: #71717a;
-  --border-sidebar: #3f3f46;
+  --border-silver: #d8e1ec;
+  --border-smoke: #7a8aa0;
+  --border-storm: var(--color-smoke);
+  --border-sidebar: #2b3951;
 
-  --color-sidebar-text: #d4d4d8;
-  --spinner-overlay: rgba(255, 255, 255, 0.6);
-}
-
-// Dark mode: the application runs in dark mode (index.html puts the .app-dark class on <html>).
-// The same class is PrimeNG's darkModeSelector, so its components switch together with these variables.
-.app-dark {
-  color-scheme: dark;
-
-  // text colors
-  --color-onyx: #fafafa;
-  --color-charcoal: #f4f4f5;
-  --color-slate: #d4d4d8;
-  --color-smoke: #a1a1aa;
-  --color-white: #ffffff; // text on primary buttons and the sidebar
-  --color-crimson: #f87171;
-  --color-success: #16a34a;
-  --color-warning: #fbbf24;
-  --color-info: #60a5fa;
-  --color-link: #60a5fa;
-
-  // backgrounds
-  --bg-white: #18181b; // cards, header, dialogs
-  --bg-black: #09090b;
-  --bg-primary: #52525b;
-  --bg-primary-hover: #71717a;
-  --bg-soft-gray-main: #09090b; // page background
-  --bg-gray-light: #27272a;
-  --bg-gray-soft: #3f3f46;
-  --bg-sidebar: #111113;
-  --bg-sidebar-active: #3f3f46;
-  --bg-crimson: #b42318;
-  --bg-crimson-hover: #d92d20;
-
-  // borders
-  --border-silver: #3f3f46;
-  --border-smoke: #52525b;
-  --border-storm: #71717a;
-  --border-sidebar: #27272a;
-
-  --color-sidebar-text: #d4d4d8;
-  --spinner-overlay: rgba(9, 9, 11, 0.6);
+  --color-sidebar-text: #cbd5e5;
+  --color-sidebar-active: #c2d2ff;
+  --focus-color: var(--bg-primary);
+  --surface-radius: 14px;
+  --control-radius: 9px;
+  --control-height: 42px;
+  --overlay-backdrop: rgba(17, 31, 53, 0.34);
+  --spinner-overlay: rgba(241, 245, 250, 0.72);
 }
 
 html {
@@ -92,26 +65,27 @@ button {
   cursor: pointer;
 }
 
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
 // ---------------------------------------------------------------------------
 // Buttons
 // ---------------------------------------------------------------------------
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: var(--control-height);
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
   transition: background-color 0.15s ease;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-info);
-    outline-offset: 2px;
-  }
 
   &:disabled {
     opacity: 0.6;
@@ -130,7 +104,8 @@ button {
 }
 
 .gray-btn {
-  background-color: var(--bg-white);
+  border: 1px solid var(--border-silver);
+  background-color: var(--bg-gray-light);
   color: var(--color-onyx);
 
   &:hover {
@@ -151,22 +126,19 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
+  min-width: 38px;
+  min-height: 38px;
+  justify-content: center;
   padding: 0.375rem 0.625rem;
   border: 1px solid var(--border-silver);
-  border-radius: 6px;
-  background-color: var(--bg-white);
-  color: var(--color-slate);
+  border-radius: var(--control-radius);
+  background-color: var(--bg-gray-light);
+  color: var(--color-onyx);
   font-size: 0.875rem;
   cursor: pointer;
 
   &:hover {
-    background-color: var(--bg-gray-light);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-info);
-    outline-offset: 2px;
+    background-color: var(--bg-gray-soft);
   }
 }
 
@@ -187,6 +159,12 @@ button {
   color: var(--color-crimson);
 }
 
+.p-inputtext,
+.p-select {
+  min-height: var(--control-height);
+  min-width: 0;
+}
+
 // A select placed in a grid cell fills the cell
 p-select.w-full .p-select {
   width: 100%;
@@ -197,7 +175,11 @@ p-select.w-full .p-select {
 // ---------------------------------------------------------------------------
 .mat-mdc-dialog-container {
   --mat-dialog-container-color: var(--bg-white);
-  --mat-dialog-container-shape: 12px;
+  --mat-dialog-container-shape: var(--surface-radius);
+}
+
+.cdk-overlay-dark-backdrop {
+  background: var(--overlay-backdrop);
 }
 
 .mat-mdc-dialog-component-host > div {
@@ -205,8 +187,16 @@ p-select.w-full .p-select {
 }
 
 .modal-container {
-  max-height: 90vh;
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
+}
+
+.dialog-close {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  margin-inline-start: auto;
 }
 
 // PrimeNG overlays (select / datepicker panels, toast) must open above the Material dialog
@@ -224,6 +214,85 @@ p-select.w-full .p-select {
 
 .p-datatable-tbody > tr > td {
   text-align: start;
+}
+
+.p-toast {
+  max-width: calc(100vw - 2rem);
+}
+
+.p-toast-top-right {
+  right: auto;
+  inset-inline-end: 1rem;
+}
+
+// Shared admin page surfaces and feedback states.
+.workspace-page {
+  min-width: 0;
+  padding: 14px 12px 28px;
+
+  @media (min-width: 768px) {
+    padding: 22px 24px 36px;
+  }
+}
+
+.workspace-heading {
+  margin-block-end: 1rem;
+
+  @media (min-width: 768px) {
+    margin-block-end: 1.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+}
+
+.workspace-panel {
+  padding: clamp(0.875rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border-silver);
+  border-radius: var(--surface-radius);
+  background: var(--bg-white);
+}
+
+.workspace-filters {
+  padding: clamp(0.875rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border-silver);
+  border-radius: var(--surface-radius);
+  background: var(--bg-gray-light);
+}
+
+.workspace-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem 0.75rem;
+}
+
+.workspace-table {
+  overflow-x: auto;
+  border: 1px solid var(--border-silver);
+  border-radius: var(--control-radius);
+  scrollbar-width: thin;
+}
+
+.workspace-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.75rem 1rem;
+  text-align: center;
+  color: var(--color-smoke);
+}
+
+.workspace-state-error {
+  color: var(--color-crimson);
+  background: var(--bg-crimson-soft);
+  border-radius: var(--control-radius);
 }
 
 // ---------------------------------------------------------------------------
@@ -245,7 +314,7 @@ p-select.w-full .p-select {
   .message-code {
     font-size: 3rem;
     font-weight: 700;
-    color: var(--border-silver);
+    color: var(--color-smoke);
   }
 }
 
@@ -259,9 +328,4 @@ p-select.w-full .p-select {
 // The icon of an empty list
 .empty-icon {
   font-size: 2.5rem;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }

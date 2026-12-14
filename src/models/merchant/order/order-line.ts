@@ -6,6 +6,8 @@ export class OrderLine {
   declare product_name: string;
   declare unit_price: number;
   declare quantity: number;
+  declare delivered_quantity: number | null;
+  declare specifications: string | null;
   // Read only: unit_price × quantity
   declare line_total: number;
 }
