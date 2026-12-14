@@ -1,3 +1,11 @@
+.login-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-silver);
+  border-radius: var(--surface-radius);
+  overflow: hidden;
+}
+
 .form-title {
   background-color: var(--bg-sidebar);
+  overflow-wrap: anywhere;
 }

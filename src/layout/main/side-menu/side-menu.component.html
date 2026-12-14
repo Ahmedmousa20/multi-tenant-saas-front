@@ -1,14 +1,21 @@
 @if (isMobile && sidebarVisible) {
   <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
 }
-<aside class="custom-sidebar" [class.is-open]="sidebarVisible">
-  <div>
+<aside
+  class="custom-sidebar"
+  [class.is-open]="sidebarVisible"
+  [attr.inert]="sidebarVisible ? null : ''"
+  [cdkTrapFocus]="isMobile && sidebarVisible"
+  (keydown.escape)="isMobile && closeSidebar()"
+>
+  <div class="sidebar-navigation">
     <div class="sidebar-header flex justify-between items-center mb-3">
       <span class="sidebar-brand truncate">{{ brandName || ('LOGO.APP_TITLE' | translate) }}</span>
       <button
+        #closeButton
         type="button"
         (click)="closeSidebar()"
-        class="text-[var(--color-white)] cursor-pointer block md:hidden"
+        class="size-10 shrink-0 text-[var(--color-white)] cursor-pointer block md:hidden"
         [attr.aria-label]="'COMMON.CLOSE' | translate"
       >
         <i class="pi pi-times"></i>
@@ -20,6 +27,7 @@
           <a
             [routerLink]="item.routerLink"
             routerLinkActive="active"
+            ariaCurrentWhenActive="page"
             (click)="isMobile && closeSidebar()"
             class="menu-item flex items-center gap-3 cursor-pointer"
             title="{{ item.label! | translate }}"

@@ -14,14 +14,18 @@ export class DashboardComponent implements OnInit {
   orderService = inject(OrderService);
   // null until the number arrives
   todayOrdersCount: number | null = null;
+  loadFailed = false;
   todayTab = ORDERS_TODAY_TAB;
 
   ngOnInit(): void {
+    this.loadTodayOrders();
+  }
+
+  loadTodayOrders(): void {
+    this.loadFailed = false;
     this.orderService.getDashboard().subscribe({
       next: (dashboard) => (this.todayOrdersCount = dashboard.today_orders_count),
-      error: () => {
-        // already shown to the user by the auth interceptor
-      },
+      error: () => (this.loadFailed = true),
     });
   }
 }

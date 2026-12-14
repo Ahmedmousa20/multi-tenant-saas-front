@@ -1,11 +1,11 @@
-<div class="px-6 bg-[var(--bg-white)] border-b border-[var(--border-silver)]">
+<div class="px-3 sm:px-6 bg-[var(--bg-white)] border-b border-[var(--border-silver)]">
   <div class="flex justify-between items-center gap-2 h-[72px]">
     <!-- side menu button (small screens) -->
     <div>
       <button
         type="button"
         (click)="toggleSideMenu()"
-        class="menu-button md:hidden h-full cursor-pointer"
+        class="menu-button size-10 md:hidden cursor-pointer"
         [attr.aria-label]="'COMMON.MENU' | translate"
       >
         <i class="pi pi-bars"></i>
@@ -13,16 +13,16 @@
     </div>
 
     <!-- user and settings -->
-    <div class="flex items-center header-actions gap-4">
+    <div class="flex min-w-0 items-center header-actions gap-2 sm:gap-4">
       <div
-        class="py-3 px-2 font-medium flex items-center gap-2 text-sm sm:text-base text-[var(--color-slate)]"
+        class="min-w-0 py-3 font-medium flex items-center gap-2 text-sm sm:text-base text-[var(--color-slate)]"
       >
         <i class="pi pi-user"></i>
-        <strong>{{ getName() }}</strong>
+        <strong class="truncate" dir="auto">{{ getName() }}</strong>
       </div>
 
       <!-- language -->
-      <div>
+      <div class="shrink-0">
         @if (isArabic) {
           <button
             type="button"

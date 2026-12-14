@@ -1,11 +1,13 @@
 import { BaseCrudService } from '@/abstracts/base-crud-service';
 import { Order } from '@/models/merchant/order/order';
+import { OrderDeliveryLine, OrderWrite } from '@/models/merchant/order/order-write';
 import { Dashboard, OrderReport, OrderReportFilter } from '@/models/merchant/order/order-report';
 import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { SingleResponseData } from '@/models/shared/response/single-response-data';
 import { Injectable } from '@angular/core';
 import { CastResponse, CastResponseContainer } from 'cast-response';
 import { map, Observable } from 'rxjs';
+import { OrderStatus } from '@/constants/order-status';
 
 @CastResponseContainer({
   $default: {
@@ -26,18 +28,59 @@ export class OrderService extends BaseCrudService<Order> {
     return this.urlService.URLS.ORDERS;
   }
 
-  // The API applies the stock rules with the status change
   @CastResponse()
-  changeStatus(id: number, status: string): Observable<Order> {
+  saveOrder(model: OrderWrite, order?: Order): Observable<Order> {
+    const url = this.getUrlSegment();
+    const request = order
+      ? this.http.put<SingleResponseData<Order>>(`${url}/${order.id}`, { ...model, row_version: order.row_version }, { withCredentials: true })
+      : this.http.post<SingleResponseData<Order>>(url, model, { withCredentials: true });
+    return request.pipe(map((response) => response.data));
+  }
+
+  @CastResponse()
+  changeStatus(order: Order, status: OrderStatus, followUpDate?: string | null): Observable<Order> {
+    return this.updateOrder(order, 'status', { status, follow_up_date: followUpDate });
+  }
+
+  @CastResponse()
+  deliver(order: Order, lines: OrderDeliveryLine[], shippingFee: number, collectedAmount: number): Observable<Order> {
+    return this.updateOrder(order, 'delivery', {
+      lines: lines.map(({ id, delivered_quantity, unit_price }) => ({ id, delivered_quantity, unit_price })),
+      shipping_fee: shippingFee,
+      collected_amount: collectedAmount,
+    });
+  }
+
+  @CastResponse()
+  updateCollection(order: Order, amount: number): Observable<Order> {
+    return this.updateOrder(order, 'collection', { collected_amount: amount });
+  }
+
+  @CastResponse()
+  addComment(order: Order, text: string): Observable<Order> {
     return this.http
-      .put<SingleResponseData<Order>>(
-        this.getUrlSegment() + '/' + id + '/status',
-        { status: status },
+      .post<SingleResponseData<Order>>(
+        `${this.getUrlSegment()}/${order.id}/comments`,
+        { text },
         { withCredentials: true }
       )
       .pipe(map((response) => response.data));
   }
 
+  deleteOrder(order: Order): Observable<void> {
+    return this.http.delete<void>(`${this.getUrlSegment()}/${order.id}`, {
+      params: { row_version: order.row_version },
+      withCredentials: true,
+    });
+  }
+
+  private updateOrder(order: Order, action: string, body: object): Observable<Order> {
+    return this.http.put<SingleResponseData<Order>>(
+      `${this.getUrlSegment()}/${order.id}/${action}`,
+      { ...body, row_version: order.row_version },
+      { withCredentials: true },
+    ).pipe(map((response) => response.data));
+  }
   // Number of orders placed today
   getDashboard(): Observable<Dashboard> {
     return this.http

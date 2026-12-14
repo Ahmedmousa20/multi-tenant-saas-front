@@ -1,9 +1,9 @@
-<div class="bg-[var(--bg-soft-gray-main)] p-3 sm:p-6">
-  <div class="bg-[var(--bg-white)] rounded-2xl p-4 sm:p-6 mb-6">
-    <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-[var(--color-onyx)]">
+<div class="workspace-page">
+  <header class="workspace-heading">
+    <h1>
       {{ 'SIDE_MENU.DASHBOARD' | translate }}
-    </h3>
-  </div>
+    </h1>
+  </header>
 
   <a
     class="stat-card"
@@ -11,11 +11,19 @@
     [routerLink]="['/admin/orders']"
     [queryParams]="{ tab: todayTab }"
   >
-    <span class="stat-icon"><i class="pi pi-shopping-bag"></i></span>
+    <span class="stat-icon"><i class="pi pi-shopping-bag" aria-hidden="true"></i></span>
     <span class="flex-1">
       <span class="stat-label">{{ 'DASHBOARD.TODAY_ORDERS' | translate }}</span>
-      <span class="stat-value" dir="ltr">{{ todayOrdersCount ?? '—' }}</span>
+      <span class="stat-value" dir="ltr" aria-live="polite">{{ todayOrdersCount ?? '—' }}</span>
     </span>
     <span class="stat-link">{{ 'DASHBOARD.VIEW_TODAY_ORDERS' | translate }}</span>
   </a>
+  @if (loadFailed) {
+    <div class="workspace-state workspace-state-error stat-error">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="btn gray-btn" (click)="loadTodayOrders()">
+        {{ 'COMMON.RETRY' | translate }}
+      </button>
+    </div>
+  }
 </div>

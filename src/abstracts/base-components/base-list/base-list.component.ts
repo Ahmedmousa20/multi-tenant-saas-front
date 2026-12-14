@@ -33,6 +33,7 @@ export abstract class BaseListComponent<
   paginationInfo: PaginationInfo = new PaginationInfo();
   breadcrumbs: MenuItem[] = [];
   list: Model[] = [];
+  listLoadFailed = false;
   paginationParams: PaginationParams = new PaginationParams();
   matDialog = inject(MatDialog);
   activatedRoute = inject(ActivatedRoute);
@@ -67,9 +68,10 @@ export abstract class BaseListComponent<
     let dialogConfig: MatDialogConfig = new MatDialogConfig();
     dialogConfig.data = { model: model, lookups: lookups, viewMode: viewMode };
     dialogConfig.width = this.dialogSize.width;
-    dialogConfig.maxWidth = this.dialogSize.maxWidth;
+    dialogConfig.maxWidth = `min(${this.dialogSize.maxWidth}, calc(100vw - 24px))`;
     dialogConfig.disableClose = true;
     dialogConfig.direction = this.langService.getDirection();
+    dialogConfig.ariaLabelledBy = 'editor-dialog-title';
     const dialogRef = this.matDialog.open(popupComponent as any, dialogConfig);
 
     return dialogRef
@@ -86,8 +88,10 @@ export abstract class BaseListComponent<
     this.initBreadcrumbs();
     this.fillIsActiveOptions();
     // The first page comes from the route resolver
-    this.list = this.activatedRoute.snapshot.data['list']?.list ?? [];
-    const paginationInfo = this.activatedRoute.snapshot.data['list']?.pagination_info;
+    const initialPage: PaginatedList<Model> | null | undefined = this.activatedRoute.snapshot.data['list'];
+    this.listLoadFailed = initialPage === null;
+    this.list = initialPage?.list ?? [];
+    const paginationInfo = initialPage?.pagination_info;
     if (paginationInfo) {
       this.paginationInfo = paginationInfo;
     }
@@ -144,6 +148,7 @@ export abstract class BaseListComponent<
   }
 
   handleLoadListSuccess(response: PaginatedList<Model>) {
+    this.listLoadFailed = false;
     this.list = response.list || [];
 
     if (response.pagination_info) {
@@ -154,6 +159,7 @@ export abstract class BaseListComponent<
   }
 
   handleLoadListError() {
+    this.listLoadFailed = true;
     this.list = [];
     this.paginationInfo.total_items = 0;
   }

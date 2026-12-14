@@ -32,6 +32,18 @@ Backend repo: [multi-tenant-saas-back](https://github.com/Ahmedmousa20/multi-ten
       shared/              small reusable components
       views/               pages
 
+## UI guidelines
+
+- Use the Orders palette from `src/styles.scss`. Use pale blue-gray for the page canvas, white for
+  panels, navy for navigation, and blue for primary actions and focus. Reserve red, green, and amber
+  for error, success, and warning states.
+- Use the existing app font, PrimeNG controls, shared buttons, and 14px panel radius. Use the
+  workspace styles for admin headings, page gutters, filters, and table containers.
+- Stack forms on narrow screens and let wide tables scroll inside their own container. Use logical
+  CSS properties so Arabic mirrors the layout. Keep numbers and URLs left-to-right where needed.
+- Keep keyboard focus visible. Show localized loading, empty, and error feedback, and offer a retry
+  when a data request can be repeated.
+
 ## How the generic CRUD works
 
 The idea is that a new page should only need a model, a service and a component, without writing

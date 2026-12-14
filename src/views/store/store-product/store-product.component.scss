@@ -43,7 +43,7 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1 / 1;
-  border-radius: 16px;
+  border-radius: var(--surface-radius);
   overflow: hidden;
   font-size: 3rem;
   color: var(--border-smoke);
@@ -128,7 +128,7 @@
 
 .order-card {
   padding: 1.25rem;
-  border-radius: 16px;
+  border-radius: var(--surface-radius);
   background: var(--bg-white);
   border: 1px solid var(--border-silver);
 }

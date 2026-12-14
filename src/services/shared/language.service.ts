@@ -1,6 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
+import type { Translation } from 'primeng/api';
+import { PrimeNG } from 'primeng/config';
 import { LANGUAGE_ENUM } from '@/enums/language-enum';
 import { LAYOUT_DIRECTION_ENUM } from '@/enums/layout-direction-enum';
 import { TranslateService } from '@ngx-translate/core';
@@ -15,6 +17,7 @@ export class LanguageService {
   translateService = inject(TranslateService);
   localStorageService = inject(LocalStorageService);
   private document = inject(DOCUMENT);
+  private primeNG = inject(PrimeNG);
   // Arabic is the default language
   private _currentLanguage: string = LANGUAGE_ENUM.ARABIC.toString();
   languageChanged$: BehaviorSubject<string> = new BehaviorSubject(this._currentLanguage);
@@ -57,6 +60,14 @@ export class LanguageService {
     this.document.documentElement.lang = lang; // sets <html lang="ar|en">
 
     this.languageChanged$.next(this._currentLanguage);
-    return this.translateService.use(lang);
+    return this.translateService.use(lang).pipe(
+      tap(() => {
+        const locale: Translation = this.translateService.instant('PRIMENG');
+        this.primeNG.setTranslation({
+          ...locale,
+          aria: { ...this.primeNG.translation.aria, ...locale.aria },
+        });
+      })
+    );
   }
 }

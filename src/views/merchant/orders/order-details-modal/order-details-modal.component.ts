@@ -1,100 +1,205 @@
-import { Component, Inject, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Select } from 'primeng/select';
-import { Tag } from 'primeng/tag';
-import { finalize } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { finalize, Observable, take } from 'rxjs';
+import { getNextOrderStatuses, ORDER_STATUS, OrderStatus } from '@/constants/order-status';
 import { Order } from '@/models/merchant/order/order';
+import { OrderLine } from '@/models/merchant/order/order-line';
 import { OrderService } from '@/services/merchant/order.service';
-import { ToastService } from '@/services/shared/toast-service.service';
 import { LanguageService } from '@/services/shared/language.service';
-import { DIALOG_ENUM } from '@/enums/dialog-enum';
-import { LAYOUT_DIRECTION_ENUM } from '@/enums/layout-direction-enum';
+import { ToastService } from '@/services/shared/toast-service.service';
 import {
-  getNextOrderStatuses,
-  getOrderStatusLabelKey,
-  ORDER_STATUS,
-  ORDER_STATUS_SEVERITY,
-  OrderStatus,
-} from '@/constants/order-status';
+  deliveredPieces, formatPhone, getStatusLabel, orderDate, orderedPieces, ORDER_STATUS_ICONS, roundMoney, whatsapp,
+} from '../order-ui';
 
-// Order details. The only thing the merchant changes here is the status.
+interface OrderDetailsData {
+  order: Order;
+  onChange: () => void;
+}
+
+interface OrderProductGroup {
+  name: string;
+  productId: number;
+  unitPrice: number;
+  total: number;
+  quantity: number;
+  lines: OrderLine[];
+}
+
+type OrderDetailsAction = { mode: 'edit' | 'delivery'; order: Order };
+
 @Component({
   selector: 'app-order-details-modal',
-  imports: [CommonModule, FormsModule, TranslateModule, Select, Tag],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './order-details-modal.component.html',
   styleUrl: './order-details-modal.component.scss',
 })
-export class OrderDetailsModalComponent implements OnInit {
-  dialogRef = inject(MatDialogRef);
-  orderService = inject(OrderService);
-  toastService = inject(ToastService);
-  languageService = inject(LanguageService);
-  translateService = inject(TranslateService);
-
-  declare order: Order;
-  declare direction: LAYOUT_DIRECTION_ENUM;
-  statusOptions: { label: string; value: OrderStatus }[] = [];
-  selectedStatus: OrderStatus | null = null;
+export class OrderDetailsModalComponent {
+  private readonly data = inject<OrderDetailsData>(MAT_DIALOG_DATA);
+  private readonly dialog = inject<MatDialogRef<OrderDetailsModalComponent, OrderDetailsAction>>(MatDialogRef);
+  private readonly service = inject(OrderService);
+  private readonly language = inject(LanguageService);
+  private readonly toast = inject(ToastService);
+  readonly icons = ORDER_STATUS_ICONS;
+  readonly getStatusLabel = getStatusLabel;
+  readonly formatPhone = formatPhone;
+  readonly whatsapp = whatsapp;
+  readonly orderedPieces = orderedPieces;
+  readonly deliveredPieces = deliveredPieces;
+  readonly stages: OrderStatus[] = ['new', 'confirmed', 'shipped', 'delivered'];
+  order = this.data.order;
+  selectedStatus = this.order.status;
+  options: OrderStatus[] = [];
+  followUp: string | null = null;
+  groups: OrderProductGroup[] = [];
+  loading = false;
+  loadFailed = false;
   saving = false;
-  // The list behind the popup is reloaded on close only when the status was changed
-  private statusChanged = false;
+  confirming = false;
+  editingCollection = false;
+  collection: number | null = null;
+  comment = '';
 
-  constructor(@Inject(MAT_DIALOG_DATA) public data: any) {}
-
-  ngOnInit(): void {
-    this.direction = this.languageService.getDirection();
-    this.order = this.data.model;
-    this.fillStatusOptions();
+  constructor() {
+    this.applyOrder(this.order);
+    this.load();
   }
 
-  get statusLabelKey(): string {
-    return getOrderStatusLabelKey(this.order.status);
+  load(): void {
+    this.loading = true;
+    this.loadFailed = false;
+    this.service.getById(this.order.id).pipe(take(1), finalize(() => (this.loading = false))).subscribe({
+      next: order => this.applyOrder(order),
+      error: () => (this.loadFailed = true),
+    });
   }
 
-  get statusSeverity() {
-    return ORDER_STATUS_SEVERITY[this.order.status] ?? 'secondary';
+  get subtotal(): number {
+    return roundMoney(this.order.total_amount - this.order.shipping_fee);
   }
 
-  // Tells the merchant what the chosen status does to the stock (the API applies it)
-  get stockHintKey(): string | null {
-    if (!this.selectedStatus) return null;
-    if (this.selectedStatus === ORDER_STATUS.DELIVERED) return 'ORDERS.STOCK_HINT_DELIVERED';
-    if (this.order.status === ORDER_STATUS.DELIVERED) return 'ORDERS.STOCK_HINT_RESTORED';
-    return null;
+  get expectedNet(): number {
+    return roundMoney(this.order.total_amount - this.order.carrier_shipping_cost);
   }
 
-  fillStatusOptions(): void {
-    this.statusOptions = getNextOrderStatuses(this.order.status).map((status) => ({
-      label: this.translateService.instant(getOrderStatusLabelKey(status)),
-      value: status,
-    }));
+  get difference(): number | null {
+    return this.order.collected_amount == null ? null : roundMoney(this.order.collected_amount - this.expectedNet);
   }
 
-  changeStatus(): void {
-    if (!this.selectedStatus || this.saving) return;
+  get stageIndex(): number {
+    const active = this.stages.indexOf(this.order.status);
+    return active < 0 && this.order.shipped_at ? 2 : Math.max(active, 0);
+  }
 
-    this.saving = true;
-    this.orderService
-      .changeStatus(this.order.id, this.selectedStatus)
-      .pipe(finalize(() => (this.saving = false)))
-      .subscribe({
-        next: (order) => {
-          this.order = order;
-          this.statusChanged = true;
-          this.selectedStatus = null;
-          this.fillStatusOptions();
-          this.toastService.show('success', 'ORDERS.STATUS_CHANGED_SUCCESSFULLY');
-        },
-        error: () => {
-          // already shown to the user by the auth interceptor
-        },
-      });
+  get statusChanged(): boolean {
+    return this.order.status !== this.selectedStatus || (!!this.followUp && this.followUp !== this.order.follow_up_date);
+  }
+
+  get showFollowUp(): boolean {
+    return ['deferred', 'no_answer', 'unreachable'].includes(this.selectedStatus);
+  }
+
+  get needsConfirmation(): boolean {
+    return ['cancelled', 'refused', 'returned'].includes(this.selectedStatus)
+      && this.selectedStatus !== this.order.status;
+  }
+
+  date(value: string | null, withTime = false): string {
+    return orderDate(value, this.language.getCurrentLanguage(), withTime);
+  }
+
+  edit(): void {
+    this.dialog.close({ mode: 'edit', order: this.order });
   }
 
   close(): void {
-    this.dialogRef.close(this.statusChanged ? DIALOG_ENUM.OK : undefined);
+    this.dialog.close();
+  }
+
+  chooseStatus(status: OrderStatus): void {
+    this.selectedStatus = status;
+    this.confirming = false;
+  }
+
+  updateStatus(confirmed = false): void {
+    if (this.saving || !this.statusChanged) return;
+    if (this.selectedStatus === ORDER_STATUS.DELIVERED) {
+      this.dialog.close({ mode: 'delivery', order: this.order });
+      return;
+    }
+    if (this.needsConfirmation && !confirmed) {
+      this.confirming = true;
+      return;
+    }
+    this.save(this.service.changeStatus(this.order, this.selectedStatus, this.showFollowUp ? this.followUp || null : null),
+      'STATUS_CHANGED_SUCCESSFULLY');
+  }
+
+  editCollection(): void {
+    this.collection = this.order.collected_amount ?? 0;
+    this.editingCollection = true;
+  }
+
+  saveCollection(): void {
+    if (this.collection == null || this.saving) return;
+    this.save(this.service.updateCollection(this.order, this.collection), 'COLLECTION_SAVED');
+  }
+
+  addComment(): void {
+    if (!this.comment.trim() || this.saving) return;
+    this.save(this.service.addComment(this.order, this.comment.trim()), 'COMMENT_ADDED', () => this.comment = '');
+  }
+
+  async copyPhone(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.order.phone);
+      this.toast.show('success', 'ORDERS.PHONE_COPIED');
+    } catch {
+      this.toast.show('error', 'ORDERS.COPY_FAILED');
+    }
+  }
+
+  private applyOrder(order: Order): void {
+    this.order = order;
+    this.selectedStatus = order.status;
+    this.followUp = order.follow_up_date;
+    this.options = [order.status, ...getNextOrderStatuses(order.status)];
+    this.confirming = false;
+    this.editingCollection = false;
+
+    const groups = new Map<string, OrderProductGroup>();
+    for (const line of order.lines) {
+      const key = JSON.stringify([line.product_id, line.product_name, line.unit_price]);
+      let group = groups.get(key);
+      if (!group) {
+        group = {
+          name: line.product_name, productId: line.product_id, unitPrice: line.unit_price, total: 0, quantity: 0, lines: [],
+        };
+        groups.set(key, group);
+      }
+      group.lines.push(line);
+      group.quantity += line.delivered_quantity ?? line.quantity;
+      group.total += line.line_total;
+    }
+    this.groups = [...groups.values()];
+  }
+
+  private save(request: Observable<Order>, message: string, afterSave?: () => void): void {
+    this.saving = true;
+    this.dialog.disableClose = true;
+    request.pipe(finalize(() => {
+      this.saving = false;
+      this.dialog.disableClose = false;
+    })).subscribe({
+      next: order => {
+        this.applyOrder(order);
+        afterSave?.();
+        this.toast.show('success', 'ORDERS.' + message);
+        this.data.onChange();
+      },
+      error: () => {},
+    });
   }
 }

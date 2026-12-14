@@ -1,5 +1,10 @@
-@if (isLoading) {
-  <div class="spinner-overlay">
-    <div class="spinner"></div>
-  </div>
-}
+<div role="status">
+  @if (isLoading) {
+    <div class="spinner-overlay">
+      <div class="spinner-indicator">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>{{ 'COMMON.LOADING' | translate }}</span>
+      </div>
+    </div>
+  }
+</div>

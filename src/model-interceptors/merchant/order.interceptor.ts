@@ -4,6 +4,7 @@ import { Order } from '@/models/merchant/order/order';
 export class OrderInterceptor implements ModelInterceptorContract<Order> {
   receive(model: Order): Order {
     model.lines = model.lines ?? [];
+    model.comments = model.comments ?? [];
     return model;
   }
 

@@ -28,6 +28,7 @@ export class OrdersReportComponent implements OnInit {
   // null until a report is shown
   ordersCount: number | null = null;
   loading = false;
+  loadFailed = false;
 
   ngOnInit(): void {
     this.categories = this.activatedRoute.snapshot.data['categories'] ?? [];
@@ -42,6 +43,7 @@ export class OrdersReportComponent implements OnInit {
     }
 
     this.loading = true;
+    this.loadFailed = false;
     this.orderService
       .getReport({
         date_from: date_from || null,
@@ -51,14 +53,13 @@ export class OrdersReportComponent implements OnInit {
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: (report) => (this.ordersCount = report.orders_count),
-        error: () => {
-          // already shown to the user by the auth interceptor
-        },
+        error: () => (this.loadFailed = true),
       });
   }
 
   reset(): void {
     this.filterModel = new OrderReportFilter();
     this.ordersCount = null;
+    this.loadFailed = false;
   }
 }

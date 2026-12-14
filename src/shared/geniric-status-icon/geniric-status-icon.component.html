@@ -1,7 +1,9 @@
 <div>
   @if (value === true) {
-    <i class="pi pi-check-circle status-icon text-[var(--color-success)]"></i>
+    <i class="pi pi-check-circle status-icon text-[var(--color-success)]" aria-hidden="true"></i>
+    <span class="sr-only">{{ 'COMMON.ACTIVE' | translate }}</span>
   } @else if (value === false) {
-    <i class="pi pi-times-circle status-icon text-[var(--color-crimson)]"></i>
+    <i class="pi pi-times-circle status-icon text-[var(--color-crimson)]" aria-hidden="true"></i>
+    <span class="sr-only">{{ 'COMMON.INACTIVE' | translate }}</span>
   }
 </div>

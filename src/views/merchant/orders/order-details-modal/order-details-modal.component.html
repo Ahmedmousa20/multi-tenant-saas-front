@@ -1,107 +1,190 @@
-<div class="modal-container" [attr.dir]="direction">
-  <div class="p-6">
-    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-      <i class="pi pi-times"></i>
-    </button>
-    <div class="flex items-center gap-3 flex-wrap mb-4">
-      <h3 class="text-[var(--color-charcoal)] font-[600] text-lg sm:text-xl">
-        {{ 'ORDERS.ORDER' | translate }} <span dir="ltr">#{{ order.order_number }}</span>
-      </h3>
-      <p-tag id="orderStatusTag" [severity]="statusSeverity" [value]="statusLabelKey | translate" />
-      <span class="text-sm text-[var(--color-smoke)] ms-auto" dir="ltr">{{
-        order.created_at | date: 'yyyy-MM-dd HH:mm'
-      }}</span>
+<section class="order-dialog details-dialog">
+  <header class="order-dialog-header details-header">
+    <div class="details-title">
+      <h2>{{ 'ORDERS.ORDER' | translate }} <bdi>#{{ order.order_number }}</bdi></h2>
+      <span class="order-status" [attr.data-status]="order.status">
+        <i [class]="'pi pi-' + icons[order.status]" aria-hidden="true"></i>{{ getStatusLabel(order.status) | translate }}
+      </span>
     </div>
+    <div class="order-buttons">
+      <button class="order-button" type="button" [disabled]="loading || loadFailed || saving" (click)="edit()">
+        <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'ORDERS.EDIT' | translate }}
+      </button>
+      <button class="order-button icon-only" type="button" [disabled]="saving" (click)="close()"
+        [attr.aria-label]="'COMMON.CLOSE' | translate"><i class="pi pi-times" aria-hidden="true"></i></button>
+    </div>
+  </header>
 
-    <dl class="details-grid">
-      <div>
-        <dt>{{ 'ORDERS.CUSTOMER_NAME' | translate }}</dt>
-        <dd>{{ order.customer_name }}</dd>
-      </div>
-      <div>
-        <dt>{{ 'ORDERS.PHONE' | translate }}</dt>
-        <dd>
-          <a class="phone-link" dir="ltr" [href]="'tel:' + order.phone">{{ order.phone }}</a>
-        </dd>
-      </div>
-      <div>
-        <dt>{{ 'ORDERS.GOVERNORATE' | translate }}</dt>
-        <dd>{{ order.governorate }}</dd>
-      </div>
-      <div>
-        <dt>{{ 'ORDERS.CITY' | translate }}</dt>
-        <dd>{{ order.city }}</dd>
-      </div>
-      <div class="full-row">
-        <dt>{{ 'ORDERS.ADDRESS' | translate }}</dt>
-        <dd>{{ order.address }}</dd>
-      </div>
-      <div class="full-row">
-        <dt>{{ 'ORDERS.NOTES' | translate }}</dt>
-        <dd>{{ order.notes || '—' }}</dd>
-      </div>
+  <div class="order-dialog-body details-body" [attr.aria-busy]="loading">
+    <dl class="details-summary">
+      <div><dt>{{ 'ORDERS.PIECE_COUNT' | translate }}</dt><dd>{{ orderedPieces(order) }}</dd></div>
+      <div><dt>{{ 'ORDERS.FINAL_TOTAL' | translate }}</dt><dd class="accent">{{ order.total_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+      <div><dt>{{ 'ORDERS.GOVERNORATE' | translate }}</dt><dd>{{ order.governorate || '—' }}</dd></div>
+      <div><dt>{{ 'ORDERS.SHIPPING' | translate }}</dt><dd>{{ order.shipping_fee | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+      <div><dt>{{ 'ORDERS.COLLECTED' | translate }}</dt><dd>
+        @if (order.collected_amount != null) {
+          {{ order.collected_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}
+        } @else { — }
+      </dd></div>
+      <div><dt>{{ 'ORDERS.COLLECTION_DIFFERENCE' | translate }}</dt><dd>
+        @if (difference != null) { {{ difference | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }} } @else { — }
+      </dd></div>
     </dl>
 
-    <div class="overflow-x-auto mt-6">
-      <table class="lines-table">
-        <thead>
-          <tr>
-            <th>{{ 'ORDERS.PRODUCT' | translate }}</th>
-            <th>{{ 'ORDERS.UNIT_PRICE' | translate }}</th>
-            <th>{{ 'ORDERS.QUANTITY' | translate }}</th>
-            <th>{{ 'ORDERS.LINE_TOTAL' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of order.lines; track line.id) {
-            <tr>
-              <td>{{ line.product_name }}</td>
-              <td>{{ line.unit_price | number: '1.0-2' }}</td>
-              <td>{{ line.quantity }}</td>
-              <td>{{ line.line_total | number: '1.0-2' }}</td>
-            </tr>
+    @if (loadFailed) {
+      <div class="order-surface load-state" role="alert">
+        {{ 'ORDERS.LOAD_FAILED' | translate }}
+        <button type="button" class="order-button" (click)="load()">{{ 'ORDERS.RETRY' | translate }}</button>
+      </div>
+    }
+    <div class="details-columns">
+      <div class="details-stack">
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.CUSTOMER_DELIVERY' | translate }}</h3>
+          <p class="customer-name"><bdi>{{ order.customer_name }}</bdi></p>
+          @if (order.address || order.city) {
+            <p class="contact-row"><i class="pi pi-map-marker" aria-hidden="true"></i>
+              {{ order.address }}{{ order.address && order.city ? '، ' : '' }}{{ order.city }}</p>
           }
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3">{{ 'ORDERS.TOTAL' | translate }}</td>
-            <td>{{ order.total_amount | number: '1.0-2' }}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+          <p class="contact-row"><i class="pi pi-phone" aria-hidden="true"></i><bdi>{{ formatPhone(order.phone) }}</bdi></p>
+          <div class="order-buttons contact-actions">
+            <a class="order-button" [href]="'tel:' + order.phone"><i class="pi pi-phone" aria-hidden="true"></i>{{ 'ORDERS.CALL' | translate }}</a>
+            <a class="order-button" [href]="whatsapp(order.phone)" target="_blank" rel="noopener noreferrer">
+              <i class="pi pi-whatsapp" aria-hidden="true"></i>{{ 'ORDERS.WHATSAPP' | translate }}
+            </a>
+            <button class="order-button" type="button" (click)="copyPhone()"><i class="pi pi-copy" aria-hidden="true"></i>{{ 'ORDERS.COPY_PHONE' | translate }}</button>
+          </div>
+          @if (order.notes) { <p class="customer-notes"><strong>{{ 'ORDERS.NOTES' | translate }}</strong> {{ order.notes }}</p> }
+        </section>
 
-    <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
-      <label class="label" for="newStatus">{{ 'ORDERS.CHANGE_STATUS' | translate }}</label>
-      <div class="flex items-start gap-4 flex-wrap">
-        <div class="flex-1 min-w-[220px]">
-          <p-select
-            [(ngModel)]="selectedStatus"
-            [options]="statusOptions"
-            optionValue="value"
-            optionLabel="label"
-            inputId="newStatus"
-            [fluid]="true"
-            appendTo="body"
-            placeholder="{{ 'ORDERS.CHOOSE_STATUS' | translate }}"
-          ></p-select>
-          @if (stockHintKey) {
-            <p class="field-hint">{{ stockHintKey | translate }}</p>
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.PRODUCTS' | translate }}</h3>
+          @for (group of groups; track $index) {
+            <article class="product-summary">
+              <span class="product-icon"><i class="pi pi-box" aria-hidden="true"></i></span>
+              <div class="product-copy">
+                <h4>{{ group.name }}</h4>
+                @for (line of group.lines; track line.id) {
+                  @if (line.specifications) {
+                    <span class="spec">{{ line.specifications }} · {{ line.delivered_quantity ?? line.quantity }}×</span>
+                  }
+                }
+              </div>
+              <div class="product-price">
+                <strong>{{ group.total | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong>
+                <small>{{ group.quantity }} × {{ group.unitPrice | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</small>
+              </div>
+            </article>
           }
-        </div>
-        <button
-          type="button"
-          class="btn primary-btn"
-          id="changeStatusBtn"
-          [disabled]="!selectedStatus || saving"
-          (click)="changeStatus()"
-        >
-          {{ 'ORDERS.UPDATE_STATUS' | translate }}
-        </button>
-        <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
-          {{ 'COMMON.CLOSE' | translate }}
-        </button>
+        </section>
+
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.INTERNAL_COMMENTS' | translate }}</h3>
+          @if (loading) {
+            <p class="muted">{{ 'ORDERS.LOADING' | translate }}</p>
+          } @else if (!loadFailed) {
+            @for (entry of order.comments; track entry.id) {
+              <article class="comment">
+                <div><strong dir="auto">{{ entry.author }}</strong><time [attr.datetime]="entry.created_at">{{ date(entry.created_at, true) }}</time></div>
+                <p>{{ entry.text }}</p>
+              </article>
+            } @empty {
+              <p class="muted">{{ 'ORDERS.NO_COMMENTS' | translate }}</p>
+            }
+            <form class="comment-form" (ngSubmit)="addComment()">
+              <label class="order-field">{{ 'ORDERS.COMMENT' | translate }}
+                <textarea name="comment" rows="2" maxlength="2000" [(ngModel)]="comment" required></textarea>
+              </label>
+              <button class="order-button primary" type="submit" [disabled]="saving || !comment.trim()">{{ 'ORDERS.ADD_COMMENT' | translate }}</button>
+            </form>
+          }
+        </section>
+      </div>
+
+      <div class="details-stack">
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.PAYMENT' | translate }}</h3>
+          <div class="order-grid payment-boxes">
+            <div>
+              <span>{{ 'ORDERS.EXPECTED_NET' | translate }}</span>
+              <strong>{{ expectedNet | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong>
+            </div>
+            <div>
+              <span>{{ 'ORDERS.COLLECTED' | translate }}</span>
+              <strong>
+                @if (order.collected_amount != null) { {{ order.collected_amount | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }} }
+                @else { — }
+              </strong>
+              <button type="button" class="order-button icon-only" (click)="editCollection()" [disabled]="loading || loadFailed || saving"
+                [attr.aria-label]="'ORDERS.EDIT_COLLECTION' | translate"><i class="pi pi-pencil" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          @if (editingCollection) {
+            <form class="collection-form" #paymentForm="ngForm" (ngSubmit)="saveCollection()">
+              <label class="order-field">{{ 'ORDERS.COLLECTED' | translate }}
+                <input name="collected" type="number" required min="0" max="9999999999.99" step="0.01" [(ngModel)]="collection" />
+              </label>
+              <div class="order-buttons">
+                <button type="submit" class="order-button primary" [disabled]="paymentForm.invalid || saving">{{ 'ORDERS.SAVE' | translate }}</button>
+                <button type="button" class="order-button" [disabled]="saving" (click)="editingCollection = false">{{ 'ORDERS.CANCEL' | translate }}</button>
+              </div>
+            </form>
+          }
+          <dl class="payment-breakdown">
+            <div><dt>{{ 'ORDERS.PRODUCTS' | translate }}</dt><dd>{{ subtotal | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+            <div><dt>{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}</dt><dd>{{ order.shipping_fee | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+            <div><dt>{{ 'ORDERS.CARRIER_COST' | translate }}</dt><dd>{{ order.carrier_shipping_cost | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.UPDATE_STATUS' | translate }}</h3>
+          <ol class="order-stages">
+            @for (stage of stages; track stage; let index = $index) {
+              <li [class.reached]="index <= stageIndex" [attr.aria-current]="order.status === stage ? 'step' : null">{{ getStatusLabel(stage) | translate }}</li>
+            }
+          </ol>
+          <form class="status-form" (ngSubmit)="updateStatus()">
+            <div class="status-update-row">
+              <select name="status" [attr.aria-label]="'ORDERS.CHOOSE_STATUS' | translate" [disabled]="loading || loadFailed || saving"
+                [ngModel]="selectedStatus" (ngModelChange)="chooseStatus($event)">
+                @for (status of options; track status) { <option [ngValue]="status">{{ getStatusLabel(status) | translate }}</option> }
+              </select>
+              <button class="order-button primary" type="submit" [disabled]="loading || loadFailed || saving || !statusChanged">
+                {{ 'ORDERS.UPDATE' | translate }}
+              </button>
+            </div>
+            @if (showFollowUp) {
+              <label class="order-field">{{ 'ORDERS.FOLLOW_UP_DATE' | translate }}
+                <input type="date" name="followUp" min="0001-01-01" max="9999-12-30" [(ngModel)]="followUp" />
+              </label>
+            }
+          </form>
+          @if (confirming) {
+            <div class="status-confirm">
+              <p>{{ 'ORDERS.CONFIRM_STATUS_CHANGE' | translate }} {{ getStatusLabel(selectedStatus) | translate }}</p>
+              <div class="order-buttons">
+                <button class="order-button danger" type="button" [disabled]="saving" (click)="updateStatus(true)">{{ 'ORDERS.CONFIRM' | translate }}</button>
+                <button class="order-button" type="button" [disabled]="saving" (click)="confirming = false">{{ 'ORDERS.CANCEL' | translate }}</button>
+              </div>
+            </div>
+          } @else {
+            <p class="muted status-hint">{{ 'ORDERS.STATUS_CONFIRM_HINT' | translate }}</p>
+          }
+        </section>
+
+        <section class="order-surface details-card">
+          <h3>{{ 'ORDERS.TIMELINE' | translate }}</h3>
+          <dl class="timeline">
+            <div><dt>{{ 'ORDERS.CREATED_AT' | translate }}</dt><dd>{{ date(order.created_at) }}</dd></div>
+            <div><dt>{{ 'ORDERS.SHIPPED_AT' | translate }}</dt><dd>{{ date(order.shipped_at) }}</dd></div>
+            <div><dt>{{ 'ORDERS.UPDATED_AT' | translate }}</dt><dd>{{ date(order.updated_at) }}</dd></div>
+            @if (order.follow_up_date) {
+              <div><dt>{{ 'ORDERS.FOLLOW_UP_DATE' | translate }}</dt><dd>{{ date(order.follow_up_date) }}</dd></div>
+            }
+          </dl>
+        </section>
       </div>
     </div>
   </div>
-</div>
+</section>

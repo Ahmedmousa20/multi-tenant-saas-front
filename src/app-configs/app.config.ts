@@ -33,8 +33,7 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: AppTheme,
         options: {
-          // Dark mode is on while <html> has this class (set in index.html)
-          darkModeSelector: '.app-dark',
+          darkModeSelector: false,
           cssLayer: {
             name: 'primeng',
             order: 'theme, base, primeng, components, utilities',

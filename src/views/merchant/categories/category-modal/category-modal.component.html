@@ -1,11 +1,11 @@
 <div class="modal-container" [attr.dir]="direction">
-  <div class="p-6">
-    <button type="button" class="block ms-auto cursor-pointer" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
       <i class="pi pi-times"></i>
     </button>
-    <h3 class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+    <h2 id="editor-dialog-title" class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
       {{ (isCreateMode ? 'CATEGORIES.ADD_NEW_CATEGORY' : 'CATEGORIES.EDIT_CATEGORY') | translate }}
-    </h3>
+    </h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
       <div>
         <app-geniric-astric labelKey="CATEGORIES.NAME" for="categoryName"></app-geniric-astric>
@@ -23,7 +23,7 @@
       <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
         <p class="field-hint">{{ 'CATEGORIES.INACTIVE_HINT' | translate }}</p>
-        <div class="flex gap-4 justify-end mt-4">
+        <div class="flex flex-wrap gap-3 justify-end mt-4">
           <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>

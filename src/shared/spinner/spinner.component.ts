@@ -1,5 +1,6 @@
 import { SpinnerService } from '@/services/shared/spinner.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -7,7 +8,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './spinner.component.html',
   styleUrl: './spinner.component.scss',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
 })
 export class SpinnerComponent implements OnInit, OnDestroy {
   isLoading = false;
