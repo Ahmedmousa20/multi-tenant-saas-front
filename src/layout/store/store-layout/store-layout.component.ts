@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LANGUAGE_ENUM } from '@/enums/language-enum';
 import { LanguageService } from '@/services/shared/language.service';
 import { StoreInfoService } from '@/services/store/store-info.service';
@@ -7,7 +8,7 @@ import { StoreInfoService } from '@/services/store/store-info.service';
 // The frame of the public storefront: brand name, language, page content.
 @Component({
   selector: 'app-store-layout',
-  imports: [RouterModule],
+  imports: [RouterModule, TranslatePipe],
   templateUrl: './store-layout.component.html',
   styleUrl: './store-layout.component.scss',
 })

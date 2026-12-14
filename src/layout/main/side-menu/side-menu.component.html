@@ -9,16 +9,23 @@
   (keydown.escape)="isMobile && closeSidebar()"
 >
   <div class="sidebar-navigation">
-    <div class="sidebar-header flex justify-between items-center mb-3">
-      <span class="sidebar-brand truncate">{{ brandName || ('LOGO.APP_TITLE' | translate) }}</span>
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <img src="assets/brand/mosa-horizontal-dark.svg" alt="MOSA" width="102" height="26" />
+        @if (brandName; as storeName) {
+          <span class="sidebar-store-name truncate" dir="auto" [title]="storeName">
+            {{ storeName }}
+          </span>
+        }
+      </div>
       <button
         #closeButton
         type="button"
         (click)="closeSidebar()"
-        class="size-10 shrink-0 text-[var(--color-white)] cursor-pointer block md:hidden"
+        class="sidebar-close"
         [attr.aria-label]="'COMMON.CLOSE' | translate"
       >
-        <i class="pi pi-times"></i>
+        <i class="pi pi-times" aria-hidden="true"></i>
       </button>
     </div>
     <ul class="menu-list px-4 m-0 list-none">

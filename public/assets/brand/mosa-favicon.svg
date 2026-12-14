@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>MOSA</title>
+  <rect width="16" height="16" rx="3" fill="#152137"/>
+  <g fill="#FFFFFF" transform="translate(.8 .8) scale(.9)">
+    <path d="M1 3.5h3.1L7.5 7l3.6-3.5h3.2l-6.95 6.65L3.6 6.5v6H1Z"/>
+    <path d="M5.9 12.5 15 4v8.5h-2.55V9L8.8 12.5Z"/>
+  </g>
+</svg>

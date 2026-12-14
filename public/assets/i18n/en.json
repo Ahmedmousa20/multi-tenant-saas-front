@@ -1,6 +1,7 @@
 {
   "LOGO": {
-    "APP_TITLE": "Platform Admin"
+    "APP_TITLE": "MOSA | Platform Admin",
+    "POWERED_BY": "Powered by"
   },
   "PRIMENG": {
     "dayNamesMin": ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
