@@ -1,4 +1,4 @@
-<label class="text-[14px] mb-2 flex gap-1" [attr.for]="for || labelKey">
-  <span class="text-[var(--color-crimson)] font-[600]">*</span>
-  <span class="text-[var(--color-onyx)] {{ extraClass }}">{{ labelKey | translate }}</span>
+<label class="block mb-1 text-sm font-medium text-surface-700" [attr.for]="for || labelKey">
+  <span class="{{ extraClass }}">{{ labelKey | translate }}</span>
+  <span class="text-danger-text ms-0.5">*</span>
 </label>

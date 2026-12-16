@@ -6,5 +6,7 @@ export class LoggedInUser {
   role_name?: string;
   tenant_id?: string;
   brand_name?: string;
+  // The store subdomain of a merchant or staff account (its public storefront)
+  subdomain?: string;
   roles?: string | string[];
 }

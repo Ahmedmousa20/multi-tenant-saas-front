@@ -1,13 +1,13 @@
 <div class="modal-container" [attr.dir]="direction">
   <div class="p-4 sm:p-6">
     <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-      <i class="pi pi-times"></i>
+      <i class="pi pi-times" aria-hidden="true"></i>
     </button>
-    <h2 id="editor-dialog-title" class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+    <h2 id="editor-dialog-title" class="text-lg font-semibold leading-tight text-surface-900 mb-4">
       {{ (isCreateMode ? 'PRODUCTS.ADD_NEW_PRODUCT' : 'PRODUCTS.EDIT_PRODUCT') | translate }}
     </h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <app-geniric-astric labelKey="PRODUCTS.NAME" for="productName"></app-geniric-astric>
           <input
@@ -51,6 +51,24 @@
           <app-validation-messages [control]="priceControl"></app-validation-messages>
         </div>
         <div>
+          <label class="label" for="productSku">{{ 'PRODUCTS.SKU' | translate }}</label>
+          <input fluid="true" id="productSku" pInputText type="text" dir="ltr" formControlName="sku" />
+        </div>
+        <div>
+          <label class="label" for="productUnitCost">{{ 'PRODUCTS.UNIT_COST' | translate }}</label>
+          <input
+            fluid="true"
+            id="productUnitCost"
+            pInputText
+            type="number"
+            min="0"
+            step="0.01"
+            dir="ltr"
+            formControlName="unit_cost"
+          />
+          <p class="field-hint">{{ 'PRODUCTS.UNIT_COST_HINT' | translate }}</p>
+        </div>
+        <div>
           <app-geniric-astric
             labelKey="PRODUCTS.STOCK_QUANTITY"
             for="productStock"
@@ -68,6 +86,35 @@
           <p class="field-hint">{{ 'PRODUCTS.STOCK_HINT' | translate }}</p>
         </div>
 
+        <fieldset class="lg:col-span-2 price-tiers">
+          <legend class="label">{{ 'PRODUCTS.PRICE_TIERS' | translate }}</legend>
+          <p class="field-hint">{{ 'PRODUCTS.PRICE_TIERS_HINT' | translate }}</p>
+          @for (tier of priceTiers; track tier; let index = $index) {
+            <div class="price-tier-row">
+              <label>
+                <span>{{ 'PRODUCTS.TIER_QUANTITY' | translate }}</span>
+                <input pInputText type="number" min="1" step="1" dir="ltr" [(ngModel)]="tier.quantity"
+                  [ngModelOptions]="{ standalone: true }" [attr.aria-label]="('PRODUCTS.TIER_QUANTITY' | translate) + ' ' + (index + 1)" />
+              </label>
+              <label>
+                <span>{{ 'PRODUCTS.TIER_PRICE' | translate }}</span>
+                <input pInputText type="number" min="0" step="0.01" dir="ltr" [(ngModel)]="tier.price"
+                  [ngModelOptions]="{ standalone: true }" [attr.aria-label]="('PRODUCTS.TIER_PRICE' | translate) + ' ' + (index + 1)" />
+              </label>
+              <button type="button" class="table-action-gray-btn" (click)="removeTier(tier)"
+                [attr.aria-label]="'PRODUCTS.REMOVE_TIER' | translate" [title]="'PRODUCTS.REMOVE_TIER' | translate">
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+          @if (!tiersValid) {
+            <p class="field-error" role="alert">{{ 'PRODUCTS.TIERS_INVALID' | translate }}</p>
+          }
+          <button type="button" class="btn gray-btn" (click)="addTier()">
+            <i class="pi pi-plus" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_TIER' | translate }}
+          </button>
+        </fieldset>
+
         <div class="lg:col-span-2">
           <label class="label" for="productDescription">{{ 'PRODUCTS.DESCRIPTION' | translate }}</label>
           <textarea
@@ -82,10 +129,10 @@
         </div>
       </div>
 
-      <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
+      <div class="pt-4 mt-6 border-t border-surface-200">
         <div class="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h4 class="text-[var(--color-charcoal)] font-[600] text-base">
+            <h4 class="text-surface-900 font-semibold text-base">
               {{ 'PRODUCTS.IMAGES' | translate }}
             </h4>
             <p class="field-hint">{{ 'PRODUCTS.IMAGES_HINT' | translate }}</p>
@@ -127,7 +174,7 @@
                       [title]="'PRODUCTS.SET_AS_MAIN' | translate"
                       [attr.aria-label]="'PRODUCTS.SET_AS_MAIN' | translate"
                     >
-                      <i class="pi pi-star"></i>
+                      <i class="pi pi-star" aria-hidden="true"></i>
                     </button>
                   }
                   <button
@@ -137,7 +184,7 @@
                     [title]="'PRODUCTS.REMOVE_IMAGE' | translate"
                     [attr.aria-label]="'PRODUCTS.REMOVE_IMAGE' | translate"
                   >
-                    <i class="pi pi-trash"></i>
+                    <i class="pi pi-trash" aria-hidden="true"></i>
                   </button>
                 </div>
               </li>
@@ -146,10 +193,10 @@
         }
       </div>
 
-      <div class="pt-6 mt-6 border-t border-[var(--border-silver)] flex items-center gap-6 flex-wrap">
+      <div class="pt-4 mt-6 border-t border-surface-200 flex flex-col sm:flex-row sm:items-center gap-4 sm:flex-wrap">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
-        <div class="flex flex-wrap gap-3 ms-auto">
-          <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+        <div class="flex flex-col-reverse sm:flex-row sm:flex-wrap gap-3 sm:ms-auto">
+          <button type="button" class="btn gray-btn" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>
           <button type="submit" class="btn primary-btn" [disabled]="uploading">

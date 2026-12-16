@@ -1,4 +1,4 @@
 .auth-page {
   min-height: 100vh;
-  background-color: var(--bg-soft-gray-main);
+  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-50));
 }

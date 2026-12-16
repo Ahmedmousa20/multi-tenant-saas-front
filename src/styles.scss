@@ -1,64 +1,132 @@
 @use './views/merchant/orders/order-theme';
+@use './views/merchant/merchant-workspace';
 
-// The Orders palette is shared by the storefront, admin pages, and overlays.
+// Global styles. The colour, radius, shadow and font tokens live in tailwind.css (@theme static),
+// so Tailwind utilities (bg-primary, text-surface-700 …) and this SCSS read the same variables.
+// Never write a hex/rgb colour in a component: use var(--color-…) or the matching utility.
 
+// ---------------------------------------------------------------------------
+// Tokens that are not Tailwind theme namespaces
+// ---------------------------------------------------------------------------
 :root {
-  // text colors
   color-scheme: light;
-  --color-onyx: #182438;
-  --color-charcoal: #24344c;
-  --color-slate: #384b64;
-  --color-smoke: #52637a;
-  --color-white: #ffffff;
-  --color-crimson: #ba233a;
-  --color-success: #126344;
-  --color-warning: #835a18;
-  --color-info: var(--bg-primary);
-  --color-link: var(--bg-primary);
 
-  // backgrounds
-  --bg-white: #ffffff;
-  --bg-primary: #254bdc;
-  --bg-primary-hover: #193bc1;
-  --bg-primary-soft: #eaf0ff;
-  --bg-primary-soft-hover: #dce7ff;
-  --bg-soft-gray-main: #f1f5fa;
-  --bg-gray-light: #f5f7fb;
-  --bg-gray-soft: #eaf0f7;
-  --bg-table-header: #eff3f8;
-  --bg-row-hover: #f8faff;
-  --bg-sidebar: #152137;
-  --bg-sidebar-active: #25385c;
-  --bg-crimson: var(--color-crimson);
-  --bg-crimson-hover: #9b2940;
-  --bg-crimson-soft: #fcebee;
-  --bg-success-soft: #e6f7ee;
-  --bg-warning-soft: #fff5e4;
+  // Layout
+  --sidebar-width: 16rem; // 256px
+  --sidebar-collapsed-width: 4.5rem; // 72px
+  --topbar-height: 3.5rem; // 56px
+  --content-max-width: 80rem; // 1280px
+  --control-height: 2.5rem; // 40px: inputs, selects, default buttons
+  --control-height-sm: 2rem; // 32px: small buttons, table action buttons
 
-  // borders
-  --border-silver: #d8e1ec;
-  --border-smoke: #7a8aa0;
-  --border-storm: var(--color-smoke);
-  --border-sidebar: #2b3951;
+  // Derived from the brand, so they follow a tenant's primary colour automatically
+  --color-primary-light-hover: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface-0));
+  --color-focus-ring: var(--color-primary);
 
-  --color-sidebar-text: #cbd5e5;
-  --color-sidebar-active: #c2d2ff;
-  --focus-color: var(--bg-primary);
-  --surface-radius: 14px;
-  --control-radius: 9px;
-  --control-height: 42px;
-  --overlay-backdrop: rgba(17, 31, 53, 0.34);
-  --spinner-overlay: rgba(241, 245, 250, 0.72);
+  // Overlays
+  --overlay-backdrop: color-mix(in srgb, var(--color-surface-900) 40%, transparent);
+  --spinner-overlay: color-mix(in srgb, var(--color-surface-50) 72%, transparent);
+
+  // Font for PrimeNG and any code that reads --font-family
+  --font-family: var(--font-sans);
+
+  // Plain names for the neutral palette
+  --text-primary: var(--color-surface-900); // #111827 headings
+  --text-secondary: var(--color-surface-700); // #374151 labels, body
+  --text-muted: var(--color-surface-500); // #6b7280 secondary text
+  --text-placeholder: var(--color-surface-400); // #9ca3af placeholders, units
+  --text-disabled: var(--color-surface-300); // #d1d5db disabled
+  --bg-page: var(--color-surface-50); // #f8fafc
+  --bg-surface: var(--color-surface-0); // #ffffff
+  --bg-hover: var(--color-surface-100); // #f1f5f9
+  --bg-active: var(--color-selected); // #e2e8f0
+  --border-default: var(--color-border-input); // #e2e8f0
+  --border-hover: var(--color-border-hover); // #cbd5e1
+  --border-strong: var(--color-border-strong); // #94a3b8
+
+  // Deprecated names kept so older code keeps working; use the --color-* tokens in new code.
+  --color-onyx: var(--color-surface-900);
+  --color-charcoal: var(--color-surface-800);
+  --color-slate: var(--color-surface-700);
+  --color-smoke: var(--color-surface-500);
+  --color-crimson: var(--color-danger);
+  --bg-white: var(--color-surface-0);
+  --bg-primary: var(--color-primary);
+  --bg-primary-hover: var(--color-primary-hover);
+  --bg-primary-soft: var(--color-primary-light);
+  --bg-primary-soft-hover: var(--color-primary-light-hover);
+  --bg-soft-gray-main: var(--color-surface-50);
+  --bg-gray-light: var(--color-surface-50);
+  --bg-gray-soft: var(--color-surface-100);
+  --bg-table-header: var(--color-surface-100);
+  --bg-row-hover: var(--color-surface-50);
+  --bg-crimson: var(--color-danger);
+  --bg-crimson-soft: var(--color-danger-light);
+  --bg-success-soft: var(--color-success-light);
+  --bg-warning-soft: var(--color-warning-light);
+  --border-silver: var(--color-surface-200);
+  --border-smoke: var(--color-border-input);
+  --focus-color: var(--color-focus-ring);
+  --surface-radius: var(--radius-lg);
+  --control-radius: var(--radius-sm);
+}
+
+// Dark mode: add class="dark" on <html>. Only neutral and semantic tokens change;
+// the tenant's brand colours stay as the tenant set them.
+.dark {
+  color-scheme: dark;
+  --color-surface-0: #0f172a;
+  --color-surface-50: #020617;
+  --color-surface-100: #1e293b;
+  --color-surface-200: #334155;
+  --color-surface-300: #475569;
+  --color-surface-400: #64748b;
+  --color-surface-500: #94a3b8;
+  --color-surface-600: #cbd5e1;
+  --color-surface-700: #e2e8f0;
+  --color-surface-800: #f1f5f9;
+  --color-surface-900: #f8fafc;
+  --color-border-input: #64748b;
+  --color-primary-light: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface-0));
+  --color-success-text: #4ade80;
+  --color-warning-text: #fbbf24;
+  --color-danger-text: #f87171;
+  --color-info-text: #38bdf8;
+  --color-success-light: #052e16;
+  --color-warning-light: #451a03;
+  --color-danger-light: #450a0a;
+  --color-info-light: #082f49;
+  --color-success-border: #166534;
+  --color-warning-border: #92400e;
+  --color-danger-border: #991b1b;
+  --color-info-border: #075985;
+  --color-violet-text: #a78bfa;
+  --color-violet-light: #2e1065;
+  --color-violet-border: #5b21b6;
+}
+
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
+* {
+  font-family: var(--font-sans);
 }
 
 html {
-  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Sans', Arial, sans-serif;
-  color: var(--color-onyx);
-  background-color: var(--bg-soft-gray-main);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--color-surface-700);
+  background-color: var(--color-surface-50);
 }
 
 body {
   margin: 0;
+}
+
+:where(h1, h2, h3, h4) {
+  line-height: 1.25;
+  color: var(--color-surface-900);
 }
 
 button {
@@ -66,8 +134,36 @@ button {
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+// Skip link: hidden until it receives keyboard focus
+.skip-link {
+  position: fixed;
+  z-index: 1100;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -78,14 +174,23 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-width: 5rem;
   min-height: var(--control-height);
   padding: 0.5rem 1rem;
-  border-radius: var(--control-radius);
-  font-size: 0.9375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 
   &:disabled {
     opacity: 0.6;
@@ -93,52 +198,65 @@ button {
   }
 }
 
+.btn-sm {
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: 0.25rem 0.75rem;
+}
+
 .primary-btn,
 .black-btn {
-  background-color: var(--bg-primary);
-  color: var(--color-white);
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
 
-  &:hover {
-    background-color: var(--bg-primary-hover);
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
   }
 }
 
 .gray-btn {
-  border: 1px solid var(--border-silver);
-  background-color: var(--bg-gray-light);
-  color: var(--color-onyx);
+  border-color: var(--color-surface-200);
+  background-color: var(--color-surface-0);
+  color: var(--color-surface-700);
 
-  &:hover {
-    background-color: var(--bg-gray-soft);
+  &:hover:not(:disabled) {
+    background-color: var(--color-surface-100);
   }
 }
 
 .red-btn {
-  background-color: var(--bg-crimson);
-  color: var(--color-white);
+  background-color: var(--color-danger);
+  color: var(--color-primary-contrast);
 
-  &:hover {
-    background-color: var(--bg-crimson-hover);
+  &:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
   }
 }
 
+// Icon button in a table's action column: 32px, 40px on touch screens
 .table-action-gray-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-width: 38px;
-  min-height: 38px;
   justify-content: center;
-  padding: 0.375rem 0.625rem;
-  border: 1px solid var(--border-silver);
-  border-radius: var(--control-radius);
-  background-color: var(--bg-gray-light);
-  color: var(--color-onyx);
+  gap: 0.25rem;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-0);
+  color: var(--color-surface-700);
   font-size: 0.875rem;
   cursor: pointer;
+  transition: background-color 150ms ease;
 
   &:hover {
-    background-color: var(--bg-gray-soft);
+    background-color: var(--color-surface-100);
+  }
+
+  @media (min-width: 1024px) and (pointer: fine) {
+    min-width: var(--control-height-sm);
+    min-height: var(--control-height-sm);
   }
 }
 
@@ -147,22 +265,30 @@ button {
 // ---------------------------------------------------------------------------
 .label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-size: 14px;
-  color: var(--color-onyx);
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-surface-700);
 }
 
 .validation-message {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.8125rem;
-  color: var(--color-crimson);
+  font-size: 0.75rem;
+  color: var(--color-danger-text);
 }
 
 .p-inputtext,
-.p-select {
+.p-select,
+.p-datepicker-input,
+.p-inputnumber-input {
   min-height: var(--control-height);
   min-width: 0;
+}
+
+.p-textarea,
+textarea.p-inputtext {
+  min-height: 6rem;
 }
 
 // A select placed in a grid cell fills the cell
@@ -170,12 +296,19 @@ p-select.w-full .p-select {
   width: 100%;
 }
 
+// Small text under a field
+.field-hint {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-surface-500);
+}
+
 // ---------------------------------------------------------------------------
 // Dialogs (Angular Material dialog used as a plain container)
 // ---------------------------------------------------------------------------
 .mat-mdc-dialog-container {
-  --mat-dialog-container-color: var(--bg-white);
-  --mat-dialog-container-shape: var(--surface-radius);
+  --mat-dialog-container-color: var(--color-surface-0);
+  --mat-dialog-container-shape: var(--radius-lg);
 }
 
 .cdk-overlay-dark-backdrop {
@@ -183,11 +316,11 @@ p-select.w-full .p-select {
 }
 
 .mat-mdc-dialog-component-host > div {
-  background-color: var(--bg-white);
+  background-color: var(--color-surface-0);
 }
 
 .modal-container {
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 2rem);
   overflow-y: auto;
 }
 
@@ -197,6 +330,12 @@ p-select.w-full .p-select {
   width: var(--control-height);
   height: var(--control-height);
   margin-inline-start: auto;
+  border-radius: var(--radius-sm);
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: var(--color-surface-100);
+  }
 }
 
 // PrimeNG overlays (select / datepicker panels, toast) must open above the Material dialog
@@ -205,17 +344,34 @@ p-select.w-full .p-select {
 }
 
 // ---------------------------------------------------------------------------
-// Tables
+// Tables (PrimeNG)
 // ---------------------------------------------------------------------------
+// Cell padding comes from the PrimeNG preset (px-4 py-3, px-3 py-2 with p-datatable-sm)
 .p-datatable-thead > tr > th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-surface-600);
   white-space: nowrap;
   text-align: start;
 }
 
 .p-datatable-tbody > tr > td {
+  font-size: 0.875rem;
   text-align: start;
 }
 
+.p-datatable-tbody > tr {
+  transition: background-color 150ms ease;
+}
+
+// Action column: last column, aligned to the end
+.p-datatable :is(th, td).actions-col {
+  text-align: end;
+}
+
+// ---------------------------------------------------------------------------
+// Toast
+// ---------------------------------------------------------------------------
 .p-toast {
   max-width: calc(100vw - 2rem);
 }
@@ -225,13 +381,17 @@ p-select.w-full .p-select {
   inset-inline-end: 1rem;
 }
 
-// Shared admin page surfaces and feedback states.
+// ---------------------------------------------------------------------------
+// Shared admin page surfaces and feedback states
+// ---------------------------------------------------------------------------
 .workspace-page {
   min-width: 0;
-  padding: 14px 12px 28px;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: 1rem 1rem 2rem;
 
   @media (min-width: 768px) {
-    padding: 22px 24px 36px;
+    padding: 1.5rem 1.5rem 2rem;
   }
 }
 
@@ -243,24 +403,34 @@ p-select.w-full .p-select {
   }
 
   h1 {
-    font-size: clamp(1.55rem, 3vw, 2.1rem);
-    font-weight: 750;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-surface-900);
     overflow-wrap: anywhere;
   }
 }
 
 .workspace-panel {
-  padding: clamp(0.875rem, 2.5vw, 1.5rem);
-  border: 1px solid var(--border-silver);
-  border-radius: var(--surface-radius);
-  background: var(--bg-white);
+  padding: 1rem;
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-0);
+
+  @media (min-width: 768px) {
+    padding: 1.5rem;
+  }
 }
 
 .workspace-filters {
-  padding: clamp(0.875rem, 2.5vw, 1.5rem);
-  border: 1px solid var(--border-silver);
-  border-radius: var(--surface-radius);
-  background: var(--bg-gray-light);
+  padding: 1rem;
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-0);
+
+  @media (min-width: 768px) {
+    padding: 1.5rem;
+  }
 }
 
 .workspace-list-header {
@@ -270,29 +440,58 @@ p-select.w-full .p-select {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-block: 1.5rem 0.75rem;
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
 }
 
 .workspace-table {
   overflow-x: auto;
-  border: 1px solid var(--border-silver);
-  border-radius: var(--control-radius);
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-0);
   scrollbar-width: thin;
 }
 
+// Empty / loading / error state of a list
 .workspace-state {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 1.75rem 1rem;
+  min-height: 12rem;
+  padding: 1.5rem 1rem;
   text-align: center;
-  color: var(--color-smoke);
+  font-size: 0.875rem;
+  color: var(--color-surface-500);
 }
 
 .workspace-state-error {
-  color: var(--color-crimson);
-  background: var(--bg-crimson-soft);
-  border-radius: var(--control-radius);
+  color: var(--color-danger-text);
+  background: var(--color-danger-light);
+  border-radius: var(--radius-md);
+}
+
+// The icon of an empty list
+.empty-icon {
+  font-size: 3rem;
+  color: var(--color-surface-300);
+}
+
+// Skeleton placeholder
+.skeleton {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-200);
+  animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -304,28 +503,17 @@ p-select.w-full .p-select {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background-color: var(--bg-soft-gray-main);
+  background-color: var(--color-surface-50);
 
   > div {
     width: 100%;
-    max-width: 520px;
+    max-width: 32rem;
   }
 
   .message-code {
     font-size: 3rem;
     font-weight: 700;
-    color: var(--color-smoke);
+    line-height: 1;
+    color: var(--color-surface-500);
   }
-}
-
-// Small text under a field
-.field-hint {
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
-  color: var(--color-smoke);
-}
-
-// The icon of an empty list
-.empty-icon {
-  font-size: 2.5rem;
 }

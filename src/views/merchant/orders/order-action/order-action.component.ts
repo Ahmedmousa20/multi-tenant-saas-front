@@ -5,6 +5,8 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { finalize, Observable, take } from 'rxjs';
 import { GOVERNORATES } from '@/constants/governorates';
+import { ShippingSettingsService } from '@/services/merchant/shipping-settings.service';
+import { ShippingSettings } from '@/models/merchant/insights/merchant-insights';
 import { Order } from '@/models/merchant/order/order';
 import { OrderDeliveryLine, OrderWrite, OrderWriteLine } from '@/models/merchant/order/order-write';
 import { Product } from '@/models/merchant/product/product';
@@ -39,6 +41,9 @@ export class OrderActionComponent {
   private readonly catalog = inject(ProductService);
   private readonly toast = inject(ToastService);
   readonly language = inject(LanguageService);
+  private readonly shippingSettings = inject(ShippingSettingsService);
+  private shipping?: ShippingSettings;
+  private shippingFeeEdited = false;
   readonly governorates = GOVERNORATES;
   readonly mode = this.data.mode;
   readonly order = this.data.order;
@@ -83,6 +88,44 @@ export class OrderActionComponent {
     this.deliveryShipping = order?.shipping_fee ?? 0;
     this.collection = Math.max(0, this.netExpected);
     if (this.mode === 'create' || this.mode === 'edit') this.loadProducts();
+    if (this.mode === 'create') this.loadShippingSettings();
+  }
+
+  // New order: the shipping fee and the carrier cost follow the fee of the chosen governorate
+  // (from the shipping settings) until the merchant types another customer fee.
+  private loadShippingSettings(): void {
+    this.shippingSettings.getCached().pipe(take(1)).subscribe({
+      next: settings => {
+        this.shipping = settings;
+        this.applyGovernorateFee();
+      },
+      error: () => undefined,
+    });
+  }
+
+  onGovernorateChange(governorate: string): void {
+    this.formModel.governorate = governorate;
+    this.applyGovernorateFee();
+  }
+
+  onShippingFeeChange(fee: number | null): void {
+    this.formModel.shipping_fee = fee as number;
+    this.shippingFeeEdited = true;
+  }
+
+  private applyGovernorateFee(): void {
+    if (this.mode !== 'create' || !this.shipping) return;
+    const fee = ShippingSettingsService.feeFor(this.shipping, this.formModel.governorate);
+    this.formModel.carrier_shipping_cost = fee;
+    if (!this.shippingFeeEdited) this.formModel.shipping_fee = fee;
+  }
+
+  // The unit price of a quantity package of the product, when the quantity matches one.
+  onQuantityChange(line: OrderWriteLine, quantity: number | null): void {
+    line.quantity = quantity;
+    const tier = this.products.find(product => product.id === line.product_id)?.price_tiers
+      ?.find(item => item.quantity === quantity);
+    if (tier && quantity && quantity > 0) line.unit_price = roundMoney(tier.price / quantity);
   }
 
   loadProducts(): void {
@@ -145,6 +188,7 @@ export class OrderActionComponent {
   selectProduct(line: OrderWriteLine, id: number | null): void {
     line.product_id = id;
     line.unit_price = this.products.find(product => product.id === id)?.price ?? 0;
+    this.onQuantityChange(line, line.quantity);
   }
 
   archivedName(line: OrderWriteLine): string | undefined {

@@ -1,17 +1,17 @@
 <div [attr.dir]="direction">
   <div class="p-6">
-    <div class="text-end mb-2">
-      <button type="button" (click)="onCancel()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-        <i class="pi pi-times"></i>
+    <div class="flex justify-end mb-2">
+      <button type="button" class="dialog-close" (click)="onCancel()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+        <i class="pi pi-times" aria-hidden="true"></i>
       </button>
     </div>
-    <i class="pi pi-exclamation-triangle confirm-icon mb-3 text-[var(--color-warning)]"></i>
+    <i class="pi pi-exclamation-triangle confirm-icon mb-4 text-warning-text" aria-hidden="true"></i>
     @for (item of data.messages; track $index) {
-      <p class="text-[var(--color-charcoal)] text-[18px] font-semibold mb-2">
+      <p class="text-lg font-semibold leading-tight text-surface-900 mb-2">
         {{ item | translate }}
       </p>
     }
-    <div class="flex gap-4 mt-6 justify-end">
+    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6 pt-4 border-t border-surface-200">
       <button type="button" class="btn gray-btn" (click)="onCancel()">
         {{ data.cancelText || 'COMMON.CANCEL' | translate }}
       </button>

@@ -165,7 +165,21 @@
             ></textarea>
             <app-validation-messages [control]="notesControl"></app-validation-messages>
           </div>
+          <!-- Bot trap: hidden from people (and screen readers); bots fill every field in -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" type="text" tabindex="-1" autocomplete="off" formControlName="website" />
+          </div>
         </div>
+
+        @if (captchaSiteKey) {
+          <div class="captcha-box">
+            <div #captchaBox></div>
+            @if (captchaError) {
+              <small class="captcha-error" role="alert">{{ 'STORE.CAPTCHA_REQUIRED' | translate }}</small>
+            }
+          </div>
+        }
 
         <div class="order-total" aria-live="polite">
           <span>{{ 'STORE.TOTAL' | translate }}</span>

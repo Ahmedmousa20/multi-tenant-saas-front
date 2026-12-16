@@ -1,3 +1,5 @@
+import { AuthService } from '@/services/auth/auth.service';
+import { ROLES_ENUM } from '@/enums/roles-enum';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -40,6 +42,8 @@ export class OrderDetailsModalComponent {
   private readonly data = inject<OrderDetailsData>(MAT_DIALOG_DATA);
   private readonly dialog = inject<MatDialogRef<OrderDetailsModalComponent, OrderDetailsAction>>(MatDialogRef);
   private readonly service = inject(OrderService);
+  // Staff follow up orders only: no edit and no change of the collected amount
+  readonly canManage = inject(AuthService).hasRole(ROLES_ENUM.Merchant);
   private readonly language = inject(LanguageService);
   private readonly toast = inject(ToastService);
   readonly icons = ORDER_STATUS_ICONS;

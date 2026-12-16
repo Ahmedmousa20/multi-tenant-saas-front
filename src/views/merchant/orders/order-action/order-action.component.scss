@@ -1,69 +1,69 @@
-.order-dialog-heading { display: flex; align-items: flex-start; gap: 12px; }
+.order-dialog-heading { display: flex; align-items: flex-start; gap: 0.75rem; }
 .dialog-invoice { color: var(--order-accent); }
 
 .delete-header {
   .dialog-invoice, h2 { color: var(--order-danger); }
   .warning-icon {
     display: grid;
-    width: 44px;
-    height: 44px;
+    width: var(--control-height);
+    height: var(--control-height);
     flex: 0 0 auto;
     place-items: center;
     border-radius: 50%;
     background: var(--order-danger-bg);
     color: var(--order-danger);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
   }
 }
 
-.delete-message { margin-bottom: 13px; color: var(--order-muted); }
+.delete-message { margin-bottom: 0.75rem; color: var(--order-muted); }
 .deletion-preview {
   background: var(--order-soft);
-  padding: 13px 15px;
-  div { display: flex; justify-content: space-between; gap: 12px; padding-block: 4px; }
+  padding: 0.75rem 1rem;
+  div { display: flex; justify-content: space-between; gap: 0.75rem; padding-block: 0.25rem; }
   dt { flex: 0 0 auto; color: var(--order-muted); }
   dd { overflow-wrap: anywhere; }
-  div:last-child { margin-top: 5px; border-top: 1px solid var(--order-line); font-weight: 700; }
+  div:last-child { margin-top: 0.25rem; border-top: 1px solid var(--order-line); font-weight: 700; }
 }
 
 .edit-contact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .span-two { grid-column: span 2; }
-.lines-title { margin-top: 20px; margin-bottom: 10px; font-size: 1.05rem; font-weight: 700; }
+.lines-title { margin-top: 1.25rem; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 700; }
 .edit-line {
   display: grid;
   min-inline-size: 0;
-  gap: 18px;
-  padding: 15px;
-  margin-bottom: 15px;
-  legend { padding-inline: 6px; color: var(--order-muted); }
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  legend { padding-inline: 0.5rem; color: var(--order-muted); }
   .remove-line { width: 100%; }
 }
 
 .add-line { width: 100%; }
-.edit-extra { margin-top: 18px; }
-.orders-error { color: var(--order-danger); margin-bottom: 12px; }
+.edit-extra { margin-top: 1rem; }
+.orders-error { color: var(--order-danger); margin-bottom: 0.75rem; }
 
 .delivery-products {
-  padding: 18px;
-  h3 { font-size: 1.15rem; font-weight: 750; }
+  padding: 1rem;
+  h3 { font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--color-surface-900); }
 }
 
 .delivery-line {
   display: grid;
-  gap: 8px;
-  margin-bottom: 16px;
-  .order-grid { margin-top: 5px; }
-  & + & { border-top: 1px solid var(--order-line); padding-top: 14px; }
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  .order-grid { margin-top: 0.25rem; }
+  & + & { border-top: 1px solid var(--order-line); padding-top: 1rem; }
 }
 
 .unit-field {
   position: relative;
   display: block;
-  input { padding-inline-end: 65px; min-height: 49px; font-weight: 650; }
+  input { padding-inline-end: 4rem; min-height: 3rem; font-weight: 600; }
   > span {
     color: var(--order-muted);
     position: absolute;
-    inset-inline-end: 10px;
+    inset-inline-end: 0.5rem;
     inset-block-start: 50%;
     transform: translateY(-50%);
     pointer-events: none;
@@ -72,34 +72,34 @@
 
 .delivery-totals {
   border-top: 1px solid var(--order-line);
-  margin-top: 16px;
-  padding-top: 10px;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
 
   div {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 5px 0;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
     color: var(--order-muted);
   }
-  .amount-due { padding-top: 15px; color: var(--order-text); font-weight: 750; font-size: 1.2rem; }
+  .amount-due { padding-top: 1rem; color: var(--order-text); font-weight: 700; font-size: 1.25rem; }
 }
 
 .carrier-summary {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0;
-  padding: 12px 14px;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
   background: var(--order-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
-.collected-field { font-size: 1.12rem; font-weight: 700; input { font-size: 1.35rem; } }
+.collected-field { font-size: 1.125rem; font-weight: 700; input { font-size: 1.25rem; } }
 .collection-feedback {
   display: grid;
   justify-items: start;
-  gap: 8px;
-  margin-top: 12px;
-  p { font-size: .9rem; }
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  p { font-size: 0.875rem; }
 }
-@media (max-width: 560px) { .span-two { grid-column: auto; } }
+@media (max-width: 639.98px) { .span-two { grid-column: auto; } }

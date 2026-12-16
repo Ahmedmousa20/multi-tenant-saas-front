@@ -1,0 +1,93 @@
+<section class="orders-workspace mw-page" (click)="openDay = null">
+  <app-page-header title="SIDE_MENU.SHIPPING_SETTINGS"></app-page-header>
+
+  <nav class="mw-tabs" [attr.aria-label]="'SIDE_MENU.SHIPPING_SETTINGS' | translate">
+    <button type="button" [class.active]="tab === 'schedule'" [attr.aria-pressed]="tab === 'schedule'"
+      (click)="setTab('schedule')">{{ 'SHIPPING.SCHEDULE_TAB' | translate }}</button>
+    <button type="button" [class.active]="tab === 'fees'" [attr.aria-pressed]="tab === 'fees'"
+      (click)="setTab('fees')">{{ 'SHIPPING.FEES_TAB' | translate }}</button>
+  </nav>
+
+  @if (loading) {
+    <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+  } @else if (loadFailed) {
+    <div class="mw-state">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="order-button" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (tab === 'schedule') {
+    <div class="mw-toolbar schedule-toolbar">
+      <p class="muted">{{ 'SHIPPING.SCHEDULE_HINT' | translate }}</p>
+      <button type="button" class="order-button primary" [disabled]="saving || !scheduleChanged" (click)="saveSchedule()">
+        {{ 'SHIPPING.SAVE_SCHEDULE' | translate }}
+      </button>
+    </div>
+
+    <div class="mw-grid-3">
+      @for (day of week; track day) {
+        <section class="mw-card day-card">
+          <h2>{{ dayKey(day) | translate }}</h2>
+          <div class="day-picker" (click)="$event.stopPropagation()">
+            <button type="button" class="order-button day-trigger" [attr.aria-expanded]="openDay === day"
+              [attr.aria-controls]="'day-menu-' + day" (click)="toggleDayMenu(day)">
+              <span>{{ 'SHIPPING.EDIT_GOVERNORATES' | translate }}</span>
+              <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </button>
+            @if (openDay === day) {
+              <div class="day-menu" [id]="'day-menu-' + day">
+                <input type="search" [(ngModel)]="daySearch" [placeholder]="'SHIPPING.SEARCH_GOVERNORATE' | translate"
+                  [attr.aria-label]="'SHIPPING.SEARCH_GOVERNORATE' | translate" />
+                <div class="day-options">
+                  <button type="button" class="none-option" (click)="clearDay(day)">{{ 'SHIPPING.NO_GOVERNORATES' | translate }}</button>
+                  @for (item of filteredGovernorates(); track item.value) {
+                    <label>
+                      <input type="checkbox" [checked]="schedule[day].has(item.value)" (change)="toggleGovernorate(day, item.value)" />
+                      <span>{{ label(item.value) }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          @if (dayGovernorates(day); as selected) {
+            @if (selected.length) {
+              <div class="mw-chips">
+                @for (governorate of selected; track governorate) { <span>{{ label(governorate) }}</span> }
+              </div>
+            } @else {
+              <p class="muted">{{ 'SHIPPING.NO_SHIPPING_DAY' | translate }}</p>
+            }
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <section class="mw-card fees-card">
+      <h2>{{ 'SHIPPING.FEES_TITLE' | translate }}</h2>
+      <label class="order-field default-fee">
+        <span>{{ 'SHIPPING.DEFAULT_FEE' | translate }} ({{ 'ORDERS.CURRENCY' | translate }})</span>
+        <input type="number" min="0" step="0.01" dir="ltr" [(ngModel)]="defaultFee" required />
+      </label>
+      <p class="muted fees-hint">{{ 'SHIPPING.FEES_HINT' | translate }}</p>
+
+      <div class="fees-grid">
+        @for (item of governorates; track item.value) {
+          <label class="order-field">
+            <span>{{ label(item.value) }} ({{ 'ORDERS.CURRENCY' | translate }})</span>
+            <input type="number" min="0" step="0.01" dir="ltr" [(ngModel)]="fees[item.value]"
+              [placeholder]="defaultFee ?? ''" />
+          </label>
+        }
+      </div>
+
+      @if (!feesValid) {
+        <p class="field-error" role="alert">{{ 'SHIPPING.FEES_INVALID' | translate }}</p>
+      }
+      <div class="fees-footer">
+        <button type="button" class="order-button primary" [disabled]="saving || !feesChanged || !feesValid" (click)="saveFees()">
+          {{ 'SHIPPING.SAVE_FEES' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+</section>

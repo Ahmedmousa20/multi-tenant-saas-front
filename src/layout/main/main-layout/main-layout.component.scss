@@ -1,17 +1,34 @@
+// The sidebar is fixed; the page column leaves room for it from the lg breakpoint (1024px).
+// Below lg the sidebar is a slide-over above the page.
 .page-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-width: 0;
-  width: 100%;
+  transition: margin-inline-start 200ms ease;
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .merchant-layout:has(.custom-sidebar.is-open) & {
-      width: calc(100% - 256px);
+      margin-inline-start: var(--sidebar-width);
     }
+
+    .merchant-layout:has(.custom-sidebar.is-open.is-collapsed) & {
+      margin-inline-start: var(--sidebar-collapsed-width);
+    }
+  }
+
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
   }
 
   .content {
     flex: 1;
+    min-width: 0;
+
+    &:focus {
+      outline: none;
+    }
   }
 }

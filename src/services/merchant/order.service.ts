@@ -8,6 +8,7 @@ import { Injectable } from '@angular/core';
 import { CastResponse, CastResponseContainer } from 'cast-response';
 import { map, Observable } from 'rxjs';
 import { OrderStatus } from '@/constants/order-status';
+import { OrderOverview, OrderOverviewFilter } from '@/models/merchant/insights/merchant-insights';
 
 @CastResponseContainer({
   $default: {
@@ -67,6 +68,13 @@ export class OrderService extends BaseCrudService<Order> {
       .pipe(map((response) => response.data));
   }
 
+  // Product names for the product filter (open to staff, who cannot read the products API)
+  productOptions(): Observable<{ id: number; name: string }[]> {
+    return this.http
+      .get<SingleResponseData<{ id: number; name: string }[]>>(`${this.getUrlSegment()}/products`, { withCredentials: true })
+      .pipe(map((response) => response.data ?? []));
+  }
+
   deleteOrder(order: Order): Observable<void> {
     return this.http.delete<void>(`${this.getUrlSegment()}/${order.id}`, {
       params: { row_version: order.row_version },
@@ -87,6 +95,13 @@ export class OrderService extends BaseCrudService<Order> {
       .get<SingleResponseData<Dashboard>>(this.getUrlSegment() + '/dashboard', {
         withCredentials: true,
       })
+      .pipe(map((response) => response.data));
+  }
+
+  // Overview: orders per status in a date range and orders per day for the chart
+  getOverview(filter: OrderOverviewFilter): Observable<OrderOverview> {
+    return this.http
+      .post<SingleResponseData<OrderOverview>>(this.getUrlSegment() + '/overview', filter, { withCredentials: true })
       .pipe(map((response) => response.data));
   }
 

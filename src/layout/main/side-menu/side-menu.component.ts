@@ -6,8 +6,9 @@ import { MenuItem } from 'primeng/api';
 import { Subscription } from 'rxjs';
 import { AuthService } from '@/services/auth/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ROLES_ENUM } from '@/enums/roles-enum';
+import { ROLES_ENUM, STORE_ROLES } from '@/enums/roles-enum';
 import { StoreInfoService } from '@/services/store/store-info.service';
+import { storefrontOrigin } from '@/guards/home-url';
 
 @Component({
   selector: 'app-side-menu',
@@ -21,6 +22,8 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   sharedService = inject(SharedService);
   storeInfoService = inject(StoreInfoService);
   sidebarVisible = true;
+  // Desktop only: the sidebar shrinks to an icon rail instead of closing
+  collapsed = false;
   isMobile = false;
   private closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
   private menuTrigger?: HTMLElement;
@@ -44,12 +47,24 @@ export class SideMenuComponent implements OnInit, OnDestroy {
       label: 'SIDE_MENU.ORDERS',
       icon: 'pi pi-shopping-bag',
       routerLink: ['/admin/orders'],
-      roles: [ROLES_ENUM.Merchant],
+      roles: STORE_ROLES,
     },
     {
       label: 'SIDE_MENU.PRODUCTS',
       icon: 'pi pi-box',
       routerLink: ['/admin/products'],
+      roles: [ROLES_ENUM.Merchant],
+    },
+    {
+      label: 'SIDE_MENU.PRICING',
+      icon: 'pi pi-calculator',
+      routerLink: ['/admin/pricing'],
+      roles: [ROLES_ENUM.Merchant],
+    },
+    {
+      label: 'SIDE_MENU.SHIPPING_SETTINGS',
+      icon: 'pi pi-calendar',
+      routerLink: ['/admin/shipping-settings'],
       roles: [ROLES_ENUM.Merchant],
     },
     {
@@ -65,10 +80,22 @@ export class SideMenuComponent implements OnInit, OnDestroy {
       roles: [ROLES_ENUM.Merchant],
     },
     {
+      label: 'SIDE_MENU.USERS',
+      icon: 'pi pi-users',
+      routerLink: ['/admin/users'],
+      roles: [ROLES_ENUM.Merchant],
+    },
+    {
+      label: 'SIDE_MENU.ACTIVITY_LOG',
+      icon: 'pi pi-history',
+      routerLink: ['/admin/activity-log'],
+      roles: [ROLES_ENUM.Merchant],
+    },
+    {
       label: 'SIDE_MENU.ACCOUNT',
       icon: 'pi pi-user',
       routerLink: ['/admin/account'],
-      roles: [ROLES_ENUM.Merchant],
+      roles: STORE_ROLES,
     },
   ];
 
@@ -80,9 +107,16 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     window.addEventListener('resize', this.resizeListener);
   }
 
-  // The merchant area shows the brand of the store, the owner area shows the product name
+  // A merchant or staff account shows the brand of its store, the owner sees the product name only
   get brandName(): string | null {
-    return this.storeInfoService.info.brand_name;
+    return this.authService.getUser().value?.brand_name || this.storeInfoService.info.brand_name;
+  }
+
+  // The public storefront of the signed-in merchant's store (store administrator only, not staff)
+  get storefrontUrl(): string | null {
+    if (!this.authService.hasRole(ROLES_ENUM.Merchant)) return null;
+    const subdomain = this.authService.getUser().value?.subdomain;
+    return subdomain ? storefrontOrigin(subdomain) : null;
   }
 
   ngOnInit(): void {
@@ -107,15 +141,22 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   }
 
   checkScreenSize(): void {
-    const isMobile = window.innerWidth < 768;
+    // Below the lg breakpoint (1024px) the sidebar is a slide-over
+    const isMobile = window.innerWidth < 1024;
     if (isMobile === this.isMobile) return;
 
     this.menuTrigger = undefined;
     this.isMobile = isMobile;
     this.sidebarVisible = !isMobile;
+    this.collapsed = false;
   }
 
   toggleSidebar(): void {
+    if (!this.isMobile) {
+      this.collapsed = !this.collapsed;
+      return;
+    }
+
     if (this.sidebarVisible) {
       this.closeSidebar();
       return;

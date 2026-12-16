@@ -1,9 +1,10 @@
 @if (isMobile && sidebarVisible) {
-  <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+  <div class="sidebar-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
 }
 <aside
   class="custom-sidebar"
   [class.is-open]="sidebarVisible"
+  [class.is-collapsed]="collapsed"
   [attr.inert]="sidebarVisible ? null : ''"
   [cdkTrapFocus]="isMobile && sidebarVisible"
   (keydown.escape)="isMobile && closeSidebar()"
@@ -11,11 +12,15 @@
   <div class="sidebar-navigation">
     <div class="sidebar-header">
       <div class="sidebar-brand">
-        <img src="assets/brand/mosa-horizontal-dark.svg" alt="MOSA" width="102" height="26" />
-        @if (brandName; as storeName) {
-          <span class="sidebar-store-name truncate" dir="auto" [title]="storeName">
-            {{ storeName }}
-          </span>
+        @if (collapsed) {
+          <img src="assets/brand/mosa-favicon.svg" alt="MOSA" width="32" height="32" />
+        } @else {
+          <img src="assets/brand/mosa-horizontal.svg" alt="MOSA" width="102" height="26" />
+          @if (brandName; as storeName) {
+            <span class="sidebar-store-name truncate" dir="auto" [title]="storeName">
+              {{ storeName }}
+            </span>
+          }
         }
       </div>
       <button
@@ -28,28 +33,49 @@
         <i class="pi pi-times" aria-hidden="true"></i>
       </button>
     </div>
-    <ul class="menu-list px-4 m-0 list-none">
-      @for (item of menuItems; track item.label) {
-        <li>
-          <a
-            [routerLink]="item.routerLink"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="isMobile && closeSidebar()"
-            class="menu-item flex items-center gap-3 cursor-pointer"
-            title="{{ item.label! | translate }}"
-          >
-            <i [class]="item.icon"></i>
-            <span class="flex-1 truncate block">{{ item.label! | translate }}</span>
-          </a>
-        </li>
-      }
-    </ul>
+    <nav [attr.aria-label]="'COMMON.MENU' | translate">
+      <ul class="menu-list">
+        @for (item of menuItems; track item.label) {
+          <li>
+            <a
+              [routerLink]="item.routerLink"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              (click)="isMobile && closeSidebar()"
+              class="menu-item"
+              title="{{ item.label! | translate }}"
+            >
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span class="menu-label">{{ item.label! | translate }}</span>
+            </a>
+          </li>
+        }
+        @if (storefrontUrl; as url) {
+          <li>
+            <a
+              [href]="url"
+              target="_blank"
+              rel="noopener"
+              class="menu-item"
+              title="{{ 'SIDE_MENU.VIEW_STORE' | translate }}"
+            >
+              <i class="pi pi-external-link" aria-hidden="true"></i>
+              <span class="menu-label">{{ 'SIDE_MENU.VIEW_STORE' | translate }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
   </div>
-  <div class="px-3 pb-3">
-    <button type="button" (click)="logout()" class="logout-btn">
-      {{ 'COMMON.LOG_OUT' | translate }}
-      <i class="pi pi-sign-out"></i>
+  <div class="sidebar-footer">
+    <button
+      type="button"
+      (click)="logout()"
+      class="menu-item logout-btn"
+      title="{{ 'COMMON.LOG_OUT' | translate }}"
+    >
+      <i class="pi pi-sign-out flip-rtl" aria-hidden="true"></i>
+      <span class="menu-label">{{ 'COMMON.LOG_OUT' | translate }}</span>
     </button>
   </div>
 </aside>

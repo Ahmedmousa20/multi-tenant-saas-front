@@ -8,12 +8,12 @@
   <div class="workspace-panel">
     <div class="workspace-filters">
       <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-semibold">
+        <h2 class="text-lg font-semibold text-surface-900">
           {{ 'COMMON.SEARCH_FILTERS' | translate }}
         </h2>
       </div>
-      <form class="pt-6" (ngSubmit)="search()">
-        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4">
           <div>
             <label class="label" for="filterBrandName">{{ 'TENANTS.BRAND_NAME' | translate }}</label>
             <input
@@ -72,14 +72,14 @@
             ></p-select>
           </div>
         </div>
-        <div class="actions flex flex-wrap items-center gap-3 pt-6">
+        <div class="actions flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-4">
           <button type="submit" class="btn black-btn">
             {{ 'COMMON.SEARCH' | translate }}
           </button>
           <button
             type="button"
             (click)="resetSearch()"
-            class="btn gray-btn border border-[var(--border-silver)]"
+            class="btn gray-btn"
           >
             {{ 'COMMON.RESET_SEARCH' | translate }}
           </button>
@@ -88,12 +88,12 @@
     </div>
     <div class="min-w-0">
       <div class="workspace-list-header">
-        <h2 class="text-lg sm:text-xl font-bold">
+        <h2 class="text-lg font-semibold text-surface-900">
           {{ 'TENANTS.TENANTS_LIST' | translate }}
         </h2>
-        <div class="actions flex items-center gap-4">
+        <div class="actions flex items-center gap-3">
           <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
-            <i class="pi pi-plus"></i>
+            <i class="pi pi-plus" aria-hidden="true"></i>
             <span> {{ 'TENANTS.ADD_NEW_TENANT' | translate }}</span>
           </button>
         </div>
@@ -108,7 +108,7 @@
       } @else if (list.length > 0) {
         <div class="workspace-table" tabindex="0" role="region"
           [attr.aria-label]="'TENANTS.TENANTS_LIST' | translate">
-          <p-table [value]="list">
+          <p-table [value]="list" size="small" [stripedRows]="true">
             <ng-template #header>
               <tr>
                 <th>{{ 'TENANTS.BRAND_NAME' | translate }}</th>
@@ -117,7 +117,7 @@
                 <th>{{ 'TENANTS.PAID_UNTIL' | translate }}</th>
                 <th>{{ 'TENANTS.PAYMENT_STATUS' | translate }}</th>
                 <th class="whitespace-nowrap">{{ 'COMMON.ACTIVATION_STATUS' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
+                <th class="actions-col whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
               </tr>
             </ng-template>
             <ng-template #body let-tenant>
@@ -149,8 +149,8 @@
                     <app-geniric-status-icon [value]="tenant.is_active"></app-geniric-status-icon>
                   </div>
                 </td>
-                <td>
-                  <div class="actions flex gap-2">
+                <td class="actions-col">
+                  <div class="actions inline-flex justify-end gap-2">
                     <button
                       type="button"
                       (click)="addOrEditModel(tenant)"
@@ -158,7 +158,7 @@
                       [title]="'COMMON.EDIT' | translate"
                       [attr.aria-label]="'COMMON.EDIT' | translate"
                     >
-                      <i class="pi pi-pencil"></i>
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
                     </button>
                     <button
                       type="button"
@@ -166,10 +166,10 @@
                       class="table-action-gray-btn whitespace-nowrap"
                     >
                       @if (tenant.is_active) {
-                        <i class="pi pi-ban"></i>
+                        <i class="pi pi-ban" aria-hidden="true"></i>
                         <span>{{ 'TENANTS.DEACTIVATE' | translate }}</span>
                       } @else {
-                        <i class="pi pi-check"></i>
+                        <i class="pi pi-check" aria-hidden="true"></i>
                         <span>{{ 'TENANTS.ACTIVATE' | translate }}</span>
                       }
                     </button>

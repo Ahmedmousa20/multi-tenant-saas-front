@@ -1,0 +1,136 @@
+<section class="orders-workspace mw-page">
+  <app-page-header title="SIDE_MENU.PRICING" subtitle="PRICING.SUBTITLE">
+    <button type="button" class="order-button" (click)="clear()">{{ 'PRICING.CLEAR' | translate }}</button>
+  </app-page-header>
+
+  <div class="mw-grid-3 inputs">
+    <article class="mw-card">
+      <h2>{{ 'PRICING.PER_ORDER' | translate }}</h2>
+      <label class="order-field">
+        <span>{{ 'PRICING.UNIT_COST' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" inputmode="decimal" [(ngModel)]="inputs.unitCost" (ngModelChange)="save()" /><span class="mw-unit">{{ 'ORDERS.CURRENCY' | translate }}</span></span>
+      </label>
+      <label class="order-field">
+        <span>{{ 'PRICING.SHIPPING_COST' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" inputmode="decimal" [(ngModel)]="inputs.shippingCost" (ngModelChange)="save()" /><span class="mw-unit">{{ 'ORDERS.CURRENCY' | translate }}</span></span>
+      </label>
+      <label class="order-field">
+        <span>{{ 'PRICING.AD_COST' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" inputmode="decimal" [(ngModel)]="inputs.adCost" (ngModelChange)="save()" /><span class="mw-unit">{{ 'ORDERS.CURRENCY' | translate }}</span></span>
+        <small class="muted">{{ 'PRICING.AD_COST_HINT' | translate }}</small>
+      </label>
+    </article>
+
+    <article class="mw-card">
+      <h2>{{ 'PRICING.ORDERS_AND_RATES' | translate }}</h2>
+      <label class="order-field">
+        <span>{{ 'PRICING.MONTHLY_ORDERS' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" step="1" inputmode="numeric" [(ngModel)]="inputs.monthlyOrders" (ngModelChange)="save()" /><span class="mw-unit">{{ 'PRICING.ORDER_UNIT' | translate }}</span></span>
+      </label>
+      <label class="order-field">
+        <span>{{ 'PRICING.CONFIRMATION_RATE' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" max="100" inputmode="decimal" [(ngModel)]="inputs.confirmationRate" (ngModelChange)="save()" /><span class="mw-unit">%</span></span>
+      </label>
+      <label class="order-field">
+        <span>{{ 'PRICING.DELIVERY_RATE' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" max="100" inputmode="decimal" [(ngModel)]="inputs.deliveryRate" (ngModelChange)="save()" /><span class="mw-unit">%</span></span>
+        <small class="muted">{{ 'PRICING.DELIVERY_RATE_HINT' | translate }}</small>
+      </label>
+    </article>
+
+    <article class="mw-card">
+      <h2>{{ 'PRICING.EXTRA_COSTS' | translate }}</h2>
+      <label class="order-field">
+        <span>{{ 'PRICING.OPERATING_COSTS' | translate }}</span>
+        <span class="mw-input"><input type="number" min="0" inputmode="decimal" [(ngModel)]="inputs.operatingCosts" (ngModelChange)="save()" /><span class="mw-unit">{{ 'ORDERS.CURRENCY' | translate }}</span></span>
+      </label>
+      <hr />
+      <h3>{{ 'PRICING.EXPECTED_FUNNEL' | translate }}</h3>
+      <p class="funnel" aria-live="polite">
+        <span>{{ 'PRICING.FUNNEL_ORDERS' | translate: { count: (inputs.monthlyOrders ?? 0 | number: '1.0-0') } }}</span>
+        <i class="pi pi-arrow-left rtl-arrow" aria-hidden="true"></i><i class="pi pi-arrow-right ltr-arrow" aria-hidden="true"></i>
+        <span>{{ 'PRICING.FUNNEL_CONFIRMED' | translate: { count: (confirmedOrders | number: '1.0-0') } }}</span>
+        <i class="pi pi-arrow-left rtl-arrow" aria-hidden="true"></i><i class="pi pi-arrow-right ltr-arrow" aria-hidden="true"></i>
+        <strong>{{ 'PRICING.FUNNEL_DELIVERED' | translate: { count: (deliveredOrders | number: '1.0-0') } }}</strong>
+      </p>
+      <small class="muted">
+        {{ 'PRICING.FUNNEL_NOTE' | translate: { returned: (returnedOrders | number: '1.0-0'), rate: (overallDeliveryRate | number: '1.0-1') } }}
+      </small>
+    </article>
+  </div>
+
+  <div class="mw-toolbar packages-head">
+    <h2>{{ 'PRICING.PACKAGES' | translate }}</h2>
+    <button type="button" class="order-button" (click)="addPackage()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'PRICING.ADD_PACKAGE' | translate }}</button>
+  </div>
+
+  @if (deliveredOrders <= 0) {
+    <div class="mw-alert" role="status">{{ 'PRICING.NEED_INPUTS' | translate }}</div>
+  }
+
+  @if (!inputs.packages.length) {
+    <div class="mw-empty packages-empty">
+      <p>{{ 'PRICING.NO_PACKAGES' | translate }}</p>
+    </div>
+  }
+
+  <div class="packages">
+    @for (pkg of inputs.packages; track pkg.id) {
+      @let r = result(pkg);
+      <article class="package" [attr.aria-label]="'PRICING.PIECES_TITLE' | translate: { count: pkg.pieces }">
+        <header>
+          <h3>{{ 'PRICING.PIECES_TITLE' | translate: { count: pkg.pieces } }}</h3>
+          <button type="button" class="close" (click)="removePackage(pkg)" [attr.aria-label]="'PRICING.REMOVE_PACKAGE' | translate"><i class="pi pi-times" aria-hidden="true"></i></button>
+        </header>
+
+        <p class="label">{{ 'PRICING.PRICE_WITHOUT_SHIPPING' | translate }}</p>
+        <p class="price">
+          <strong>{{ r.valid ? (r.priceWithoutShipping | number: '1.0-0') : '—' }}</strong>
+          <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
+        </p>
+        <p class="with-shipping">
+          {{ r.valid ? ('PRICING.WITH_SHIPPING' | translate: { price: (r.priceWithShipping | number: '1.0-0') }) : ('PRICING.NEED_INPUTS_SHORT' | translate) }}
+        </p>
+
+        <label class="margin">
+          <span>{{ 'PRICING.MARGIN' | translate }}</span>
+          <span class="pk-input"><input type="number" min="0" max="95" inputmode="decimal" [(ngModel)]="pkg.margin" (ngModelChange)="save()" /><span>%</span></span>
+        </label>
+
+        <div class="profit">
+          <div><span>{{ 'PRICING.PROFIT_PER_ORDER' | translate }}</span><strong>{{ r.valid ? (r.profitPerOrder | number: '1.0-0') : '—' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></div>
+          <div><span>{{ 'PRICING.MONTHLY_PROFIT' | translate }}</span><strong>{{ r.valid ? (r.monthlyProfit | number: '1.0-0') : '—' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></div>
+        </div>
+
+        <button type="button" class="details-toggle" (click)="toggle(pkg)" [attr.aria-expanded]="pkg.open">
+          <span>{{ (pkg.open ? 'PRICING.HIDE_DETAILS' : 'PRICING.SHOW_DETAILS') | translate }}</span>
+          <i class="pi" [class.pi-chevron-up]="pkg.open" [class.pi-chevron-down]="!pkg.open" aria-hidden="true"></i>
+        </button>
+
+        @if (pkg.open) {
+          <div class="breakdown">
+            @if (r.valid) {
+              <div class="be-head"><strong>{{ 'PRICING.BREAK_EVEN' | translate }}</strong><strong>{{ r.breakEven | number: '1.0-0' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></div>
+              <p class="label">{{ 'PRICING.BREAK_EVEN_HINT' | translate }}</p>
+              <div class="bar" aria-hidden="true">
+                <span class="seg product" [style.width.%]="share(r.product, r.breakEven)"></span>
+                <span class="seg shipping" [style.width.%]="share(r.shipping, r.breakEven)"></span>
+                <span class="seg ads" [style.width.%]="share(r.ads, r.breakEven)"></span>
+                <span class="seg operating" [style.width.%]="share(r.operating, r.breakEven)"></span>
+              </div>
+              <ul>
+                <li><div><b><span class="dot product"></span>{{ 'PRICING.PART_PRODUCT' | translate }}</b><small>{{ 'PRICING.PART_PRODUCT_HINT' | translate: { count: pkg.pieces } }}</small></div><strong>{{ r.product | number: '1.0-0' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></li>
+                <li><div><b><span class="dot shipping"></span>{{ 'PRICING.PART_SHIPPING' | translate }}</b><small>{{ 'PRICING.PART_SHIPPING_HINT' | translate }}</small></div><strong>{{ r.shipping | number: '1.0-0' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></li>
+                <li><div><b><span class="dot ads"></span>{{ 'PRICING.PART_ADS' | translate }}</b><small>{{ 'PRICING.PART_ADS_HINT' | translate }}</small></div><strong>{{ r.ads | number: '1.0-0' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></li>
+                <li><div><b><span class="dot operating"></span>{{ 'PRICING.PART_OPERATING' | translate }}</b><small>{{ 'PRICING.PART_OPERATING_HINT' | translate }}</small></div><strong>{{ r.operating | number: '1.0-0' }} {{ 'ORDERS.CURRENCY' | translate }}</strong></li>
+              </ul>
+            } @else {
+              <p class="label">{{ 'PRICING.NEED_INPUTS' | translate }}</p>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+  <p class="muted note">{{ 'PRICING.LOCAL_NOTE' | translate }}</p>
+</section>

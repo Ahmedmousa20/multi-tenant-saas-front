@@ -1,46 +1,53 @@
-<div class="px-3 sm:px-6 bg-[var(--bg-white)] border-b border-[var(--border-silver)]">
-  <div class="flex justify-between items-center gap-2 h-[72px]">
-    <!-- side menu button (small screens) -->
-    <div>
+<div class="flex items-center justify-between gap-2 h-(--topbar-height) px-4 lg:px-6 bg-surface-0 border-b border-surface-200">
+  <!-- start: menu button (opens the slide-over below lg, collapses the sidebar on desktop) and logo -->
+  <div class="flex min-w-0 items-center gap-2">
+    <button
+      type="button"
+      (click)="toggleSideMenu()"
+      class="grid place-items-center size-10 shrink-0 rounded-sm text-surface-700 hover:bg-surface-100 transition-colors duration-150"
+      [attr.aria-label]="'COMMON.MENU' | translate"
+    >
+      <i class="pi pi-bars text-lg" aria-hidden="true"></i>
+    </button>
+    <img
+      src="assets/brand/mosa-horizontal.svg"
+      alt="MOSA"
+      width="102"
+      height="26"
+      class="h-6 w-auto lg:hidden"
+    />
+  </div>
+
+  <!-- end: user and language -->
+  <div class="flex min-w-0 items-center gap-2 sm:gap-4">
+    <div class="flex min-w-0 items-center gap-2 text-sm font-medium text-surface-700">
+      <span
+        class="grid place-items-center size-8 shrink-0 rounded-full bg-primary-light text-primary"
+        aria-hidden="true"
+      >
+        <i class="pi pi-user text-sm" aria-hidden="true"></i>
+      </span>
+      <span class="truncate" dir="auto">{{ getName() }}</span>
+    </div>
+
+    @if (isArabic) {
       <button
         type="button"
-        (click)="toggleSideMenu()"
-        class="menu-button size-10 md:hidden cursor-pointer"
-        [attr.aria-label]="'COMMON.MENU' | translate"
+        lang="en"
+        (click)="changeLanguage(languageEnum.ENGLISH)"
+        class="shrink-0 h-10 px-3 rounded-sm text-sm font-medium text-surface-900 hover:bg-surface-100 transition-colors duration-150"
       >
-        <i class="pi pi-bars"></i>
+        English
       </button>
-    </div>
-
-    <!-- user and settings -->
-    <div class="flex min-w-0 items-center header-actions gap-2 sm:gap-4">
-      <div
-        class="min-w-0 py-3 font-medium flex items-center gap-2 text-sm sm:text-base text-[var(--color-slate)]"
+    } @else {
+      <button
+        type="button"
+        lang="ar"
+        (click)="changeLanguage(languageEnum.ARABIC)"
+        class="shrink-0 h-10 px-3 rounded-sm text-sm font-medium text-surface-900 hover:bg-surface-100 transition-colors duration-150"
       >
-        <i class="pi pi-user"></i>
-        <strong class="truncate" dir="auto">{{ getName() }}</strong>
-      </div>
-
-      <!-- language -->
-      <div class="shrink-0">
-        @if (isArabic) {
-          <button
-            type="button"
-            (click)="changeLanguage(languageEnum.ENGLISH)"
-            class="py-3 text-[var(--color-onyx)] font-medium cursor-pointer text-sm sm:text-base"
-          >
-            English
-          </button>
-        } @else {
-          <button
-            type="button"
-            (click)="changeLanguage(languageEnum.ARABIC)"
-            class="py-3 text-[var(--color-onyx)] font-medium cursor-pointer text-sm sm:text-base"
-          >
-            العربية
-          </button>
-        }
-      </div>
-    </div>
+        العربية
+      </button>
+    }
   </div>
 </div>

@@ -1,20 +1,77 @@
-.product-thumb {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1px solid var(--border-silver);
+.products-toolbar { margin-bottom: 1rem; }
+.muted { color: var(--order-muted); }
+
+.product-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
 }
 
-.product-thumb-empty {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-smoke);
-  background: var(--bg-gray-light);
+.product-card {
+  position: relative;
+  border: 1px solid var(--order-line);
+  border-radius: var(--order-radius);
+  background: var(--order-surface);
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+
+  &:hover, &:focus-within { border-color: var(--order-accent); box-shadow: var(--shadow-md); }
+
+  .edit {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    background: var(--order-surface);
+    box-shadow: var(--shadow-md);
+  }
 }
 
-.stock-negative {
-  color: var(--color-crimson);
+.product-link {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--order-soft);
+  color: var(--order-muted);
+  font-size: 1.875rem;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.product-info {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  justify-items: start;
+}
+
+.product-name {
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-surface-900);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
+.sku { font-size: 0.75rem; }
+
+.product-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  .price { font-weight: 700; color: var(--order-accent); }
+}
+
+.stock-negative { color: var(--order-danger); }

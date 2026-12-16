@@ -1,9 +1,9 @@
 <div class="modal-container" [attr.dir]="direction">
   <div class="p-4 sm:p-6">
     <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-      <i class="pi pi-times"></i>
+      <i class="pi pi-times" aria-hidden="true"></i>
     </button>
-    <h2 id="editor-dialog-title" class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+    <h2 id="editor-dialog-title" class="text-lg font-semibold leading-tight text-surface-900 mb-4">
       {{ (isCreateMode ? 'CATEGORIES.ADD_NEW_CATEGORY' : 'CATEGORIES.EDIT_CATEGORY') | translate }}
     </h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
@@ -20,11 +20,11 @@
         <app-validation-messages [control]="nameControl"></app-validation-messages>
       </div>
 
-      <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
+      <div class="pt-4 mt-6 border-t border-surface-200">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
         <p class="field-hint">{{ 'CATEGORIES.INACTIVE_HINT' | translate }}</p>
         <div class="flex flex-wrap gap-3 justify-end mt-4">
-          <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+          <button type="button" class="btn gray-btn" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>
           <button type="submit" class="btn primary-btn">

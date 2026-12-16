@@ -1,0 +1,61 @@
+<form class="order-dialog" #form="ngForm" (ngSubmit)="save(form)" novalidate>
+  <header class="order-dialog-header">
+    <div>
+      <h2>{{ (isEdit ? 'STAFF.EDIT_TITLE' : 'STAFF.ADD_TITLE') | translate }}</h2>
+      <p>{{ (isEdit ? 'STAFF.EDIT_HINT' : 'STAFF.ADD_HINT') | translate }}</p>
+    </div>
+    <button class="order-button icon-only quiet" type="button" [disabled]="saving" (click)="close()"
+      [attr.aria-label]="'COMMON.CLOSE' | translate"><i class="pi pi-times" aria-hidden="true"></i></button>
+  </header>
+
+  <div class="order-dialog-body">
+    <div class="order-grid">
+      <label class="order-field full-width">
+        <span>{{ 'STAFF.NAME' | translate }}</span>
+        <input name="full_name" [(ngModel)]="fullName" required maxlength="150" #nameInput="ngModel" dir="auto" cdkFocusInitial />
+        @if (nameInput.invalid && nameInput.touched) {
+          <small class="field-error">{{ 'COMMON.REQUIRED_FIELD' | translate }}</small>
+        }
+      </label>
+      <label class="order-field full-width">
+        <span>{{ 'STAFF.EMAIL' | translate }}</span>
+        <input name="email" type="email" dir="ltr" [(ngModel)]="email" required email maxlength="256" #emailInput="ngModel" />
+        @if (emailInput.invalid && emailInput.touched) {
+          <small class="field-error">{{ 'COMMON.STAFF_INVALID_EMAIL' | translate }}</small>
+        }
+      </label>
+      <label class="order-field full-width">
+        <span>{{ 'STAFF.ROLE' | translate }}</span>
+        <select name="role" [(ngModel)]="role" [disabled]="roleLocked">
+          <option value="staff">{{ 'STAFF.ROLE_STAFF' | translate }}</option>
+          <option value="admin">{{ 'STAFF.ROLE_ADMIN' | translate }}</option>
+        </select>
+        <small class="muted">{{ (roleLocked ? 'STAFF.SELF_ROLE_HINT' : 'STAFF.ROLE_HINT') | translate }}</small>
+      </label>
+      @if (!isEdit) {
+        <label class="order-field full-width">
+          <span>{{ 'STAFF.INITIAL_PASSWORD' | translate }}</span>
+          <span class="password-field">
+            <input name="password" [type]="showPassword ? 'text' : 'password'" dir="ltr" autocomplete="new-password"
+              [(ngModel)]="password" required [pattern]="passwordPattern" #passwordInput="ngModel" />
+            <button type="button" class="order-button icon-only quiet" (click)="showPassword = !showPassword"
+              [attr.aria-label]="(showPassword ? 'STAFF.HIDE_PASSWORD' : 'STAFF.SHOW_PASSWORD') | translate"
+              [attr.aria-pressed]="showPassword"><i class="pi" [class.pi-eye]="!showPassword" [class.pi-eye-slash]="showPassword" aria-hidden="true"></i></button>
+          </span>
+          <small [class.field-error]="passwordInput.invalid && passwordInput.touched" [class.muted]="!(passwordInput.invalid && passwordInput.touched)">
+            {{ 'STAFF.PASSWORD_RULES' | translate }}
+          </small>
+        </label>
+      }
+    </div>
+  </div>
+
+  <footer class="order-dialog-footer">
+    <div class="order-buttons">
+      <button class="order-button" type="button" [disabled]="saving" (click)="close()">{{ 'ORDERS.CANCEL' | translate }}</button>
+      <button class="order-button primary" type="submit" [disabled]="saving">
+        {{ (isEdit ? 'ORDERS.SAVE' : 'STAFF.CREATE_USER') | translate }}
+      </button>
+    </div>
+  </footer>
+</form>

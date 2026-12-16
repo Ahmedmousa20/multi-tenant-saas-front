@@ -1,0 +1,77 @@
+// Shared by the product statistics and profitability pages
+.muted { color: var(--order-muted); }
+.positive { color: var(--color-success-text, var(--color-success)); }
+.negative { color: var(--order-danger); }
+
+.insight-page { max-width: 90rem; margin-inline: auto; }
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  .menu-toggle { background: var(--order-surface); color: var(--order-muted); }
+  .mw-back { margin-bottom: 0; }
+}
+
+:host-context([dir='ltr']) .rtl-only, :host-context([dir='rtl']) .ltr-only { display: none; }
+
+.insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-surface-900, var(--order-text));
+    overflow-wrap: anywhere;
+  }
+}
+
+// Four cards: icon, label, big value, note lines
+.insight-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 1.25rem;
+}
+
+.insight-card {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-height: 11rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--order-radius, 1rem);
+  background: var(--order-surface);
+  text-align: start;
+
+  .card-icon { font-size: 1.15rem; }
+  .card-label { color: var(--order-text); font-size: 1rem; }
+  .card-value { font-size: 2rem; font-weight: 750; line-height: 1.15; }
+  .card-value small { font-size: 0.95rem; font-weight: 500; color: var(--order-muted); margin-inline-start: 0.25rem; }
+  .card-note { margin: 0; color: var(--order-muted); font-size: 0.875rem; b { color: var(--order-text); font-weight: 650; } }
+  .card-note.warn { color: var(--color-warning-text, var(--color-warning)); }
+}
+
+.icon-blue { color: var(--color-icon-blue); }
+.icon-indigo { color: var(--color-icon-indigo); }
+.icon-teal { color: var(--color-icon-teal); }
+.icon-green { color: var(--color-icon-green); }
+
+.mw-state { min-height: 12rem; }
+
+@media (max-width: 1100px) {
+  .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .insight-cards { grid-template-columns: minmax(0, 1fr); }
+}

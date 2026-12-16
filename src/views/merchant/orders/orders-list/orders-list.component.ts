@@ -9,10 +9,10 @@ import { GOVERNORATES } from '@/constants/governorates';
 import { ORDER_STATUS, OrderStatus } from '@/constants/order-status';
 import { Order } from '@/models/merchant/order/order';
 import { OrderFilter } from '@/models/merchant/order/order-filter';
-import { Product } from '@/models/merchant/product/product';
-import { getOrdersTab, getTabFilter, ORDERS_PAGE_SIZE, OrdersTab } from '@/resolvers/merchant/order.resolver';
+import { getLinkedFilter, getOrdersTab, getTabFilter, ORDERS_PAGE_SIZE, OrdersTab } from '@/resolvers/merchant/order.resolver';
 import { OrderService } from '@/services/merchant/order.service';
-import { ProductService } from '@/services/merchant/product.service';
+import { AuthService } from '@/services/auth/auth.service';
+import { ROLES_ENUM } from '@/enums/roles-enum';
 import { SharedService } from '@/services/shared.service';
 import { ToastService } from '@/services/shared/toast-service.service';
 import { OrderDetailsModalComponent } from '../order-details-modal/order-details-modal.component';
@@ -52,7 +52,8 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
   override dialogSize = { width: 'calc(100vw - 32px)', maxWidth: '1160px' };
   override readonly service = inject(OrderService);
   readonly sharedService = inject(SharedService);
-  private readonly productService = inject(ProductService);
+  // Staff follow up orders only: no create, edit or delete
+  readonly canManage = inject(AuthService).hasRole(ROLES_ENUM.Merchant);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
@@ -83,7 +84,7 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
   visibleColumns = this.readColumns();
   selected = new Set<number>();
   updating = new Set<number>();
-  products: Product[] = [];
+  products: { id: number; name: string }[] = [];
   loadingProducts = false;
   productsFailed = false;
   loading = false;
@@ -91,6 +92,9 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
 
   override initListComponent(): void {
     this.activeTab = getOrdersTab(this.activatedRoute.snapshot);
+    const { search, ...linked } = getLinkedFilter(this.activatedRoute.snapshot);
+    this.query = search ?? '';
+    this.filterModel = Object.assign(new OrderFilter(), linked);
     this.paginationParams.page_size = ORDERS_PAGE_SIZE;
     this.setAppliedFilter();
     this.revealActiveTab();
@@ -197,7 +201,7 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
     if (this.loadingProducts) return;
     this.loadingProducts = true;
     this.productsFailed = false;
-    this.productService.load().pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.productOptions().pipe(takeUntil(this.destroy$)).subscribe({
       next: products => {
         this.products = products;
         this.loadingProducts = false;

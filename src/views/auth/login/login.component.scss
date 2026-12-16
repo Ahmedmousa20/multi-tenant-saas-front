@@ -1,11 +1,13 @@
 .login-card {
-  background: var(--bg-white);
-  border: 1px solid var(--border-silver);
-  border-radius: var(--surface-radius);
+  background: var(--color-surface-0);
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 .form-title {
-  background-color: var(--bg-sidebar);
+  // Tinted with the tenant's primary colour
+  background-color: var(--color-primary-light);
+  border-block-end: 1px solid var(--color-surface-200);
   overflow-wrap: anywhere;
 }

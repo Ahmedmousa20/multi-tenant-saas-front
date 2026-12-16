@@ -1,162 +1,75 @@
-<div class="workspace-page">
-  <app-breed-crumb
-    title="SIDE_MENU.PRODUCTS"
-    [breadcrumbs]="breadcrumbs"
-    homeTitle="SIDE_MENU.STORE_ADMIN"
-  ></app-breed-crumb>
+<section class="orders-workspace mw-page">
+  <app-page-header title="SIDE_MENU.PRODUCTS">
+    <button type="button" class="order-button primary" (click)="addOrEditModel()">
+      <i class="pi pi-plus" aria-hidden="true"></i>{{ 'PRODUCTS.ADD_NEW_PRODUCT' | translate }}
+    </button>
+  </app-page-header>
 
-  <div class="workspace-panel">
-    <div class="workspace-filters">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-semibold">
-          {{ 'COMMON.SEARCH_FILTERS' | translate }}
-        </h2>
-      </div>
-      <form class="pt-6" (ngSubmit)="search()">
-        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          <div>
-            <label class="label" for="filterName">{{ 'PRODUCTS.NAME' | translate }}</label>
-            <input
-              placeholder="{{ 'PRODUCTS.NAME' | translate }}"
-              [(ngModel)]="filterModel.name"
-              name="name"
-              fluid="true"
-              id="filterName"
-              pInputText
-              type="text"
-            />
-          </div>
-          <div>
-            <label class="label" for="filterCategory">{{ 'PRODUCTS.CATEGORY' | translate }}</label>
-            <p-select
-              [(ngModel)]="filterModel.category_id"
-              [options]="categories"
-              optionValue="id"
-              optionLabel="name"
-              [showClear]="true"
-              class="w-full"
-              inputId="filterCategory"
-              name="category_id"
-              placeholder="{{ 'PRODUCTS.CATEGORY' | translate }}"
-            ></p-select>
-          </div>
-          <div>
-            <label class="label" for="filterIsActive">
-              {{ 'COMMON.ACTIVATION_STATUS' | translate }}</label
-            >
-            <p-select
-              [(ngModel)]="filterModel.is_active"
-              [options]="isActiveOptions"
-              optionValue="value"
-              optionLabel="label"
-              [showClear]="true"
-              class="w-full"
-              inputId="filterIsActive"
-              name="is_active"
-              placeholder="{{ 'COMMON.ACTIVATION_STATUS' | translate }}"
-            ></p-select>
-          </div>
-        </div>
-        <div class="actions flex flex-wrap items-center gap-3 pt-6">
-          <button type="submit" class="btn black-btn">
-            {{ 'COMMON.SEARCH' | translate }}
-          </button>
-          <button
-            type="button"
-            (click)="resetSearch()"
-            class="btn gray-btn border border-[var(--border-silver)]"
-          >
-            {{ 'COMMON.RESET_SEARCH' | translate }}
-          </button>
-        </div>
-      </form>
+  <div class="mw-toolbar products-toolbar">
+    <div class="mw-segment" role="tablist">
+      <button type="button" role="tab" [class.active]="!archived" [attr.aria-selected]="!archived" (click)="showArchived(false)">
+        {{ 'PRODUCTS.ACTIVE_PRODUCTS' | translate }}
+        <span class="mw-count">{{ counts?.active ?? '–' }}</span>
+      </button>
+      <button type="button" role="tab" [class.active]="archived" [attr.aria-selected]="archived" (click)="showArchived(true)">
+        {{ 'PRODUCTS.ARCHIVED_PRODUCTS' | translate }}
+        <span class="mw-count">{{ counts?.archived ?? '–' }}</span>
+      </button>
     </div>
-    <div class="min-w-0">
-      <div class="workspace-list-header">
-        <h2 class="text-lg sm:text-xl font-bold">
-          {{ 'PRODUCTS.PRODUCTS_LIST' | translate }}
-        </h2>
-        <div class="actions flex items-center gap-4">
-          <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
-            <i class="pi pi-plus"></i>
-            <span> {{ 'PRODUCTS.ADD_NEW_PRODUCT' | translate }}</span>
-          </button>
-        </div>
-      </div>
-      @if (listLoadFailed) {
-        <div class="workspace-state workspace-state-error">
-          <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
-          <button type="button" class="btn gray-btn" (click)="reloadList()">
-            {{ 'COMMON.RETRY' | translate }}
-          </button>
-        </div>
-      } @else if (list.length > 0) {
-        <div class="workspace-table" tabindex="0" role="region"
-          [attr.aria-label]="'PRODUCTS.PRODUCTS_LIST' | translate">
-          <p-table [value]="list">
-            <ng-template #header>
-              <tr>
-                <th>{{ 'PRODUCTS.IMAGE' | translate }}</th>
-                <th>{{ 'PRODUCTS.NAME' | translate }}</th>
-                <th>{{ 'PRODUCTS.CATEGORY' | translate }}</th>
-                <th>{{ 'PRODUCTS.PRICE' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'PRODUCTS.STOCK_QUANTITY' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'COMMON.ACTIVATION_STATUS' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
-              </tr>
-            </ng-template>
-            <ng-template #body let-product>
-              <tr>
-                <td>
-                  @if (product.getMainImageUrl(); as imageUrl) {
-                    <img class="product-thumb" [src]="imageUrl" [alt]="product.name" loading="lazy" />
-                  } @else {
-                    <span class="product-thumb product-thumb-empty"><i class="pi pi-image"></i></span>
-                  }
-                </td>
-                <td title="{{ product.name }}">{{ product.name }}</td>
-                <td>{{ product.category_name }}</td>
-                <td>{{ product.price | number: '1.0-2' }}</td>
-                <td>
-                  <span dir="ltr" [class.stock-negative]="product.stock_quantity < 0">{{
-                    product.stock_quantity
-                  }}</span>
-                </td>
-                <td>
-                  <div class="flex justify-center">
-                    <app-geniric-status-icon [value]="product.is_active"></app-geniric-status-icon>
-                  </div>
-                </td>
-                <td>
-                  <div class="actions flex gap-2">
-                    <button
-                      type="button"
-                      (click)="addOrEditModel(product)"
-                      class="table-action-gray-btn"
-                      [title]="'COMMON.EDIT' | translate"
-                      [attr.aria-label]="'COMMON.EDIT' | translate"
-                    >
-                      <i class="pi pi-pencil"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-        <p-paginator
-          (onPageChange)="onPageChange($event)"
-          [first]="first"
-          [rows]="rows"
-          [totalRecords]="paginationInfo.total_items"
-          [rowsPerPageOptions]="[10, 20, 50]"
-        />
-      } @else {
-        <div class="workspace-state" role="status">
-          <i class="pi pi-inbox empty-icon" aria-hidden="true"></i>
-          <p>{{ 'COMMON.NO_DATA' | translate }}</p>
-        </div>
-      }
-    </div>
+    <label class="mw-search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input type="search" [ngModel]="query" (ngModelChange)="updateQuery($event)"
+        [placeholder]="'PRODUCTS.SEARCH_PLACEHOLDER' | translate" [attr.aria-label]="'PRODUCTS.SEARCH_PLACEHOLDER' | translate" />
+    </label>
   </div>
-</div>
+
+  @if (listLoadFailed) {
+    <div class="mw-state">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="order-button" (click)="reloadList()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (list.length > 0) {
+    <ul class="product-grid">
+      @for (product of list; track product.id) {
+        <li class="product-card">
+          <a class="product-link" [routerLink]="['/admin/products', product.id]">
+            <span class="product-image">
+              @if (product.getMainImageUrl(); as imageUrl) {
+                <img [src]="imageUrl" [alt]="product.name" loading="lazy" />
+              } @else {
+                <i class="pi pi-image" aria-hidden="true"></i>
+              }
+            </span>
+            <span class="product-info">
+              <strong class="product-name" dir="auto">{{ product.name }}</strong>
+              @if (product.sku) {
+                <span class="muted sku" dir="ltr">{{ product.sku }}</span>
+              }
+              <span class="product-meta">
+                <span class="price">{{ product.price | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</span>
+                <span class="muted" [class.stock-negative]="product.stock_quantity < 0">
+                  {{ 'PRODUCTS.STOCK_SHORT' | translate: { count: product.stock_quantity } }}
+                </span>
+              </span>
+              @if (product.category_name) {
+                <span class="mw-badge">{{ product.category_name }}</span>
+              }
+            </span>
+          </a>
+          <button type="button" class="order-button icon-only quiet edit" (click)="addOrEditModel(product)"
+            [title]="'COMMON.EDIT' | translate" [attr.aria-label]="('COMMON.EDIT' | translate) + ' ' + product.name">
+            <i class="pi pi-pencil" aria-hidden="true"></i>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (paginationInfo.total_items > rows) {
+      <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [totalRecords]="paginationInfo.total_items" />
+    }
+  } @else {
+    <div class="mw-state" role="status">
+      <i class="pi pi-box" aria-hidden="true"></i>
+      <p>{{ (query ? 'PRODUCTS.NO_MATCH' : archived ? 'PRODUCTS.NO_ARCHIVED' : 'PRODUCTS.NO_PRODUCTS') | translate }}</p>
+    </div>
+  }
+</section>

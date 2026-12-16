@@ -1,7 +1,7 @@
 # Multi-Tenant SaaS Store - Frontend
 
 Angular 20 app for the multi-tenant store. It has three parts: the platform admin (`admin.domain`),
-the merchant dashboard (`store.domain/admin`) and the public store (`store.domain`).
+the merchant dashboard (`admin.domain/admin`, the store comes from the signed-in account) and the public store (`store.domain`).
 
 Backend repo: [multi-tenant-saas-back](https://github.com/Ahmedmousa20/multi-tenant-saas-back)
 
@@ -100,6 +100,5 @@ The API should be running on http://localhost:5003 (`proxy.conf.json` forwards `
 
 Open the app through a subdomain, not plain localhost:
 
-- http://admin.localhost:4200 : platform admin
-- http://brand1.localhost:4200/admin : merchant dashboard of the store `brand1`
-- http://brand1.localhost:4200 : public store
+- http://admin.localhost:4200 : the one login for everyone. The platform owner lands on Tenants, a merchant or staff member on their store dashboard (`/admin/...`)
+- http://brand1.localhost:4200 : public store of `brand1` (old `brand1.localhost:4200/admin` links forward to the admin host)

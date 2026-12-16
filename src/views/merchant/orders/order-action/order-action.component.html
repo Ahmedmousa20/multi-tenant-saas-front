@@ -107,7 +107,7 @@
             <input type="tel" name="phone" maxlength="40" [(ngModel)]="formModel.phone" required />
           </label>
           <label class="order-field">{{ 'ORDERS.GOVERNORATE' | translate }}
-            <select name="governorate" [(ngModel)]="formModel.governorate">
+            <select name="governorate" [ngModel]="formModel.governorate" (ngModelChange)="onGovernorateChange($event)">
               <option value="">{{ 'ORDERS.NO_GOVERNORATE' | translate }}</option>
               @for (governorate of governorates; track governorate.value) {
                 <option [value]="governorate.value">{{ language.getCurrentLanguage() === 'ar' ? governorate.value : governorate.label_en }}</option>
@@ -140,7 +140,7 @@
             </label>
             <div class="order-grid">
               <label class="order-field">{{ 'ORDERS.QUANTITY' | translate }}
-                <input type="number" min="1" [max]="maxQuantity" step="1" [name]="'quantity_' + index" [(ngModel)]="line.quantity" required />
+                <input type="number" min="1" [max]="maxQuantity" step="1" [name]="'quantity_' + index" [ngModel]="line.quantity" (ngModelChange)="onQuantityChange(line, $event)" required />
               </label>
               <label class="order-field">{{ 'ORDERS.UNIT_PRICE' | translate }}
                 <input type="number" min="0" [max]="maxPrice" step="0.01" [name]="'unit_price_' + index" [(ngModel)]="line.unit_price" required />
@@ -164,7 +164,7 @@
         </button>
         <div class="order-grid edit-extra">
           <label class="order-field">{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}
-            <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping_fee" [(ngModel)]="formModel.shipping_fee" required />
+            <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping_fee" [ngModel]="formModel.shipping_fee" (ngModelChange)="onShippingFeeChange($event)" required />
           </label>
           <label class="order-field">{{ 'ORDERS.CARRIER_COST' | translate }}
             <input type="number" min="0" [max]="maxAmount" step="0.01" name="carrier_shipping_cost" [(ngModel)]="formModel.carrier_shipping_cost" required />

@@ -1,6 +1,9 @@
+<button type="button" class="skip-link" (click)="main.focus()">
+  {{ 'COMMON.SKIP_TO_CONTENT' | translate }}
+</button>
 <div class="store-shell">
   <header class="store-header">
-    <div class="store-container flex items-center justify-between gap-4 h-[64px]">
+    <div class="store-container flex items-center justify-between gap-4 h-16">
       <a class="brand" routerLink="/">{{ brandName }}</a>
       @if (isArabic) {
         <button type="button" class="language-btn" lang="en" (click)="changeLanguage(languageEnum.ENGLISH)">
@@ -14,7 +17,7 @@
     </div>
   </header>
 
-  <main class="store-main">
+  <main #main class="store-main" tabindex="-1">
     <div class="store-container">
       <router-outlet />
     </div>

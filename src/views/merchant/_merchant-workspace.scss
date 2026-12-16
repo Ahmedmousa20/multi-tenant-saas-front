@@ -1,0 +1,348 @@
+// Shared look of the merchant pages built on the Orders theme (overview, products, pricing,
+// shipping settings, staff, activity log). Use it as <section class="orders-workspace mw-page">.
+// Spacing follows the 4/8px grid, type follows the scale in styles.scss, colours are tokens only.
+
+.mw-page {
+  display: block;
+  min-height: 100dvh;
+  background: var(--order-page);
+  padding: 1.5rem;
+
+  h1, h2, h3, p { margin: 0; }
+
+  > * {
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+}
+
+.mw-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+
+  .mw-title { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+  // Page title: text-2xl font-bold
+  h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.25; color: var(--color-surface-900); overflow-wrap: anywhere; }
+  .mw-subtitle { margin-top: 0.25rem; font-size: 0.875rem; color: var(--order-muted); }
+  .icon-only { background: var(--order-surface); color: var(--order-muted); }
+  .mw-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+}
+
+.mw-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control-height);
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--order-muted);
+  text-decoration: none;
+  transition: color 150ms ease;
+  &:hover { color: var(--order-text); }
+}
+
+.mw-card {
+  border: 1px solid var(--order-line);
+  border-radius: var(--order-radius);
+  background: var(--order-surface);
+  padding: 1.25rem;
+  min-width: 0;
+
+  // Card title: text-base font-semibold
+  > h2, .mw-card-title { font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--color-surface-900); margin-bottom: 1rem; }
+}
+
+.mw-grid { display: grid; gap: 1rem; }
+.mw-grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mw-grid-3 { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.mw-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--order-line);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+
+  button, a {
+    min-height: var(--control-height);
+    border: 0;
+    background: none;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--order-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 150ms ease, border-color 150ms ease;
+    &:hover { color: var(--order-text); }
+    &.active { color: var(--order-accent); border-color: var(--order-accent); font-weight: 600; }
+  }
+}
+
+.mw-segment {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--order-soft);
+  border: 1px solid var(--order-line);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--control-height-sm);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--order-muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+    &:hover { color: var(--order-text); }
+    &.active { background: var(--order-surface); color: var(--order-accent); font-weight: 600; box-shadow: var(--shadow-sm); }
+  }
+
+  .mw-count {
+    min-width: 1.5rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--order-tint);
+    color: var(--order-accent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: center;
+  }
+}
+
+.mw-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 17.5rem;
+  max-width: 35rem;
+
+  i { position: absolute; inset-inline-start: 0.75rem; color: var(--order-muted); pointer-events: none; }
+  input { width: 100%; min-height: var(--control-height); padding-inline: 2.5rem 0.75rem; }
+}
+
+.mw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mw-stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.mw-stat {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 1.25rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--order-radius);
+  background: var(--order-surface);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+
+  .mw-stat-icon { font-size: 1.25rem; color: var(--order-accent); }
+  // Stat label: text-xs font-medium uppercase tracking-wide
+  .mw-stat-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.025em; text-transform: uppercase; color: var(--order-muted); }
+  // Stat number: text-3xl font-bold
+  .mw-stat-value { font-size: 1.875rem; font-weight: 700; line-height: 1.25; color: var(--color-surface-900); overflow-wrap: anywhere; }
+  .mw-stat-note { font-size: 0.75rem; color: var(--order-muted); }
+  &.warn .mw-stat-note { color: var(--color-warning-text); }
+}
+
+// Clickable stat card
+a.mw-stat {
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+  &:hover { border-color: var(--order-accent); box-shadow: var(--shadow-md); }
+}
+
+.mw-table-wrap { overflow-x: auto; border: 1px solid var(--order-line); border-radius: var(--radius-md); background: var(--order-surface); scrollbar-width: thin; }
+
+.mw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th, td { padding: 0.75rem 1rem; text-align: start; border-bottom: 1px solid var(--order-line); white-space: nowrap; }
+  th { background: var(--color-surface-100); font-weight: 600; color: var(--color-surface-600); }
+  tbody tr { transition: background-color 150ms ease; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--color-surface-50); }
+  .num { direction: ltr; unicode-bidi: isolate; }
+  .highlight { background: var(--order-tint); }
+  .actions-col { text-align: end; }
+}
+
+// Badge / tag: text-xs font-medium, rounded-full
+.mw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--order-line);
+  background: var(--order-soft);
+  color: var(--color-surface-600);
+  white-space: nowrap;
+
+  &.success { background: var(--color-success-light); color: var(--color-success-text); border-color: var(--color-success-border); }
+  &.primary { background: var(--order-accent); color: var(--color-primary-contrast); border-color: var(--order-accent); }
+  &.warn { background: var(--color-warning-light); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+  &.danger { background: var(--order-danger-bg); color: var(--color-danger-text); border-color: var(--color-danger-border); }
+}
+
+// Empty / loading state
+.mw-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 2.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--order-muted);
+  text-align: center;
+  i { font-size: 2rem; color: var(--color-surface-300); }
+}
+
+.mw-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--order-input);
+  border-radius: var(--radius-sm);
+  background: var(--order-surface);
+  min-height: var(--control-height);
+  overflow: hidden;
+
+  input { flex: 1; border: 0 !important; min-height: calc(var(--control-height) - 2px); padding: 0.5rem 0.75rem; direction: ltr; text-align: end; }
+  .mw-unit { padding-inline: 0.75rem; font-size: 0.875rem; color: var(--color-surface-400); white-space: nowrap; }
+  &:focus-within { outline: 2px solid var(--order-accent); outline-offset: 1px; }
+}
+
+.mw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--order-line);
+    background: var(--order-soft);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+.mw-alert {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-light);
+  font-size: 0.875rem;
+  color: var(--color-warning-text);
+  strong { color: var(--order-text); }
+}
+
+.mw-menu {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-end: 0;
+  min-width: 11rem;
+  padding: 0.25rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--radius-md);
+  background: var(--order-surface);
+  box-shadow: var(--shadow-lg);
+
+  button {
+    display: block;
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    &:hover:not(:disabled) { background: var(--order-soft); }
+    &:disabled { opacity: .5; cursor: default; }
+    &.danger-text { color: var(--color-danger-text); }
+  }
+}
+
+// lg and below: 3-column grids drop to 1 column
+@media (max-width: 1023.98px) {
+  .mw-grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+// Below md: page padding 16px, 2-column grids stack
+@media (max-width: 767.98px) {
+  .mw-page { padding: 1rem; }
+  .mw-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.merchant-order-dialog .password-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--order-input);
+  border-radius: var(--radius-sm);
+  input { border: 0 !important; flex: 1; }
+  &:focus-within { outline: 2px solid var(--order-accent); outline-offset: 1px; }
+}
+
+// Arabic pages: a number, date or e-mail written left to right (dir="ltr") keeps the page's start side,
+// so a value sits under its label instead of jumping to the other edge. Form fields keep their own alignment.
+html[dir='rtl'] [dir='ltr']:not(input, textarea, select, .p-inputtext, .mw-input, .chart) {
+  text-align: right;
+}
+
+// Names, descriptions and other user text use dir="auto" so mixed Arabic/Latin reads correctly.
+// The text keeps its own direction, but it lines up with the page, like the rows around it
+// (a Latin name in an Arabic table stays on the right).
+html[dir='rtl'] [dir='auto']:not(input, textarea, select, .text-center) {
+  text-align: right;
+}
+html[dir='ltr'] [dir='auto']:not(input, textarea, select, .text-center) {
+  text-align: left;
+}
+
+html[dir='rtl'] .mw-table td.num,
+html[dir='rtl'] .mw-table th.num {
+  text-align: right;
+}
+
+html[dir='ltr'] .mw-table td.num,
+html[dir='ltr'] .mw-table th.num {
+  text-align: left;
+}

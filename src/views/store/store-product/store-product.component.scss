@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
+  min-height: var(--control-height);
   margin-bottom: 0.5rem;
-  color: var(--color-slate);
+  color: var(--color-surface-700);
   text-decoration: none;
 
   &:hover {
-    color: var(--color-onyx);
+    color: var(--color-surface-900);
   }
 }
 
@@ -24,7 +24,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem;
     align-items: start;
@@ -32,9 +32,9 @@
 }
 
 .gallery {
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     position: sticky;
-    top: 84px;
+    inset-block-start: 5.5rem; // below the 4rem store header
   }
 }
 
@@ -43,12 +43,12 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1 / 1;
-  border-radius: var(--surface-radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   font-size: 3rem;
-  color: var(--border-smoke);
-  background: var(--bg-gray-light);
-  border: 1px solid var(--border-silver);
+  color: var(--color-surface-300);
+  background: var(--color-surface-50);
+  border: 1px solid var(--color-surface-200);
 
   img {
     width: 100%;
@@ -68,18 +68,19 @@
 
 .thumbnail {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: 4rem;
+  height: 4rem;
   flex-shrink: 0;
   padding: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   cursor: pointer;
-  border: 2px solid transparent;
-  background: var(--bg-gray-light);
+  border: 2px solid var(--color-surface-200);
+  background: var(--color-surface-50);
+  transition: border-color 150ms ease;
 
   &.is-selected {
-    border-color: var(--bg-primary);
+    border-color: var(--color-primary);
   }
 
   img {
@@ -98,29 +99,29 @@
 
 .product-category {
   font-size: 0.875rem;
-  color: var(--color-smoke);
+  color: var(--color-surface-500);
 }
 
 .product-title {
   margin-top: 0.25rem;
   font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.4;
-  color: var(--color-onyx);
+  line-height: 1.25;
+  color: var(--color-surface-900);
   overflow-wrap: anywhere;
 }
 
 .product-price {
   margin-top: 0.5rem;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-onyx);
+  color: var(--color-surface-900);
 }
 
 .product-description {
   margin-top: 0.75rem;
-  line-height: 1.8;
-  color: var(--color-slate);
+  line-height: 1.5;
+  color: var(--color-surface-700);
   // The merchant's line breaks are kept
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -128,36 +129,41 @@
 
 .order-card {
   padding: 1.25rem;
-  border-radius: var(--surface-radius);
-  background: var(--bg-white);
-  border: 1px solid var(--border-silver);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-0);
+  border: 1px solid var(--color-surface-200);
 }
 
 .order-title {
   margin-bottom: 1rem;
   font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-onyx);
+  font-weight: 600;
+  color: var(--color-surface-900);
 }
 
 .quantity-stepper {
   display: flex;
   align-items: stretch;
   gap: 0.5rem;
-  max-width: 220px;
+  max-width: 13.75rem;
 
   button {
-    width: 48px;
-    min-height: 48px;
+    width: 3rem;
+    min-height: 3rem;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    color: var(--color-onyx);
-    background: var(--bg-white);
-    border: 1px solid var(--border-silver);
+    color: var(--color-surface-900);
+    background: var(--color-surface-0);
+    border: 1px solid var(--color-border-input);
+    transition: background-color 150ms ease;
+
+    &:hover:not(:disabled) {
+      background: var(--color-surface-100);
+    }
 
     &:disabled {
       opacity: 0.45;
@@ -188,19 +194,40 @@
   gap: 1rem;
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-silver);
-  color: var(--color-slate);
+  border-block-start: 1px solid var(--color-surface-200);
+  color: var(--color-surface-700);
 
   strong {
     font-size: 1.25rem;
-    color: var(--color-onyx);
+    color: var(--color-surface-900);
   }
 }
 
 .submit-btn {
   width: 100%;
-  min-height: 52px;
+  min-height: 3rem;
   margin-top: 1rem;
   justify-content: center;
-  font-size: 1.0625rem;
+  font-size: 1rem;
+}
+
+// Bot trap field: out of sight for people, still in the page for bots
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.captcha-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.captcha-error {
+  color: var(--color-danger, #dc2626);
 }
