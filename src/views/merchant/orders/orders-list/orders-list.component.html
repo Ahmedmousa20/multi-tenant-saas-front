@@ -10,9 +10,11 @@
         (click)="langService.setLanguage(langService.getCurrentLanguage() === 'ar' ? 'en' : 'ar')">
         {{ langService.getCurrentLanguage() === 'ar' ? 'English' : 'العربية' }}
       </button>
-      <button type="button" class="order-button primary" (click)="openAction('create')">
-        <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.CREATE' | translate }}
-      </button>
+      @if (canManage) {
+        <button type="button" class="order-button primary" (click)="openAction('create')">
+          <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.CREATE' | translate }}
+        </button>
+      }
     </div>
   </header>
 
@@ -154,14 +156,16 @@
                     [attr.aria-label]="'ORDERS.DETAILS' | translate" [title]="'ORDERS.DETAILS' | translate">
                     <i class="pi pi-eye" aria-hidden="true"></i>
                   </button>
-                  <button class="order-button icon-only quiet" type="button" (click)="openAction('edit', order)"
-                    [attr.aria-label]="'ORDERS.EDIT' | translate" [title]="'ORDERS.EDIT' | translate">
-                    <i class="pi pi-pencil" aria-hidden="true"></i>
-                  </button>
-                  <button class="order-button icon-only quiet danger-text" type="button" (click)="openAction('delete', order)"
-                    [attr.aria-label]="'ORDERS.DELETE' | translate" [title]="'ORDERS.DELETE' | translate">
-                    <i class="pi pi-trash" aria-hidden="true"></i>
-                  </button>
+                  @if (canManage) {
+                    <button class="order-button icon-only quiet" type="button" (click)="openAction('edit', order)"
+                      [attr.aria-label]="'ORDERS.EDIT' | translate" [title]="'ORDERS.EDIT' | translate">
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
+                    </button>
+                    <button class="order-button icon-only quiet danger-text" type="button" (click)="openAction('delete', order)"
+                      [attr.aria-label]="'ORDERS.DELETE' | translate" [title]="'ORDERS.DELETE' | translate">
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  }
                 </div>
               </td>
             </tr>

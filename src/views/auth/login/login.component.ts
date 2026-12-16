@@ -8,8 +8,9 @@ import { Router } from '@angular/router';
 import { CookieService } from '@/services/shared/cookie.service';
 import { COOKIE_ENUM } from '@/enums/cookie-enum';
 import { StoreInfoService } from '@/services/store/store-info.service';
+import { homeUrlFor } from '@/guards/home-url';
 
-// One login page for both areas: the platform owner on the platform host, the merchant on the store subdomain
+// One login page for everyone on the admin host: the platform owner, merchants and their staff
 @Component({
   selector: 'app-login',
   imports: [InputTextModule, ReactiveFormsModule, TranslatePipe, PasswordModule],
@@ -60,8 +61,9 @@ export class LoginComponent implements OnInit {
     this.authService.login(user_name.trim(), password).subscribe({
       next: (result) => {
         if (!result.error && result.data?.is_authenticated) {
-          this.authService.setUser(this.cookieService.getCookie(COOKIE_ENUM.USER_DATA));
-          this.router.navigate([this.storeInfoService.homeUrl]);
+          const user = this.cookieService.getCookie(COOKIE_ENUM.USER_DATA);
+          this.authService.setUser(user);
+          this.router.navigate([homeUrlFor(user)]);
         }
       },
       error: () => {

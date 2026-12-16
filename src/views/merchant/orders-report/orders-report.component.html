@@ -8,7 +8,7 @@
   <div class="workspace-panel">
     <div class="workspace-filters">
       <form (ngSubmit)="showReport()">
-        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           <div>
             <label class="label" for="reportDateFrom">{{ 'ORDERS.DATE_FROM' | translate }}</label>
             <p-datepicker
@@ -54,7 +54,7 @@
             ></p-select>
           </div>
         </div>
-        <div class="actions flex flex-wrap items-center gap-3 pt-6">
+        <div class="actions flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-4">
           <button type="submit" class="btn black-btn" id="showReportBtn" [disabled]="loading">
             {{ 'REPORT.SHOW' | translate }}
           </button>

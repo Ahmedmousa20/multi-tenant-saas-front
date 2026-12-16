@@ -1,0 +1,33 @@
+.missing-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--order-radius, 1rem);
+  background: var(--order-surface);
+
+  > i { color: var(--color-warning-text, var(--color-warning)); margin-top: 0.2rem; }
+  strong { display: block; margin-bottom: 0.25rem; }
+  p { margin: 0; color: var(--order-muted); }
+  a { color: var(--order-text); text-decoration: underline; }
+}
+
+.daily {
+  padding: 1.5rem 0 0;
+  overflow: hidden;
+
+  h2 { font-size: 1.25rem; font-weight: 650; margin: 0 1.5rem 0.5rem; }
+  .daily-hint { margin: 0 1.5rem 1rem; font-size: 0.9rem; }
+  > .muted { margin: 0 1.5rem 1.5rem; }
+  .mw-table-wrap { border: 0; border-top: 1px solid var(--order-line); border-radius: 0; }
+}
+
+.mw-table {
+  .date-cell { white-space: normal; min-width: 9rem; font-weight: 600; }
+  .profit-col { background: var(--order-tint); font-weight: 650; }
+  .mw-badge { gap: 0.35rem; }
+}
+
+.enter-btn { min-height: 2.25rem; padding-inline: 0.85rem; color: var(--order-accent); }

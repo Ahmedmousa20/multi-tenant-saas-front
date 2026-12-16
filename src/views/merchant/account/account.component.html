@@ -5,10 +5,10 @@
     </h1>
   </header>
 
-  <div class="workspace-panel max-w-[640px]">
+  <div class="workspace-panel max-w-2xl">
     <p class="field-hint mb-6">{{ 'ACCOUNT.HINT' | translate }}</p>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <div class="grid grid-cols-1 gap-6">
+      <div class="grid grid-cols-1 gap-4">
         <div>
           <app-geniric-astric labelKey="ACCOUNT.USER_NAME" for="newUserName"></app-geniric-astric>
           <input
@@ -48,7 +48,7 @@
           />
           <app-validation-messages [control]="confirmPasswordControl"></app-validation-messages>
         </div>
-        <div class="pt-6 border-t border-[var(--border-silver)]">
+        <div class="pt-6 border-t border-surface-200">
           <app-geniric-astric
             labelKey="ACCOUNT.CURRENT_PASSWORD"
             for="currentPassword"

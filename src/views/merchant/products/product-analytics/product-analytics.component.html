@@ -1,0 +1,127 @@
+<section class="orders-workspace mw-page">
+  <div class="insight-page">
+    <div class="top-row">
+      <button type="button" class="order-button icon-only menu-toggle" [attr.aria-label]="'COMMON.MENU' | translate"
+        (click)="sharedService.toggleSideMenu()"><i class="pi pi-objects-column" aria-hidden="true"></i></button>
+      <a class="mw-back" [routerLink]="['/admin/products', id]">
+        <i class="pi pi-arrow-right rtl-only" aria-hidden="true"></i><i class="pi pi-arrow-left ltr-only" aria-hidden="true"></i>
+        {{ 'PRODUCTS.BACK_TO_PRODUCT_DETAILS' | translate }}
+      </a>
+    </div>
+
+    <header class="insight-head">
+      <h1 dir="auto">{{ 'PRODUCTS.STATISTICS_OF' | translate: { name: productName } }}</h1>
+      <app-range-picker [from]="range.from" [to]="range.to" (changed)="setRange($event)" />
+    </header>
+
+    @if (loadFailed) {
+      <div class="mw-state">
+        <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+        <button type="button" class="order-button" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else if (analytics; as a) {
+      <div class="insight-cards" [attr.aria-busy]="loading">
+        <article class="insight-card">
+          <i class="pi pi-box card-icon icon-blue" aria-hidden="true"></i>
+          <span class="card-label">{{ 'PRODUCTS.TOTAL_ORDERS_CARD' | translate }}</span>
+          <span class="card-value">{{ a.total_orders | number }}</span>
+        </article>
+        <article class="insight-card">
+          <i class="pi pi-check-circle card-icon icon-indigo" aria-hidden="true"></i>
+          <span class="card-label">{{ 'PRODUCTS.CONFIRMED_ORDERS_CARD' | translate }}</span>
+          <span class="card-value">{{ a.confirmed_orders | number }}</span>
+          <p class="card-note">{{ 'PRODUCTS.CONFIRMATION_RATE' | translate }} <b>{{ a.confirmation_rate | number: '1.0-1' }}%</b></p>
+        </article>
+        <article class="insight-card">
+          <i class="pi pi-truck card-icon icon-teal" aria-hidden="true"></i>
+          <span class="card-label">{{ 'PRODUCTS.IN_SHIPPING' | translate }}</span>
+          <span class="card-value">{{ a.in_shipping_orders | number }}</span>
+          <p class="card-note"><b>{{ a.in_shipping_rate | number: '1.0-1' }}%</b> {{ 'PRODUCTS.OF_CONFIRMED' | translate }}</p>
+          <p class="card-note" [class.warn]="a.late_shipped_orders > 0">
+            {{ a.late_shipped_orders > 0 ? ('PRODUCTS.LATE_ORDERS' | translate: { count: a.late_shipped_orders }) : ('PRODUCTS.NO_LATE_ORDERS' | translate) }}
+          </p>
+        </article>
+        <article class="insight-card">
+          <i class="pi pi-verified card-icon icon-green" aria-hidden="true"></i>
+          <span class="card-label">{{ 'PRODUCTS.DELIVERED_ORDERS_CARD' | translate }}</span>
+          <span class="card-value">{{ a.delivered_orders | number }}</span>
+          <p class="card-note">{{ 'PRODUCTS.DELIVERY_RATE_OF_CONFIRMED' | translate }} <b>{{ a.delivery_rate | number: '1.0-1' }}%</b></p>
+        </article>
+      </div>
+
+      <article class="mw-card distribution">
+        <h2>{{ 'PRODUCTS.PACKAGE_DISTRIBUTION' | translate }}</h2>
+        <div class="totals">
+          <div><span>{{ 'PRODUCTS.TOTAL_ORDERS_CARD' | translate }}</span><strong>{{ a.total_pieces | number }}</strong></div>
+          <div><span>{{ 'PRODUCTS.AT_CARRIER' | translate }}</span><strong>{{ a.in_shipping_pieces | number }}</strong></div>
+          <div><span>{{ 'PRODUCTS.DELIVERED_DONE' | translate }}</span><strong>{{ a.delivered_pieces | number }}</strong></div>
+        </div>
+        <p class="muted totals-note">{{ 'PRODUCTS.PIECES_NOTE' | translate }}</p>
+
+        @if (a.packages.length) {
+          <div class="legend">
+            <span><i class="swatch total" aria-hidden="true"></i>{{ 'PRODUCTS.TOTAL_ORDERS_CARD' | translate }}</span>
+            <span><i class="swatch delivered" aria-hidden="true"></i>{{ 'PRODUCTS.DELIVERED_LEGEND' | translate }}</span>
+          </div>
+          <div class="chart" role="img" [attr.aria-label]="'PRODUCTS.PACKAGE_DISTRIBUTION' | translate">
+            <div class="grid" aria-hidden="true">
+              @for (line of gridLines; track line) { <span></span> }
+            </div>
+            <div class="bars">
+              @for (pkg of a.packages; track pkg.quantity) {
+                <div class="bar-col">
+                  <div class="bar-area">
+                    <div class="bar-label">
+                      @if (pkg.quantity === topQuantity) {
+                        <span class="top-chip">{{ 'PRODUCTS.MOST_ORDERED' | translate }}</span>
+                      }
+                      <span class="rate">{{ pkg.delivery_rate | number: '1.0-0' }}%</span>
+                    </div>
+                    <div class="bar" [style.height.%]="barHeight(pkg.total_orders)"
+                      [title]="('PRODUCTS.PIECES' | translate: { count: pkg.quantity }) + ': ' + pkg.total_orders + ' / ' + pkg.delivered_orders">
+                      <div class="bar-delivered" [style.height.%]="pkg.total_orders ? (pkg.delivered_orders / pkg.total_orders) * 100 : 0"></div>
+                    </div>
+                  </div>
+                  <span class="bar-x">{{ 'PRODUCTS.PIECES' | translate: { count: pkg.quantity } }}</span>
+                  <span class="bar-n">n = {{ pkg.total_orders }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <details class="table-view">
+            <summary>{{ 'DASHBOARD.SHOW_TABLE' | translate }}</summary>
+            <div class="mw-table-wrap">
+              <table class="mw-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'PRODUCTS.TIER_QUANTITY' | translate }}</th>
+                    <th scope="col">{{ 'PRODUCTS.TOTAL_ORDERS' | translate }}</th>
+                    <th scope="col">{{ 'PRODUCTS.SHIPPED_ORDERS' | translate }}</th>
+                    <th scope="col">{{ 'PRODUCTS.DELIVERED_ORDERS' | translate }}</th>
+                    <th scope="col">{{ 'PRODUCTS.DELIVERY_RATE' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pkg of a.packages; track pkg.quantity) {
+                    <tr>
+                      <td>{{ 'PRODUCTS.PIECES' | translate: { count: pkg.quantity } }}</td>
+                      <td class="num">{{ pkg.total_orders }}</td>
+                      <td class="num">{{ pkg.shipped_orders }}</td>
+                      <td class="num">{{ pkg.delivered_orders }}</td>
+                      <td class="num">{{ pkg.delivery_rate | number: '1.0-1' }}%</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        } @else {
+          <p class="muted">{{ 'PRODUCTS.NO_ORDERS_IN_RANGE' | translate }}</p>
+        }
+      </article>
+    } @else if (loading) {
+      <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+    }
+  </div>
+</section>

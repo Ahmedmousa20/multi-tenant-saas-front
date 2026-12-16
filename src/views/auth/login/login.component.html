@@ -1,17 +1,24 @@
-<section
-  class="login-card mt-4 sm:mt-12 max-w-[520px] mb-6 mx-auto"
->
-  <div class="form-title py-6 px-6 flex justify-center flex-col items-center gap-1 sm:py-8 sm:px-8">
-    <p class="text-[20px] font-bold text-[var(--color-white)]">
-      {{ brandName || ('LOGO.APP_TITLE' | translate) }}
-    </p>
-    <h1 class="text-[16px] font-medium text-[var(--color-white)]">
+<section class="login-card mt-4 sm:mt-12 max-w-lg mb-6 mx-auto">
+  <div class="form-title flex flex-col items-center justify-center gap-2 p-6 sm:p-8">
+    <img
+      src="assets/brand/mosa-horizontal.svg"
+      alt="MOSA"
+      width="102"
+      height="26"
+      class="h-auto w-40 max-w-full"
+    />
+    @if (brandName; as storeName) {
+      <p class="max-w-full truncate text-center text-sm font-medium text-surface-600" dir="auto">
+        {{ storeName }}
+      </p>
+    }
+    <h1 class="text-2xl font-bold leading-tight text-surface-900">
       {{ 'LOGIN_PAGE.LOGIN_LBL' | translate }}
     </h1>
   </div>
-  <form class="py-[24px] px-[24px] sm:py-[40px] sm:px-[48px]" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-    <div class="mb-5 w-full">
-      <label for="userName" class="text-sm font-normal text-[var(--color-onyx)] block mb-2">{{
+  <form class="p-6 sm:p-8" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="mb-4 w-full">
+      <label for="userName" class="text-sm font-medium text-surface-700 block mb-1">{{
         'LOGIN_PAGE.USERNAME_LBL' | translate
       }}</label>
       <input
@@ -22,13 +29,15 @@
         autocomplete="username"
         placeholder="{{ 'LOGIN_PAGE.USERNAME_LBL' | translate }}"
         fluid="true"
+        [attr.aria-invalid]="usernameControl?.touched && usernameControl?.invalid"
+        [attr.aria-describedby]="usernameControl?.touched && usernameControl?.invalid ? 'userNameError' : null"
       />
       @if (usernameControl?.touched && usernameControl?.invalid) {
-        <span class="validation-message">{{ 'COMMON.REQUIRED_FIELD' | translate }}</span>
+        <span id="userNameError" class="validation-message">{{ 'COMMON.REQUIRED_FIELD' | translate }}</span>
       }
     </div>
     <div class="w-full">
-      <label for="password" class="text-sm font-normal text-[var(--color-onyx)] block mb-2">{{
+      <label for="password" class="text-sm font-medium text-surface-700 block mb-1">{{
         'LOGIN_PAGE.PASSWORD_LBL' | translate
       }}</label>
       <p-password
@@ -41,10 +50,10 @@
         [toggleMask]="true"
       />
       @if (passwordControl?.touched && passwordControl?.invalid) {
-        <span class="validation-message">{{ 'COMMON.REQUIRED_FIELD' | translate }}</span>
+        <span id="passwordError" class="validation-message" role="alert">{{ 'COMMON.REQUIRED_FIELD' | translate }}</span>
       }
     </div>
-    <div class="mt-10">
+    <div class="mt-8">
       <button type="submit" class="btn justify-center primary-btn w-full">
         {{ 'LOGIN_PAGE.LOGIN_BTN' | translate }}
       </button>

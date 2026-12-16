@@ -6,6 +6,7 @@ import { UrlService } from '@/services/url.service';
 import { StoreInfo } from '@/models/store/store-info';
 import { SingleResponseData } from '@/models/shared/response/single-response-data';
 import { SKIP_ERROR_TOAST } from '@/http-contexts/skip-error-toast';
+import { LOGIN_URL } from '@/guards/home-url';
 
 @CastResponseContainer({
   $default: {
@@ -22,14 +23,9 @@ export class StoreInfoService {
   // Loaded once before the application starts (see inits/config.init.ts)
   info: StoreInfo = new StoreInfo();
 
-  // The login page of the area this host serves
+  // The one login page (admin host). The first page after login depends on the account: see guards/home-url.ts
   get loginUrl(): string {
-    return this.info.isTenant() ? '/admin/login' : '/login';
-  }
-
-  // The first page after login
-  get homeUrl(): string {
-    return this.info.isTenant() ? '/admin' : '/tenants';
+    return LOGIN_URL;
   }
 
   load(): Observable<StoreInfo> {

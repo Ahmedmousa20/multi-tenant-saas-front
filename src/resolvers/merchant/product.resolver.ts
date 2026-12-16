@@ -8,5 +8,5 @@ import { catchError, of } from 'rxjs';
 
 export const productResolver: ResolveFn<PaginatedList<Product> | null> = () => {
   const productService = inject(ProductService);
-  return productService.loadPaginated(new PaginationParams()).pipe(catchError(() => of(null)));
+  return productService.loadPaginated({ ...new PaginationParams(), page_size: 24 }, { is_active: true }).pipe(catchError(() => of(null)));
 };

@@ -1,0 +1,98 @@
+<section class="orders-workspace mw-page">
+  <app-page-header title="SIDE_MENU.ACTIVITY_LOG" subtitle="ACTIVITY.SUBTITLE" />
+
+  <form class="mw-card filters" (ngSubmit)="apply()">
+    <label class="mw-search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input type="search" name="search" [(ngModel)]="filter.search" [placeholder]="'ACTIVITY.SEARCH_PLACEHOLDER' | translate"
+        [attr.aria-label]="'ACTIVITY.SEARCH_PLACEHOLDER' | translate" />
+    </label>
+    <label class="order-field">
+      <span>{{ 'ACTIVITY.ACTION' | translate }}</span>
+      <select name="action" [(ngModel)]="filter.action">
+        <option value="">{{ 'ACTIVITY.ALL_ACTIONS' | translate }}</option>
+        @for (action of actions; track action) {
+          <option [value]="action">{{ actionKey(action) | translate }}</option>
+        }
+      </select>
+    </label>
+    <label class="order-field">
+      <span>{{ 'COMMON.FROM' | translate }}</span>
+      <input type="date" name="date_from" [(ngModel)]="filter.date_from" />
+    </label>
+    <label class="order-field">
+      <span>{{ 'COMMON.TO' | translate }}</span>
+      <input type="date" name="date_to" [(ngModel)]="filter.date_to" />
+    </label>
+    <div class="order-buttons filter-actions">
+      <button type="submit" class="order-button primary">{{ 'COMMON.SEARCH' | translate }}</button>
+      @if (hasFilter) {
+        <button type="button" class="order-button quiet" (click)="clear()">{{ 'ACTIVITY.CLEAR' | translate }}</button>
+      }
+    </div>
+  </form>
+
+  <p class="muted count" aria-live="polite">{{ 'ACTIVITY.COUNT' | translate: { count: totalItems } }}</p>
+
+  <ol class="log-list" [attr.aria-busy]="loading">
+    @for (entry of entries; track entry.id) {
+      <li class="mw-card log-entry" [class.failed]="!entry.succeeded">
+        <span class="log-icon" aria-hidden="true"><i class="pi" [class]="'pi ' + icon(entry)"></i></span>
+        <div class="log-body">
+          <div class="log-head">
+            <strong>{{ actionKey(entry.action) | translate }}</strong>
+            <span class="mw-badge" [class.primary]="entry.source === 'user'">
+              {{ (entry.source === 'store' ? 'ACTIVITY.SOURCE_STORE' : 'ACTIVITY.SOURCE_USER') | translate }}
+            </span>
+            @if (!entry.succeeded) {
+              <span class="mw-badge danger">{{ 'ACTIVITY.FAILED' | translate }}</span>
+            }
+          </div>
+          <div class="log-meta">
+            @if (entry.order_id) {
+              <a [routerLink]="['/admin/orders']" [queryParams]="{ tab: 'all', q: entry.order_number ?? entry.order_id }" dir="ltr">
+                #{{ entry.order_number ?? entry.order_id }}
+              </a>
+            }
+            @if (entry.subject) {
+              <span dir="auto">{{ entry.subject }}</span>
+            }
+            <span><i class="pi pi-user" aria-hidden="true"></i> <span dir="auto">{{ entry.user_name || ('ACTIVITY.CUSTOMER' | translate) }}</span></span>
+            <time [attr.datetime]="entry.created_at" dir="ltr">{{ entry.created_at | date: 'yyyy-MM-dd HH:mm' }}</time>
+          </div>
+          @if (entry.details) {
+            <button type="button" class="details-toggle" (click)="toggle(entry)" [attr.aria-expanded]="expandedId === entry.id">
+              {{ (expandedId === entry.id ? 'ACTIVITY.HIDE_DETAILS' : 'ACTIVITY.SHOW_DETAILS') | translate }}
+              <i class="pi" [class.pi-chevron-up]="expandedId === entry.id" [class.pi-chevron-down]="expandedId !== entry.id" aria-hidden="true"></i>
+            </button>
+            @if (expandedId === entry.id) {
+              <dl class="log-details">
+                @for (row of details(entry); track row.key) {
+                  <div>
+                    <dt>{{ detailLabelKey(row.key) | translate }}</dt>
+                    <dd dir="auto">{{ row.isStatus ? (statusKey(row.value) | translate) : row.value }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+          }
+        </div>
+      </li>
+    }
+  </ol>
+
+  @if (loading) {
+    <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+  } @else if (loadFailed) {
+    <div class="mw-state">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="order-button" (click)="load(entries.length === 0)">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else if (entries.length === 0) {
+    <div class="mw-state" role="status"><i class="pi pi-history" aria-hidden="true"></i>{{ 'ACTIVITY.EMPTY' | translate }}</div>
+  } @else if (hasMore) {
+    <div class="load-more">
+      <button type="button" class="order-button" (click)="loadMore()">{{ 'ACTIVITY.LOAD_MORE' | translate }}</button>
+    </div>
+  }
+</section>

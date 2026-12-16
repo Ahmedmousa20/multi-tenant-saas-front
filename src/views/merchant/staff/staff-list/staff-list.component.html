@@ -1,0 +1,97 @@
+<section class="orders-workspace mw-page">
+  <app-page-header title="SIDE_MENU.USERS">
+    <button type="button" class="order-button primary" (click)="openEditor()">
+      <i class="pi pi-plus" aria-hidden="true"></i>{{ 'STAFF.ADD_USER' | translate }}
+    </button>
+  </app-page-header>
+
+  <form class="mw-card staff-search" (ngSubmit)="search()">
+    <label class="mw-search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input type="search" name="query" [(ngModel)]="query" [placeholder]="'STAFF.SEARCH_PLACEHOLDER' | translate"
+        [attr.aria-label]="'STAFF.SEARCH_PLACEHOLDER' | translate" />
+    </label>
+    <button type="submit" class="order-button"><i class="pi pi-search" aria-hidden="true"></i>{{ 'COMMON.SEARCH' | translate }}</button>
+  </form>
+
+  <div class="mw-table-wrap" [attr.aria-busy]="loading">
+    <table class="mw-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'STAFF.NAME' | translate }}</th>
+          <th scope="col">{{ 'STAFF.EMAIL' | translate }}</th>
+          <th scope="col">{{ 'STAFF.ROLE' | translate }}</th>
+          <th scope="col">{{ 'STAFF.STATUS' | translate }}</th>
+          <th scope="col" class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user.id) {
+          <tr>
+            <td>
+              <bdi>{{ user.full_name || user.user_name }}</bdi>
+              @if (user.is_current_user) { <span class="muted you">({{ 'STAFF.YOU' | translate }})</span> }
+            </td>
+            <td dir="ltr" class="email-cell">{{ user.email || user.user_name }}</td>
+            <td>
+              <span class="mw-badge" [class.primary]="user.role === 'admin'">
+                {{ (user.role === 'admin' ? 'STAFF.ROLE_ADMIN' : 'STAFF.ROLE_STAFF') | translate }}
+              </span>
+            </td>
+            <td>
+              <span class="mw-badge" [class.success]="user.is_active">
+                {{ (user.is_active ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}
+              </span>
+            </td>
+            <td class="actions-col">
+              <div class="row-actions">
+                <button type="button" class="order-button" (click)="openEditor(user)" [disabled]="busyId === user.id">
+                  {{ 'COMMON.EDIT' | translate }}
+                </button>
+                <div class="more">
+                  <button type="button" class="order-button icon-only quiet" [disabled]="busyId === user.id"
+                    [attr.aria-expanded]="openMenuId === user.id" [attr.aria-label]="'STAFF.MORE_ACTIONS' | translate"
+                    (click)="toggleMenu(user, $event)"><i class="pi pi-ellipsis-h" aria-hidden="true"></i></button>
+                  @if (openMenuId === user.id) {
+                    <div class="mw-menu" (click)="$event.stopPropagation()">
+                      <button type="button" [disabled]="user.is_current_user" (click)="toggleActive(user)">
+                        {{ (user.is_active ? 'STAFF.DEACTIVATE' : 'STAFF.ACTIVATE') | translate }}
+                      </button>
+                      <button type="button" class="danger-text" [disabled]="user.is_current_user" (click)="remove(user)">
+                        {{ 'STAFF.DELETE' | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              @if (loading) {
+                <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+              } @else if (loadFailed) {
+                <div class="mw-state">
+                  <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+                  <button type="button" class="order-button" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+                </div>
+              } @else {
+                <div class="mw-state" role="status"><i class="pi pi-users" aria-hidden="true"></i>{{ 'COMMON.NO_DATA' | translate }}</div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="mw-toolbar pager">
+    <span class="muted">{{ 'STAFF.COUNT' | translate: { count: totalItems } }}</span>
+    <div class="order-buttons">
+      <button type="button" class="order-button" [disabled]="page <= 1 || loading" (click)="goTo(page - 1)">{{ 'ORDERS.PREVIOUS' | translate }}</button>
+      <span>{{ 'ORDERS.PAGE_OF' | translate: { page: page, pages: totalPages } }}</span>
+      <button type="button" class="order-button" [disabled]="page >= totalPages || loading" (click)="goTo(page + 1)">{{ 'ORDERS.NEXT' | translate }}</button>
+    </div>
+  </footer>
+</section>

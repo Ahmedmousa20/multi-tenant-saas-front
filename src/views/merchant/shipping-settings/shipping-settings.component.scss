@@ -1,0 +1,58 @@
+:host { display: block; }
+
+.schedule-toolbar { margin-bottom: 1rem; }
+
+.day-card { display: grid; gap: 1rem; align-content: start; }
+
+.day-picker { position: relative; }
+.day-trigger { width: 100%; justify-content: space-between; }
+
+.day-menu {
+  position: absolute;
+  z-index: 30;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 0.5rem);
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--radius-lg);
+  background: var(--order-surface);
+  box-shadow: var(--shadow-lg);
+
+  input[type='search'] { min-height: var(--control-height); padding: 0 0.75rem; }
+}
+
+.day-options {
+  display: grid;
+  max-height: 16.25rem;
+  overflow-y: auto;
+
+  label, .none-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    &:hover { background: var(--order-soft); }
+  }
+
+  .none-option { border: 0; background: none; text-align: start; color: var(--order-muted); }
+}
+
+.fees-card { display: grid; gap: 1rem; }
+.default-fee { max-width: 100%; }
+.fees-hint { line-height: 1.5; }
+
+.fees-grid {
+  display: grid;
+  gap: 1rem 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fees-footer { display: flex; justify-content: flex-start; }
+
+@media (max-width: 1279.98px) { .fees-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639.98px) { .fees-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -23,13 +23,13 @@ export class AlertDialogComponent implements OnInit {
   get iconClass(): string {
     switch (this.data.icon) {
       case 'success':
-        return 'pi pi-check-circle text-[var(--color-success)]';
+        return 'pi pi-check-circle text-success-text';
       case 'error':
-        return 'pi pi-times-circle text-[var(--color-crimson)]';
+        return 'pi pi-times-circle text-danger';
       case 'info':
-        return 'pi pi-info-circle text-[var(--color-info)]';
+        return 'pi pi-info-circle text-primary';
       case 'warning':
-        return 'pi pi-exclamation-triangle text-[var(--color-warning)]';
+        return 'pi pi-exclamation-triangle text-warning-text';
       default:
         return '';
     }

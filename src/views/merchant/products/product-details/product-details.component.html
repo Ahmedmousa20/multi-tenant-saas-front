@@ -1,0 +1,121 @@
+<section class="orders-workspace mw-page">
+  <div class="details-page">
+    <div class="top-row">
+      <button type="button" class="order-button icon-only menu-toggle" [attr.aria-label]="'COMMON.MENU' | translate"
+        (click)="sharedService.toggleSideMenu()"><i class="pi pi-objects-column" aria-hidden="true"></i></button>
+      <a class="mw-back" routerLink="/admin/products">
+        <i class="pi pi-arrow-right rtl-only" aria-hidden="true"></i><i class="pi pi-arrow-left ltr-only" aria-hidden="true"></i>
+        {{ 'PRODUCTS.BACK_TO_PRODUCTS' | translate }}
+      </a>
+    </div>
+
+    @if (product; as p) {
+      <header class="product-head">
+        <h1 dir="auto">{{ p.name }}</h1>
+        <span class="mw-badge" [class.success]="p.is_active" [class.warn]="!p.is_active">
+          {{ (p.is_active ? 'COMMON.ACTIVE' : 'PRODUCTS.ARCHIVED_BADGE') | translate }}
+        </span>
+      </header>
+
+      <div class="product-actions">
+        <button type="button" class="order-button primary" (click)="edit()" [disabled]="busy">
+          <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'PRODUCTS.EDIT_PRODUCT' | translate }}
+        </button>
+        <a class="order-button" [routerLink]="['/admin/products', p.id, 'analytics']">
+          <i class="pi pi-chart-bar" aria-hidden="true"></i>{{ 'PRODUCTS.PRODUCT_STATISTICS' | translate }}
+        </a>
+        @if (isAdmin) {
+          <a class="order-button" [routerLink]="['/admin/products', p.id, 'profitability']">
+            <i class="pi pi-calculator" aria-hidden="true"></i>{{ 'PRODUCTS.DAILY_PROFITABILITY' | translate }}
+          </a>
+        }
+        <button type="button" class="order-button quiet archive" [class.restore]="!p.is_active" (click)="toggleArchived()" [disabled]="busy">
+          <i class="pi" [class.pi-inbox]="p.is_active" [class.pi-replay]="!p.is_active" aria-hidden="true"></i>
+          {{ (p.is_active ? 'PRODUCTS.ARCHIVE_PRODUCT' : 'PRODUCTS.RESTORE') | translate }}
+        </button>
+      </div>
+
+      <div class="details-layout">
+        <div class="main-column">
+          <article class="mw-card">
+            <h2>{{ 'PRODUCTS.DATA' | translate }}</h2>
+            <dl class="facts">
+              <div><dt>{{ 'PRODUCTS.SKU' | translate }}</dt><dd><bdi dir="ltr">{{ p.sku || '—' }}</bdi></dd></div>
+              <div><dt>{{ 'PRODUCTS.PRICE' | translate }}</dt><dd>{{ p.price | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+              <div><dt>{{ 'PRODUCTS.CATEGORY' | translate }}</dt><dd>{{ p.category_name || '—' }}</dd></div>
+              <div>
+                <dt>{{ 'PRODUCTS.STOCK_QUANTITY' | translate }}</dt>
+                <dd [class.negative]="p.stock_quantity < 0"><bdi dir="ltr">{{ p.stock_quantity }}</bdi></dd>
+              </div>
+              @if (isAdmin) {
+                <div><dt>{{ 'PRODUCTS.UNIT_COST' | translate }}</dt><dd>{{ p.unit_cost | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</dd></div>
+              }
+            </dl>
+            @if (p.description) {
+              <div class="description-block">
+                <span class="label">{{ 'PRODUCTS.DESCRIPTION' | translate }}</span>
+                <p class="description" dir="auto">{{ p.description }}</p>
+              </div>
+            }
+          </article>
+
+          <article class="mw-card">
+            <h2>{{ 'PRODUCTS.PRICE_TIERS' | translate }}</h2>
+            @if (p.price_tiers.length) {
+              <div class="mw-table-wrap">
+                <table class="mw-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'PRODUCTS.TIER_QUANTITY' | translate }}</th>
+                      <th scope="col">{{ 'PRODUCTS.TIER_PRICE' | translate }}</th>
+                      <th scope="col">{{ 'PRODUCTS.TIER_UNIT_PRICE' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (tier of p.price_tiers; track tier.quantity) {
+                      <tr>
+                        <td class="num">{{ tier.quantity }}</td>
+                        <td class="num">{{ tier.price | number: '1.0-2' }}</td>
+                        <td class="num">{{ tierUnitPrice(tier.quantity, tier.price) | number: '1.0-2' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="muted">{{ 'PRODUCTS.NO_TIERS' | translate }}</p>
+            }
+          </article>
+        </div>
+
+        <article class="mw-card images-card">
+          <h2>{{ 'PRODUCTS.PRODUCT_IMAGES' | translate }}</h2>
+          @if (p.images.length) {
+            <a class="main-image" [href]="p.images[selectedImage]?.url" target="_blank" rel="noopener">
+              <img [src]="p.images[selectedImage]?.url" [alt]="p.name" />
+            </a>
+            @if (p.images.length > 1) {
+              <div class="thumbs">
+                @for (image of p.images; track image.url; let i = $index) {
+                  <button type="button" [class.active]="i === selectedImage" (click)="selectedImage = i"
+                    [attr.aria-label]="('PRODUCTS.IMAGE' | translate) + ' ' + (i + 1)" [attr.aria-pressed]="i === selectedImage">
+                    <img [src]="image.url" alt="" loading="lazy" />
+                  </button>
+                }
+              </div>
+            }
+          } @else {
+            <p class="muted">{{ 'PRODUCTS.NO_IMAGES' | translate }}</p>
+          }
+        </article>
+      </div>
+    } @else if (loading) {
+      <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+    } @else if (loadFailed) {
+      <div class="mw-state">
+        <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+        <button type="button" class="order-button" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+      </div>
+    }
+  </div>
+</section>

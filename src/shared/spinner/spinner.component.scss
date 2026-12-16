@@ -13,18 +13,18 @@
   justify-items: center;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  border: 1px solid var(--border-silver);
-  border-radius: var(--surface-radius);
-  background: var(--bg-white);
-  color: var(--color-onyx);
+  border: 1px solid var(--color-surface-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-0);
+  color: var(--color-surface-900);
 }
 
 .spinner {
-  width: 40px;
-  height: 40px;
+  width: var(--control-height);
+  height: var(--control-height);
   border-radius: 50%;
-  border: 4px solid var(--bg-gray-soft);
-  border-top-color: var(--bg-primary);
+  border: 4px solid var(--color-surface-100);
+  border-top-color: var(--color-primary);
   animation: spin 1s linear infinite;
 }
 

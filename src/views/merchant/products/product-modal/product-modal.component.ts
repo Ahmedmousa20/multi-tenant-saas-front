@@ -7,6 +7,8 @@ import { Select } from 'primeng/select';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { Product } from '@/models/merchant/product/product';
 import { ProductImage } from '@/models/merchant/product/product-image';
+import { ProductPriceTier } from '@/models/merchant/product/product';
+import { FormsModule } from '@angular/forms';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { AlertService } from '@/services/shared/alert.service';
 import { ToastService } from '@/services/shared/toast-service.service';
@@ -25,6 +27,7 @@ import { GeniricAstricComponent } from '../../../../shared/geniric-astric/geniri
     TextareaModule,
     Select,
     ReactiveFormsModule,
+    FormsModule,
     TranslateModule,
     GenericCheckboxComponent,
     ValidationMessagesComponent,
@@ -48,6 +51,8 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
   // The images of the product in display order (the first one is the main image)
   images: ProductImage[] = [];
   uploading = false;
+  // Quantity packages, edited outside the reactive form like the images
+  priceTiers: ProductPriceTier[] = [];
   imageAccept = FileUploadConfig.IMAGE_ACCEPT;
   @ViewChild('fileUploader') fileUploader!: ElementRef<HTMLInputElement>;
 
@@ -80,7 +85,10 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
   }
 
   override prepareModel(model: Product, form: FormGroup): Product | Observable<Product> {
-    this.model = Object.assign(model, { ...form.value }, { images: [...this.images] });
+    this.model = Object.assign(model, { ...form.value }, {
+      images: [...this.images],
+      price_tiers: this.priceTiers.map((tier) => ({ quantity: tier.quantity, price: tier.price })),
+    });
     return this.model;
   }
 
@@ -89,6 +97,7 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
     this.viewMode = this.data.viewMode;
     this.isCreateMode = this.viewMode == ViewModeEnum.CREATE;
     this.images = [...(this.model.images ?? [])];
+    this.priceTiers = (this.model.price_tiers ?? []).map((tier) => ({ ...tier }));
     this.fillCategories();
   }
 
@@ -98,7 +107,7 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
 
   beforeSave(model: Product, form: FormGroup) {
     // Nothing is saved while an image is still being uploaded
-    return form.valid && !this.uploading;
+    return form.valid && !this.uploading && this.tiersValid;
   }
 
   afterSave() {
@@ -150,6 +159,25 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
           // already shown to the user by the auth interceptor
         },
       });
+  }
+
+  get tiersValid(): boolean {
+    const quantities = this.priceTiers.map((tier) => tier.quantity);
+    return (
+      this.priceTiers.every(
+        (tier) => Number.isInteger(tier.quantity) && tier.quantity >= 1 && tier.price != null && tier.price >= 0
+      ) && new Set(quantities).size === quantities.length
+    );
+  }
+
+  addTier(): void {
+    const nextQuantity = Math.max(1, ...this.priceTiers.map((tier) => tier.quantity)) + 1;
+    const price = Number(this.priceControl.value ?? 0) * nextQuantity;
+    this.priceTiers = [...this.priceTiers, { quantity: nextQuantity, price }];
+  }
+
+  removeTier(tier: ProductPriceTier): void {
+    this.priceTiers = this.priceTiers.filter((item) => item !== tier);
   }
 
   removeImage(image: ProductImage): void {

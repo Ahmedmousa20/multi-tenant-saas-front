@@ -2,28 +2,28 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-soft-gray-main);
+  background: var(--color-surface-50);
 }
 
 .store-container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 70rem; // 1120px: storefront reads narrower than the admin
   margin-inline: auto;
   padding-inline: 1rem;
 }
 
 .store-header {
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: 10;
-  background: var(--bg-white);
-  border-bottom: 1px solid var(--border-silver);
+  background: var(--color-surface-0);
+  border-bottom: 1px solid var(--color-surface-200);
 }
 
 .brand {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--color-onyx);
+  color: var(--color-surface-900);
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -31,25 +31,49 @@
 }
 
 .language-btn {
-  // 44px touch target
-  min-height: 44px;
-  padding-inline: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--color-onyx);
   flex-shrink: 0;
+  min-height: var(--control-height);
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-surface-900);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: var(--color-surface-100);
+  }
 }
 
 .store-main {
   flex: 1;
-  padding-block: 1.25rem 2.5rem;
+  padding-block: 1.5rem 2.5rem;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .store-footer {
-  padding-block: 1.25rem;
+  padding-block: 1.5rem;
   text-align: center;
   font-size: 0.875rem;
-  color: var(--color-smoke);
-  border-top: 1px solid var(--border-silver);
-  background: var(--bg-white);
+  color: var(--color-surface-500);
+  border-block-start: 1px solid var(--color-surface-200);
+  background: var(--color-surface-0);
+}
+
+.store-attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+
+  img {
+    width: auto;
+    height: 1.25rem;
+  }
 }

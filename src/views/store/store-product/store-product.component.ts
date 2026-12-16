@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -20,6 +20,30 @@ import { markFormGroupTouched } from '@/utils/general-helper';
 import { ValidationMessagesComponent } from '../../../shared/validation-message/validation-message.component';
 import { GeniricAstricComponent } from '../../../shared/geniric-astric/geniric-astric.component';
 
+// Cloudflare Turnstile (the CAPTCHA of the order form), loaded only when the API sends a site key
+type TurnstileApi = {
+  render(container: HTMLElement, options: Record<string, unknown>): string;
+  reset(widgetId?: string): void;
+  remove(widgetId?: string): void;
+};
+const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+let turnstileScript: Promise<TurnstileApi> | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi> {
+  turnstileScript ??= new Promise<TurnstileApi>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = TURNSTILE_SCRIPT_URL;
+    script.async = true;
+    script.onload = () => resolve((window as unknown as { turnstile: TurnstileApi }).turnstile);
+    script.onerror = () => {
+      turnstileScript = null;
+      reject(new Error('Turnstile could not be loaded'));
+    };
+    document.head.appendChild(script);
+  });
+  return turnstileScript;
+}
+
 // The product page (/p/:id, the address customers share) with the order form.
 // There is no cart and no customer account: one product, one form, one order.
 @Component({
@@ -38,7 +62,7 @@ import { GeniricAstricComponent } from '../../../shared/geniric-astric/geniric-a
   templateUrl: './store-product.component.html',
   styleUrl: './store-product.component.scss',
 })
-export class StoreProductComponent implements OnInit, OnDestroy {
+export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
   activatedRoute = inject(ActivatedRoute);
   router = inject(Router);
   fb = inject(FormBuilder);
@@ -47,6 +71,15 @@ export class StoreProductComponent implements OnInit, OnDestroy {
   storeOrderService = inject(StoreOrderService);
   storeInfoService = inject(StoreInfoService);
   languageService = inject(LanguageService);
+  ngZone = inject(NgZone);
+
+  @ViewChild('captchaBox') captchaBox?: ElementRef<HTMLElement>;
+  // The CAPTCHA of the store (null = none): the order is sent only with its answer
+  captchaSiteKey: string | null = null;
+  captchaToken: string | null = null;
+  captchaError = false;
+  private turnstile: TurnstileApi | null = null;
+  private captchaWidgetId: string | null = null;
 
   declare product: StoreProduct;
   declare form: FormGroup;
@@ -64,13 +97,19 @@ export class StoreProductComponent implements OnInit, OnDestroy {
     this.selectedImage = this.product.images?.[0] ?? this.product.image_url ?? null;
     this.form = this.fb.group(new PlaceOrder().buildForm());
     this.fillGovernorates();
+    this.captchaSiteKey = this.storeInfoService.info.captcha_site_key ?? null;
 
     const brandName = this.storeInfoService.info.brand_name;
     this.titleService.setTitle(brandName ? `${this.product.name} | ${brandName}` : this.product.name);
   }
 
+  ngAfterViewInit(): void {
+    if (this.captchaSiteKey) this.renderCaptcha();
+  }
+
   ngOnDestroy(): void {
     this.languageSubscription.unsubscribe();
+    if (this.turnstile && this.captchaWidgetId) this.turnstile.remove(this.captchaWidgetId);
     this.titleService.setTitle(this.storeInfoService.info.brand_name ?? '');
   }
 
@@ -135,7 +174,15 @@ export class StoreProductComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const model = Object.assign(new PlaceOrder(), { ...this.form.value }, { product_id: this.product.id });
+    if (this.captchaSiteKey && !this.captchaToken) {
+      this.captchaError = true;
+      return;
+    }
+
+    const model = Object.assign(new PlaceOrder(), { ...this.form.value }, {
+      product_id: this.product.id,
+      captcha_token: this.captchaToken,
+    });
 
     // The button stays disabled until the answer arrives, so a double tap cannot place two orders
     this.submitting = true;
@@ -147,9 +194,36 @@ export class StoreProductComponent implements OnInit, OnDestroy {
           this.router.navigate(['/order-confirmed', confirmation.order_number]);
         },
         error: () => {
-          // already shown to the user by the auth interceptor; the form keeps what was typed
+          // already shown to the user by the auth interceptor; the form keeps what was typed.
+          // A CAPTCHA answer is good for one try only: a new one is needed.
+          this.resetCaptcha();
         },
       });
+  }
+
+  private renderCaptcha(): void {
+    loadTurnstile()
+      .then((turnstile) => {
+        if (!this.captchaBox) return;
+        this.turnstile = turnstile;
+        this.captchaWidgetId = turnstile.render(this.captchaBox.nativeElement, {
+          sitekey: this.captchaSiteKey,
+          language: this.languageService.getCurrentLanguage(),
+          callback: (token: string) =>
+            this.ngZone.run(() => {
+              this.captchaToken = token;
+              this.captchaError = false;
+            }),
+          'expired-callback': () => this.ngZone.run(() => (this.captchaToken = null)),
+          'error-callback': () => this.ngZone.run(() => (this.captchaToken = null)),
+        });
+      })
+      .catch(() => this.ngZone.run(() => (this.captchaError = true)));
+  }
+
+  private resetCaptcha(): void {
+    this.captchaToken = null;
+    if (this.turnstile && this.captchaWidgetId) this.turnstile.reset(this.captchaWidgetId);
   }
 
   private focusFirstInvalidField(): void {

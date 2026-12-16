@@ -8,12 +8,12 @@
   <div class="workspace-panel">
     <div class="workspace-filters">
       <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-semibold">
+        <h2 class="text-lg font-semibold text-surface-900">
           {{ 'COMMON.SEARCH_FILTERS' | translate }}
         </h2>
       </div>
-      <form class="pt-6" (ngSubmit)="search()">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
             <label class="label" for="filterName">{{ 'CATEGORIES.NAME' | translate }}</label>
             <input
@@ -43,14 +43,14 @@
             ></p-select>
           </div>
         </div>
-        <div class="actions flex flex-wrap items-center gap-3 pt-6">
+        <div class="actions flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-4">
           <button type="submit" class="btn black-btn">
             {{ 'COMMON.SEARCH' | translate }}
           </button>
           <button
             type="button"
             (click)="resetSearch()"
-            class="btn gray-btn border border-[var(--border-silver)]"
+            class="btn gray-btn"
           >
             {{ 'COMMON.RESET_SEARCH' | translate }}
           </button>
@@ -59,12 +59,12 @@
     </div>
     <div class="min-w-0">
       <div class="workspace-list-header">
-        <h2 class="text-lg sm:text-xl font-bold">
+        <h2 class="text-lg font-semibold text-surface-900">
           {{ 'CATEGORIES.CATEGORIES_LIST' | translate }}
         </h2>
-        <div class="actions flex items-center gap-4">
+        <div class="actions flex items-center gap-3">
           <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
-            <i class="pi pi-plus"></i>
+            <i class="pi pi-plus" aria-hidden="true"></i>
             <span> {{ 'CATEGORIES.ADD_NEW_CATEGORY' | translate }}</span>
           </button>
         </div>
@@ -79,12 +79,12 @@
       } @else if (list.length > 0) {
         <div class="workspace-table" tabindex="0" role="region"
           [attr.aria-label]="'CATEGORIES.CATEGORIES_LIST' | translate">
-          <p-table [value]="list">
+          <p-table [value]="list" size="small" [stripedRows]="true">
             <ng-template #header>
               <tr>
                 <th>{{ 'CATEGORIES.NAME' | translate }}</th>
                 <th class="whitespace-nowrap">{{ 'COMMON.ACTIVATION_STATUS' | translate }}</th>
-                <th class="whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
+                <th class="actions-col whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
               </tr>
             </ng-template>
             <ng-template #body let-category>
@@ -95,8 +95,8 @@
                     <app-geniric-status-icon [value]="category.is_active"></app-geniric-status-icon>
                   </div>
                 </td>
-                <td>
-                  <div class="actions flex gap-2">
+                <td class="actions-col">
+                  <div class="actions inline-flex justify-end gap-2">
                     <button
                       type="button"
                       (click)="addOrEditModel(category)"
@@ -104,7 +104,7 @@
                       [title]="'COMMON.EDIT' | translate"
                       [attr.aria-label]="'COMMON.EDIT' | translate"
                     >
-                      <i class="pi pi-pencil"></i>
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
                     </button>
                   </div>
                 </td>

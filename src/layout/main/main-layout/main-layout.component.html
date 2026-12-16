@@ -1,10 +1,13 @@
-<section class="merchant-layout flex justify-end">
+<button type="button" class="skip-link" (click)="main.focus()">
+  {{ 'COMMON.SKIP_TO_CONTENT' | translate }}
+</button>
+<section class="merchant-layout">
   <app-side-menu></app-side-menu>
-  <div class="page-container ms-auto">
+  <div class="page-container">
     <header class="header">
       <app-header></app-header>
     </header>
-    <main class="content">
+    <main #main id="main-content" class="content" tabindex="-1">
       <router-outlet></router-outlet>
     </main>
     <footer class="footer">

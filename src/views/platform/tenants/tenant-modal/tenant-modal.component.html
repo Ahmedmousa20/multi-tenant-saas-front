@@ -1,13 +1,13 @@
 <div class="modal-container" [attr.dir]="direction">
   <div class="p-4 sm:p-6">
     <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-      <i class="pi pi-times"></i>
+      <i class="pi pi-times" aria-hidden="true"></i>
     </button>
-    <h2 id="editor-dialog-title" class="text-[var(--color-charcoal)] font-[600] mb-4 text-lg sm:text-xl">
+    <h2 id="editor-dialog-title" class="text-lg font-semibold leading-tight text-surface-900 mb-4">
       {{ (isCreateMode ? 'TENANTS.ADD_NEW_TENANT' : 'TENANTS.EDIT_TENANT') | translate }}
     </h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <app-geniric-astric labelKey="TENANTS.BRAND_NAME" for="brandName"></app-geniric-astric>
           <input
@@ -33,7 +33,7 @@
               autocapitalize="none"
               formControlName="subdomain"
             />
-            <span class="max-w-[45%] wrap-anywhere text-sm text-[var(--color-smoke)]">.{{ baseDomain }}</span>
+            <span class="max-w-1/2 wrap-anywhere text-sm text-surface-500">.{{ baseDomain }}</span>
           </div>
           <app-validation-messages [control]="subdomainControl"></app-validation-messages>
           @if (!isCreateMode) {
@@ -125,12 +125,12 @@
       </div>
 
       @if (isCreateMode) {
-        <div class="pt-6 mt-6 border-t border-[var(--border-silver)]">
-          <h4 class="text-[var(--color-charcoal)] font-[600] text-base">
+        <div class="pt-4 mt-6 border-t border-surface-200">
+          <h4 class="text-surface-900 font-semibold text-base">
             {{ 'TENANTS.MERCHANT_ACCOUNT' | translate }}
           </h4>
           <p class="field-hint mb-4">{{ 'TENANTS.MERCHANT_ACCOUNT_HINT' | translate }}</p>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <app-geniric-astric
                 labelKey="TENANTS.MERCHANT_USER_NAME"
@@ -167,10 +167,10 @@
         </div>
       }
 
-      <div class="pt-6 mt-6 border-t border-[var(--border-silver)] flex items-center gap-6 flex-wrap">
+      <div class="pt-4 mt-6 border-t border-surface-200 flex flex-col sm:flex-row sm:items-center gap-4 sm:flex-wrap">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
-        <div class="flex flex-wrap gap-3 ms-auto">
-          <button type="button" class="btn gray-btn border border-[var(--border-silver)]" (click)="close()">
+        <div class="flex flex-col-reverse sm:flex-row sm:flex-wrap gap-3 sm:ms-auto">
+          <button type="button" class="btn gray-btn" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>
           <button type="submit" class="btn primary-btn">

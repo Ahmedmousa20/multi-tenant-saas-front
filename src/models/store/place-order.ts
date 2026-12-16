@@ -16,6 +16,10 @@ export class PlaceOrder {
   declare city: string;
   declare address: string;
   declare notes: string | null;
+  // Bot trap: hidden from people, so it stays empty for them
+  declare website: string | null;
+  // Answer of the CAPTCHA widget, when the store has one
+  declare captcha_token: string | null;
 
   // Same rules as the API (PlaceOrderModel)
   buildForm() {
@@ -65,6 +69,7 @@ export class PlaceOrder {
         ],
       ],
       notes: [notes ?? '', [Validators.maxLength(CustomValidators.defaultLengths.NOTES)]],
+      website: [''],
     };
   }
 }

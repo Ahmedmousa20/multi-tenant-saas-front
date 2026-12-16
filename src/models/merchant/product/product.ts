@@ -6,6 +6,12 @@ import { ProductService } from '@/services/merchant/product.service';
 import { ProductInterceptor } from '@/model-interceptors/merchant/product.interceptor';
 import { ProductImage } from '@/models/merchant/product/product-image';
 
+export interface ProductPriceTier {
+  id?: number | null;
+  quantity: number;
+  price: number;
+}
+
 const { send, receive } = new ProductInterceptor();
 
 // Property names are the column names of the "products" table
@@ -14,7 +20,10 @@ export class Product extends BaseCrudModel<Product, ProductService> {
   override $$__service_name__$$: string = 'ProductService';
   declare name: string;
   declare description: string | null;
+  declare sku: string | null;
   declare price: number;
+  // What one piece costs the store
+  declare unit_cost: number;
   declare category_id: number;
   declare stock_quantity: number;
   declare is_active: boolean;
@@ -28,6 +37,9 @@ export class Product extends BaseCrudModel<Product, ProductService> {
   // In display order: the first image is the main one
   declare images: ProductImage[];
 
+  // Quantity packages: quantity pieces for price in total
+  declare price_tiers: ProductPriceTier[];
+
   getName(): string {
     return this.name;
   }
@@ -37,7 +49,7 @@ export class Product extends BaseCrudModel<Product, ProductService> {
   }
 
   buildForm() {
-    const { name, description, price, category_id, stock_quantity, is_active } = this;
+    const { name, description, sku, price, unit_cost, category_id, stock_quantity, is_active } = this;
 
     return {
       name: [
@@ -55,6 +67,11 @@ export class Product extends BaseCrudModel<Product, ProductService> {
           Validators.min(0),
           Validators.max(CustomValidators.defaultLengths.MONEY_MAX),
         ],
+      ],
+      sku: [sku ?? null, [Validators.maxLength(64)]],
+      unit_cost: [
+        unit_cost ?? 0,
+        [Validators.min(0), Validators.max(CustomValidators.defaultLengths.MONEY_MAX)],
       ],
       category_id: [category_id ?? null, [Validators.required]],
       stock_quantity: [stock_quantity ?? 0, [Validators.required, CustomValidators.pattern('INTEGER')]],

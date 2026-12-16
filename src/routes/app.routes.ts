@@ -1,8 +1,12 @@
 import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CookieService } from '@/services/shared/cookie.service';
+import { homeUrl, storeHomeFor } from '@/guards/home-url';
+import { toAdminHostGuard } from '@/guards/host-guard';
 import { authGuard } from '@/guards/auth-guard';
 import { guestGuard } from '@/guards/guest-guard';
 import { platformHostGuard, tenantHostGuard } from '@/guards/host-guard';
-import { ROLES_ENUM } from '@/enums/roles-enum';
+import { ROLES_ENUM, STORE_ROLES } from '@/enums/roles-enum';
 import { tenantResolver } from '@/resolvers/platform/tenant.resolver';
 import { allCategoriesResolver, categoryResolver } from '@/resolvers/merchant/category.resolver';
 import { productResolver } from '@/resolvers/merchant/product.resolver';
@@ -16,16 +20,18 @@ import { storeClosedGuard, storeOpenGuard } from '@/guards/store-guard';
 
 export const routes: Routes = [
   // ---------------------------------------------------------------------------
-  // Platform owner area: only on the platform host (admin.<base-domain>)
+  // Admin host (admin.<base-domain>): one login for everyone. The platform owner
+  // works on /tenants, merchants and their staff on /admin/...
   // ---------------------------------------------------------------------------
   {
     path: '',
     canMatch: [platformHostGuard],
     children: [
+      // Owner -> tenants, merchant or staff -> their dashboard, visitor -> login
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'tenants',
+        redirectTo: () => homeUrl(inject(CookieService)),
       },
       {
         path: '',
@@ -50,44 +56,20 @@ export const routes: Routes = [
           },
         ],
       },
-      {
-        path: '',
-        loadComponent: () =>
-          import('../layout/auth/auth-layout/auth-layout.component').then(
-            (m) => m.AuthLayoutComponent
-          ),
-        children: [
-          {
-            path: 'login',
-            canActivate: [guestGuard],
-            loadComponent: () =>
-              import('../views/auth/login/login.component').then((m) => m.LoginComponent),
-          },
-        ],
-      },
-    ],
-  },
-
-  // ---------------------------------------------------------------------------
-  // Store subdomain (<subdomain>.<base-domain>): the merchant area under /admin,
-  // and the public storefront on every other address (no login).
-  // ---------------------------------------------------------------------------
-  {
-    path: '',
-    canMatch: [tenantHostGuard],
-    children: [
+      // Merchant and staff area: the store comes from the signed-in account
       {
         path: 'admin',
         children: [
           {
             path: '',
             pathMatch: 'full',
-            redirectTo: 'dashboard',
+            // Staff follow up orders only, so their first page is the orders page
+            redirectTo: () => storeHomeFor(inject(CookieService)),
           },
           {
             path: '',
             canActivate: [authGuard],
-            data: { roles: [ROLES_ENUM.Merchant] },
+            data: { roles: STORE_ROLES },
             loadComponent: () =>
               import('../layout/main/main-layout/main-layout.component').then(
                 (m) => m.MainLayoutComponent
@@ -130,7 +112,7 @@ export const routes: Routes = [
               {
                 path: 'orders',
                 canActivate: [authGuard],
-                data: { roles: [ROLES_ENUM.Merchant] },
+                data: { roles: STORE_ROLES },
                 resolve: {
                   list: orderResolver,
                 },
@@ -152,9 +134,71 @@ export const routes: Routes = [
                   ),
               },
               {
-                path: 'account',
+                path: 'products/:id',
                 canActivate: [authGuard],
                 data: { roles: [ROLES_ENUM.Merchant] },
+                resolve: { categories: allCategoriesResolver },
+                loadComponent: () =>
+                  import('../views/merchant/products/product-details/product-details.component').then(
+                    (m) => m.ProductDetailsComponent
+                  ),
+              },
+              {
+                path: 'products/:id/analytics',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/products/product-analytics/product-analytics.component').then(
+                    (m) => m.ProductAnalyticsComponent
+                  ),
+              },
+              {
+                path: 'products/:id/profitability',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import(
+                    '../views/merchant/products/product-profitability/product-profitability.component'
+                  ).then((m) => m.ProductProfitabilityComponent),
+              },
+              {
+                path: 'pricing',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/pricing/pricing.component').then((m) => m.PricingComponent),
+              },
+              {
+                path: 'shipping-settings',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/shipping-settings/shipping-settings.component').then(
+                    (m) => m.ShippingSettingsComponent
+                  ),
+              },
+              {
+                path: 'users',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/staff/staff-list/staff-list.component').then(
+                    (m) => m.StaffListComponent
+                  ),
+              },
+              {
+                path: 'activity-log',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/activity-log/activity-log.component').then(
+                    (m) => m.ActivityLogComponent
+                  ),
+              },
+              {
+                path: 'account',
+                canActivate: [authGuard],
+                data: { roles: STORE_ROLES },
                 loadComponent: () =>
                   import('../views/merchant/account/account.component').then(
                     (m) => m.AccountComponent
@@ -162,22 +206,39 @@ export const routes: Routes = [
               },
             ],
           },
+          // The single login page is /login
+          { path: 'login', redirectTo: '/login' },
+        ],
+      },
+      {
+        path: '',
+        loadComponent: () =>
+          import('../layout/auth/auth-layout/auth-layout.component').then(
+            (m) => m.AuthLayoutComponent
+          ),
+        children: [
           {
-            path: '',
+            path: 'login',
+            canActivate: [guestGuard],
             loadComponent: () =>
-              import('../layout/auth/auth-layout/auth-layout.component').then(
-                (m) => m.AuthLayoutComponent
-              ),
-            children: [
-              {
-                path: 'login',
-                canActivate: [guestGuard],
-                loadComponent: () =>
-                  import('../views/auth/login/login.component').then((m) => m.LoginComponent),
-              },
-            ],
+              import('../views/auth/login/login.component').then((m) => m.LoginComponent),
           },
         ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Store subdomain (<subdomain>.<base-domain>): the public storefront only (no login).
+  // ---------------------------------------------------------------------------
+  {
+    path: '',
+    canMatch: [tenantHostGuard],
+    children: [
+      // The merchant area moved to the admin host: old <store>/admin links are forwarded there
+      {
+        path: 'admin',
+        children: [{ path: '**', canActivate: [toAdminHostGuard], children: [] }],
       },
       // Suspended store: the storefront is replaced by one neutral page
       {
