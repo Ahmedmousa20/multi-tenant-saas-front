@@ -31,3 +31,98 @@
 }
 
 .enter-btn { min-height: 2.25rem; padding-inline: 0.85rem; color: var(--order-accent); }
+
+// "How are these numbers worked out?" box above the daily table
+.calc-guide {
+  margin: 0 1.5rem 1.25rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--order-radius, 1rem);
+  background: var(--order-tint);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+  }
+
+  .calc-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.65rem;
+    background: var(--order-surface);
+    color: var(--order-accent);
+  }
+
+  .calc-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    strong { font-weight: 650; }
+    small { color: var(--order-muted); font-size: 0.85rem; }
+  }
+
+  .calc-chevron { color: var(--order-muted); transition: transform 0.2s ease; }
+  &[open] .calc-chevron { transform: rotate(180deg); }
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  padding: 0 1.1rem 1rem;
+}
+
+.calc-item {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--order-line);
+  border-radius: 0.75rem;
+  background: var(--order-surface);
+
+  &.wide { grid-column: 1 / -1; }
+  &.highlight { border-color: var(--order-accent); }
+}
+
+.calc-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.calc-result { font-weight: 700; color: var(--order-accent); }
+
+.calc-op { font-weight: 700; color: var(--order-muted); }
+
+.calc-term {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--order-tint);
+  white-space: nowrap;
+}
+
+.calc-note { margin: 0.5rem 0 0; color: var(--order-muted); font-size: 0.82rem; line-height: 1.6; }
+
+.calc-footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.8rem 1.1rem;
+  border-top: 1px solid var(--order-line);
+  color: var(--order-muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+
+  i { margin-top: 0.3rem; color: var(--order-accent); }
+  strong { color: var(--order-text); font-weight: 650; }
+  a { color: var(--order-accent); text-decoration: underline; }
+}
