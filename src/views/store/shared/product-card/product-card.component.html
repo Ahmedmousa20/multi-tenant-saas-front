@@ -1,0 +1,42 @@
+<a class="card" [routerLink]="[storeInfoService.storeBase, 'p', product().id]">
+  <span class="media">
+    @if (product().image_url) {
+      <img class="media-main" [src]="product().image_url" [alt]="product().name" loading="lazy" />
+      @if (secondImage(); as second) {
+        <img class="media-alt" [src]="second" alt="" loading="lazy" aria-hidden="true" />
+      }
+    } @else {
+      <i class="pi pi-image media-empty" aria-hidden="true"></i>
+    }
+    @if (product().price_tiers?.length) {
+      <span class="badge">
+        <i class="pi pi-tag" aria-hidden="true"></i>
+        {{ 'STORE.HAS_OFFERS' | translate }}
+      </span>
+    }
+  </span>
+  <span class="body">
+    @if (product().category_name) {
+      <span class="category">{{ product().category_name }}</span>
+    }
+    <span class="name" dir="auto">{{ product().name }}</span>
+    <span class="footer">
+      <span class="price">
+        <span dir="ltr">{{ product().price | number: '1.0-2' }}</span>
+        <small>{{ 'STORE.CURRENCY' | translate }}</small>
+      </span>
+      @if (lowestUnitPrice(); as lowest) {
+        <span class="from">
+          {{ 'STORE.FROM_PRICE' | translate }}
+          <span dir="ltr">{{ lowest | number: '1.0-0' }}</span>
+          {{ 'STORE.CURRENCY' | translate }}
+        </span>
+      }
+    </span>
+    <span class="cta">
+      <span>{{ 'STORE.ORDER_NOW' | translate }}</span>
+      <i class="pi pi-arrow-left rtl-only" aria-hidden="true"></i>
+      <i class="pi pi-arrow-right ltr-only" aria-hidden="true"></i>
+    </span>
+  </span>
+</a>

@@ -1,0 +1,228 @@
+:host {
+  display: block;
+  padding-block: 1.5rem 3rem;
+}
+
+:host-context([dir='rtl']) .ltr-only,
+:host-context([dir='ltr']) .rtl-only {
+  display: none;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--sf-muted);
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--sf-brand);
+    }
+  }
+
+  i {
+    font-size: 0.75rem;
+  }
+
+  [aria-current] {
+    color: var(--sf-ink);
+    font-weight: 600;
+  }
+}
+
+.page-head {
+  margin: 1.25rem 0 1rem;
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sf-ink);
+}
+
+.page-text {
+  margin-top: 0.25rem;
+  color: var(--sf-muted);
+}
+
+.category-bar {
+  position: sticky;
+  inset-block-start: var(--sf-sticky-top);
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem 1.25rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: color-mix(in srgb, var(--sf-page) 92%, transparent);
+  backdrop-filter: blur(8px);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.category-chip {
+  flex-shrink: 0;
+  min-height: 2.5rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sf-body);
+  background: #fff;
+  border: 1px solid var(--sf-line);
+  cursor: pointer;
+
+  &:hover:not(.is-selected) {
+    border-color: #cbd5e1;
+  }
+
+  &.is-selected {
+    color: #fff;
+    background: var(--sf-ink);
+    border-color: var(--sf-ink);
+  }
+}
+
+// The third level: one step quieter, set in from the row above
+.sub-bar.sub-bar-3 {
+  margin-top: -0.75rem;
+  padding-inline-start: 1rem;
+
+  .sub-chip {
+    min-height: 2rem;
+    font-size: 0.8125rem;
+  }
+}
+
+// The sub categories of the chosen main category, a quieter row under the main chips
+.sub-bar {
+  display: flex;
+  gap: 0.375rem;
+  margin: -0.5rem 0 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.sub-chip {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sf-body);
+  background: transparent;
+  border: 1px dashed var(--sf-line);
+  cursor: pointer;
+
+  &:hover:not(.is-selected) {
+    color: var(--sf-ink);
+    border-color: #cbd5e1;
+  }
+
+  &.is-selected {
+    color: var(--sf-brand);
+    background: var(--sf-brand-soft);
+    border: 1px solid color-mix(in srgb, var(--sf-brand) 35%, transparent);
+  }
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 150ms ease;
+
+  &.is-loading {
+    opacity: 0.55;
+  }
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 2.5rem;
+}
+
+.pager-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--sf-ink);
+  background: #fff;
+  border: 1px solid var(--sf-line);
+  cursor: pointer;
+
+  &:hover:not(:disabled):not(.is-current) {
+    border-color: var(--sf-ink);
+  }
+
+  &.is-current {
+    color: #fff;
+    background: var(--sf-ink);
+    border-color: var(--sf-ink);
+  }
+
+  &:disabled:not(.is-current) {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sf-brand);
+    outline-offset: 2px;
+  }
+}
+
+.pager-gap {
+  min-width: 1.5rem;
+  text-align: center;
+  color: var(--sf-muted);
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  gap: 0.75rem;
+  padding: 4rem 1rem;
+  border-radius: var(--sf-r-lg);
+  border: 1px dashed #cbd5e1;
+  color: var(--sf-muted);
+  background: #fff;
+
+  i {
+    font-size: 2rem;
+    color: #cbd5e1;
+  }
+}

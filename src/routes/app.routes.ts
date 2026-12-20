@@ -288,6 +288,21 @@ export const routes: Routes = [
               ),
           },
           {
+            // All the products, paged by the server (?page=&category=)
+            path: 'products',
+            resolve: {
+              categories: storeCategoriesResolver,
+            },
+            loadComponent: () =>
+              import('../views/store/store-products/store-products.component').then((m) => m.StoreProductsComponent),
+          },
+          {
+            // The basket's order form
+            path: 'checkout',
+            loadComponent: () =>
+              import('../views/store/checkout/checkout.component').then((m) => m.CheckoutComponent),
+          },
+          {
             path: 'order-confirmed/:order_number',
             loadComponent: () =>
               import('../views/store/order-confirmed/order-confirmed.component').then(

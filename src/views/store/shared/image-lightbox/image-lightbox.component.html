@@ -1,0 +1,49 @@
+<div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="alt()">
+  <div class="topbar">
+    <span class="counter" aria-live="polite">
+      {{ 'STORE.IMAGE_OF' | translate: { index: index() + 1, count: images().length } }}
+    </span>
+    <button #closeButton type="button" class="icon-btn close-btn" [attr.aria-label]="'STORE.CLOSE_IMAGES' | translate" (click)="close()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div
+    class="stage"
+    (click)="onBackdropClick($event)"
+    (pointerdown)="onPointerDown($event)"
+    (pointerup)="onPointerUp($event)"
+  >
+    @for (image of images(); track $index; let i = $index) {
+      @if (i === index()) {
+        <img class="photo" [src]="image" [alt]="alt() + ' ' + (i + 1)" draggable="false" />
+      }
+    }
+
+    @if (images().length > 1) {
+      <button type="button" class="icon-btn nav-btn nav-prev" [attr.aria-label]="'STORE.PREVIOUS' | translate" (click)="go(-1)">
+        <i class="pi" [class.pi-chevron-right]="isRtl" [class.pi-chevron-left]="!isRtl" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="icon-btn nav-btn nav-next" [attr.aria-label]="'STORE.NEXT' | translate" (click)="go(1)">
+        <i class="pi" [class.pi-chevron-left]="isRtl" [class.pi-chevron-right]="!isRtl" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+
+  @if (images().length > 1) {
+    <div class="filmstrip">
+      @for (image of images(); track $index; let i = $index) {
+        <button
+          type="button"
+          class="film"
+          [class.is-active]="i === index()"
+          [attr.aria-current]="i === index()"
+          [attr.aria-label]="'STORE.IMAGE_OF' | translate: { index: i + 1, count: images().length }"
+          (click)="show(i)"
+        >
+          <img [src]="image" alt="" loading="lazy" />
+        </button>
+      }
+    </div>
+  }
+</div>

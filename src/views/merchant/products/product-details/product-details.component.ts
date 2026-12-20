@@ -16,10 +16,11 @@ import { AuthService } from '@/services/auth/auth.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { ProductGalleryComponent } from '@/views/store/shared/product-gallery/product-gallery.component';
 
 @Component({
   selector: 'app-product-details',
-  imports: [RouterModule, TranslateModule, DecimalPipe],
+  imports: [RouterModule, TranslateModule, DecimalPipe, ProductGalleryComponent],
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.scss',
 })
@@ -43,6 +44,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   loadFailed = false;
   busy = false;
   selectedImage = 0;
+  // The photo addresses for the slider (swipe, arrows, thumbnails; a click opens them full screen)
+  imageUrls: string[] = [];
 
   ngOnInit(): void {
     this.categories = this.route.snapshot.data['categories'] ?? [];
@@ -67,6 +70,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
         next: (product) => {
           this.product = product;
           this.selectedImage = 0;
+          this.imageUrls = (product.images ?? []).map((image) => image.url ?? '').filter((url) => !!url);
         },
         error: () => (this.loadFailed = true),
       });

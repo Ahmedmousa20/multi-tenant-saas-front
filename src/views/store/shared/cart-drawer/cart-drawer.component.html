@@ -1,0 +1,69 @@
+@if (cart.drawerOpen()) {
+  <div class="backdrop" (click)="close()" aria-hidden="true"></div>
+  <aside #panel class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" tabindex="-1">
+    <header class="drawer-head">
+      <h2 id="cartTitle">{{ 'STORE.CART' | translate }} <span class="count">({{ cart.count() }})</span></h2>
+      <button type="button" class="icon-btn" [attr.aria-label]="'COMMON.CLOSE' | translate" (click)="close()">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    @if (cart.items().length) {
+      <ul class="lines">
+        @for (item of cart.items(); track item.product_id + '-' + item.variant_id) {
+          <li class="line">
+            <a class="thumb" [routerLink]="[storeInfoService.storeBase, 'p', item.product_id]" (click)="close()" tabindex="-1">
+              @if (item.image_url) {
+                <img [src]="item.image_url" alt="" />
+              } @else {
+                <i class="pi pi-image" aria-hidden="true"></i>
+              }
+            </a>
+            <div class="line-body">
+              <a class="line-name" dir="auto" [routerLink]="[storeInfoService.storeBase, 'p', item.product_id]" (click)="close()">{{ item.name }}</a>
+              @if (item.variant_name) {
+                <span class="line-variant" dir="auto">{{ item.variant_name }}</span>
+              }
+              <div class="line-foot">
+                <div class="stepper">
+                  <button type="button" [disabled]="item.quantity <= 1" [attr.aria-label]="'STORE.DECREASE_QUANTITY' | translate" (click)="step(item, -1)">
+                    <i class="pi pi-minus" aria-hidden="true"></i>
+                  </button>
+                  <span dir="ltr" aria-live="polite">{{ item.quantity }}</span>
+                  <button type="button" [attr.aria-label]="'STORE.INCREASE_QUANTITY' | translate" (click)="step(item, 1)">
+                    <i class="pi pi-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <strong class="line-price"><span dir="ltr">{{ item.unit_price * item.quantity | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</strong>
+              </div>
+            </div>
+            <button type="button" class="remove-btn" [attr.aria-label]="('STORE.REMOVE_FROM_CART' | translate) + ' ' + item.name" (click)="cart.remove(item)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <footer class="drawer-foot">
+        @if (cart.pricing().saving > 0) {
+          <div class="foot-row saving">
+            <span>{{ 'STORE.PACKAGE_DISCOUNT' | translate }}</span>
+            <span><span dir="ltr">−{{ cart.pricing().saving | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</span>
+          </div>
+        }
+        <div class="foot-row total">
+          <span>{{ 'STORE.TOTAL' | translate }}</span>
+          <strong><span dir="ltr">{{ cart.pricing().total | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</strong>
+        </div>
+        <button type="button" class="checkout-btn" (click)="checkout()">{{ 'STORE.CHECKOUT' | translate }}</button>
+        <button type="button" class="continue-btn" (click)="close()">{{ 'STORE.CONTINUE_SHOPPING' | translate }}</button>
+      </footer>
+    } @else {
+      <div class="empty">
+        <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+        <p>{{ 'STORE.CART_EMPTY' | translate }}</p>
+        <button type="button" class="continue-btn" (click)="close()">{{ 'STORE.CONTINUE_SHOPPING' | translate }}</button>
+      </div>
+    }
+  </aside>
+}

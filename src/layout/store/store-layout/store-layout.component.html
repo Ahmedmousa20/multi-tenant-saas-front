@@ -3,17 +3,37 @@
 </button>
 <div class="store-shell">
   <header class="store-header">
-    <div class="store-container flex items-center justify-between gap-4 h-16">
-      <a class="brand" routerLink="/">{{ brandName }}</a>
-      @if (isArabic) {
-        <button type="button" class="language-btn" lang="en" (click)="changeLanguage(languageEnum.ENGLISH)">
-          English
+    <div class="store-container header-row">
+      <a class="brand" [routerLink]="storeInfoService.storeBase" [attr.aria-label]="brandName">
+        <span class="brand-mark" aria-hidden="true">{{ brandInitial }}</span>
+        <span class="brand-name" dir="auto">{{ brandName }}</span>
+      </a>
+      <nav class="header-nav" [attr.aria-label]="'STORE.CATEGORIES' | translate">
+        <a class="header-link" [routerLink]="storeInfoService.storeBase + '/products'">
+          {{ 'STORE.ALL_PRODUCTS' | translate }}
+        </a>
+        @if (isArabic) {
+          <button type="button" class="language-btn" lang="en" (click)="changeLanguage(languageEnum.ENGLISH)">
+            <i class="pi pi-globe" aria-hidden="true"></i>
+            <span>English</span>
+          </button>
+        } @else {
+          <button type="button" class="language-btn" lang="ar" (click)="changeLanguage(languageEnum.ARABIC)">
+            <i class="pi pi-globe" aria-hidden="true"></i>
+            <span>العربية</span>
+          </button>
+        }
+        <button type="button" class="cart-btn" (click)="cart.drawerOpen.set(true)"
+          [attr.aria-label]="('STORE.CART' | translate) + ' (' + cart.count() + ')'">
+          <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+          @if (cart.count() > 0) {
+            <span class="cart-count" aria-hidden="true">{{ cart.count() > 99 ? '99+' : cart.count() }}</span>
+          }
         </button>
-      } @else {
-        <button type="button" class="language-btn" lang="ar" (click)="changeLanguage(languageEnum.ARABIC)">
-          العربية
-        </button>
-      }
+      </nav>
+    </div>
+    <div class="store-container">
+      <app-category-nav />
     </div>
   </header>
 
@@ -24,12 +44,27 @@
   </main>
 
   <footer class="store-footer">
-    <div class="store-container">
-      <div dir="auto">{{ brandName }}</div>
-      <div class="store-attribution">
-        <span>{{ 'LOGO.POWERED_BY' | translate }}</span>
-        <img src="assets/brand/mosa-horizontal.svg" alt="MOSA" width="102" height="26" />
+    <div class="store-container footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark-lg" aria-hidden="true">{{ brandInitial }}</span>
+        <div>
+          <p class="footer-name" dir="auto">{{ brandName }}</p>
+          <p class="footer-text">{{ 'STORE.STORE_FOOTER_TEXT' | translate }}</p>
+        </div>
       </div>
+      <ul class="footer-benefits">
+        <li><i class="pi pi-wallet" aria-hidden="true"></i>{{ 'STORE.BENEFIT_COD' | translate }}</li>
+        <li><i class="pi pi-truck" aria-hidden="true"></i>{{ 'STORE.BENEFIT_DELIVERY' | translate }}</li>
+        <li><i class="pi pi-phone" aria-hidden="true"></i>{{ 'STORE.BENEFIT_CALL' | translate }}</li>
+      </ul>
+    </div>
+    <div class="store-container footer-bottom">
+      <span dir="auto">© {{ year }} {{ brandName }}</span>
+      <span class="store-attribution">
+        <span>{{ 'LOGO.POWERED_BY' | translate }}</span>
+        <img src="assets/brand/mosa-tec-horizontal.svg" alt="Mosa Tec" width="96" height="21" />
+      </span>
     </div>
   </footer>
 </div>
+<app-cart-drawer />

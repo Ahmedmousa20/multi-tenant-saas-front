@@ -74,37 +74,15 @@
 
 .description { margin: 0; white-space: pre-line; line-height: 1.8; color: var(--order-text); overflow-wrap: anywhere; }
 
-// The main image fills the card width (square), the whole picture stays visible
-.main-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid var(--order-line);
-  border-radius: var(--radius-lg, 12px);
-  overflow: hidden;
-  background: var(--order-soft);
-
-  img { display: block; width: 100%; height: 100%; object-fit: contain; }
-}
-
-.thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-
-  button {
-    width: 4rem;
-    height: 4rem;
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: var(--radius-md, 8px);
-    overflow: hidden;
-    background: var(--order-soft);
-    cursor: pointer;
-    &.active { border-color: var(--order-accent); }
-    img { width: 100%; height: 100%; object-fit: cover; }
-  }
+// The storefront slider, in the dashboard colours (light and dark)
+.images-card app-product-gallery {
+  --sf-surface: var(--order-soft);
+  --sf-line: var(--order-line);
+  --sf-ink: #111827; // icons on the white slider buttons
+  --sf-brand: var(--color-primary);
+  --sf-brand-ink: var(--color-primary-contrast, #fff);
+  --sf-r-xl: var(--radius-lg, 12px);
+  --sf-r-md: var(--radius-md, 8px);
 }
 
 @media (max-width: 1023.98px) {

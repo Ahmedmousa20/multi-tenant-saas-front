@@ -1,54 +1,201 @@
+// Storefront tokens. Every colour is derived from the tenant's --color-primary, so each merchant's
+// store takes its own brand colour without any extra setting. Custom properties inherit, so the
+// store pages (rendered inside the outlet) read them too.
+:host {
+  --sf-page: #f6f7f9;
+  --sf-card: var(--color-surface-0);
+  --sf-ink: #111827;
+  --sf-body: #374151;
+  --sf-muted: #6b7280;
+  --sf-line: #e5e7eb;
+  --sf-brand: var(--color-primary);
+  --sf-brand-ink: var(--color-primary-contrast);
+  --sf-brand-soft: color-mix(in srgb, var(--color-primary) 9%, #fff);
+  --sf-brand-deep: color-mix(in srgb, var(--color-primary) 78%, #000);
+  --sf-r-xl: 1.75rem; // the hero and big panels
+  --sf-r-lg: 1.25rem; // product images, cards
+  --sf-r-md: 0.875rem; // inputs, tiles
+  --sf-header-h: 4.5rem;
+  // The header is the brand row plus the category menu row: sticky parts of the pages stop under both
+  --sf-sticky-top: calc(var(--sf-header-h) + 2.875rem + 1px);
+  display: block;
+}
+
 .store-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface-50);
+  background: var(--sf-page);
+  color: var(--sf-body);
 }
 
 .store-container {
   width: 100%;
-  max-width: 70rem; // 1120px: storefront reads narrower than the admin
+  max-width: 80rem;
   margin-inline: auto;
   padding-inline: 1rem;
+
+  @media (min-width: 768px) {
+    padding-inline: 1.5rem;
+  }
 }
 
 .store-header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 10;
-  background: var(--color-surface-0);
-  border-bottom: 1px solid var(--color-surface-200);
+  z-index: 20;
+  background: color-mix(in srgb, #fff 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--sf-line);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--sf-header-h);
 }
 
 .brand {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-surface-900);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
   text-decoration: none;
+  color: var(--sf-ink);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--sf-brand-ink);
+  background: var(--sf-brand);
+  box-shadow: inset 0 -3px 0 var(--sf-brand-deep);
+}
+
+.brand-mark-lg {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  font-size: 1.625rem;
+}
+
+.brand-name {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  @media (min-width: 768px) {
+    font-size: 1.5rem;
+  }
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.header-link {
+  display: none;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--sf-body);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--sf-ink);
+    background: var(--color-surface-100);
+  }
+
+  @media (min-width: 640px) {
+    display: inline-flex;
+  }
 }
 
 .language-btn {
-  flex-shrink: 0;
-  min-height: var(--control-height);
-  padding-inline: 0.75rem;
-  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
   font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-surface-900);
+  font-weight: 600;
+  color: var(--sf-ink);
+  border: 1px solid var(--sf-line);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+
+  &:hover {
+    border-color: #cbd5e1;
+  }
+}
+
+.cart-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: 0.25rem;
+  border-radius: 999px;
+  color: var(--sf-brand-ink);
+  background: var(--sf-brand);
   cursor: pointer;
   transition: background-color 150ms ease;
 
   &:hover {
-    background-color: var(--color-surface-100);
+    background: var(--sf-brand-deep);
   }
+
+  &:focus-visible {
+    outline: 3px solid var(--sf-brand);
+    outline-offset: 2px;
+  }
+
+  i {
+    font-size: 1.125rem;
+  }
+}
+
+.cart-count {
+  position: absolute;
+  inset-block-start: -0.25rem;
+  inset-inline-end: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--sf-ink);
+  border: 2px solid #fff;
 }
 
 .store-main {
   flex: 1;
-  padding-block: 1.5rem 2.5rem;
+  padding-block: 1.25rem 3.5rem;
 
   &:focus {
     outline: none;
@@ -56,24 +203,72 @@
 }
 
 .store-footer {
-  padding-block: 1.5rem;
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--color-surface-500);
-  border-block-start: 1px solid var(--color-surface-200);
-  background: var(--color-surface-0);
+  color: var(--sf-muted);
+  font-size: 0.9375rem;
+  background: #fff;
+  border-block-start: 1px solid var(--sf-line);
 }
 
-.store-attribution {
+.footer-grid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 2rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.footer-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--sf-ink);
+}
+
+.footer-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sf-body);
+    font-weight: 500;
+  }
+
+  i {
+    color: var(--sf-brand);
+  }
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  font-size: 0.8125rem;
+  border-block-start: 1px solid var(--sf-line);
+}
+
+.store-attribution {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-block-start: 0.5rem;
 
   img {
     width: auto;
-    height: 1.25rem;
+    height: 1.125rem;
   }
 }

@@ -8,8 +8,11 @@ const { send, receive } = new PlaceOrderInterceptor();
 // The order form of the storefront. Property names are the column names of "orders" / "order_lines".
 @InterceptModel({ send, receive })
 export class PlaceOrder {
-  declare product_id: number;
-  declare quantity: number;
+  // The basket. Without lines, product_id / variant_id / quantity are the one product ordered.
+  declare lines?: PlaceOrderLine[];
+  declare product_id?: number;
+  declare variant_id?: number | null;
+  declare quantity?: number;
   declare customer_name: string;
   declare phone: string;
   declare governorate: string;
@@ -72,4 +75,10 @@ export class PlaceOrder {
       website: [''],
     };
   }
+}
+
+export interface PlaceOrderLine {
+  product_id: number;
+  variant_id: number | null;
+  quantity: number;
 }

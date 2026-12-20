@@ -1,0 +1,105 @@
+<nav class="crumbs" [attr.aria-label]="'STORE.BREADCRUMB' | translate">
+  <a [routerLink]="storeInfoService.storeBase">{{ 'STORE.HOME' | translate }}</a>
+  <i class="pi pi-angle-left rtl-only" aria-hidden="true"></i>
+  <i class="pi pi-angle-right ltr-only" aria-hidden="true"></i>
+  <span aria-current="page">{{ 'STORE.CHECKOUT' | translate }}</span>
+</nav>
+
+<h1 class="page-title">{{ 'STORE.CHECKOUT' | translate }}</h1>
+
+@if (cart.items().length === 0) {
+  <div class="empty" role="status">
+    <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+    <p>{{ 'STORE.CART_EMPTY' | translate }}</p>
+    <a class="primary-link" [routerLink]="storeInfoService.storeBase" fragment="products">{{ 'STORE.SHOP_NOW' | translate }}</a>
+  </div>
+} @else {
+  <div class="checkout">
+    <section class="card" aria-labelledby="customerTitle">
+      <h2 id="customerTitle" class="card-title">{{ 'STORE.DELIVERY_DETAILS' | translate }}</h2>
+      <p class="card-text">{{ 'STORE.ORDER_FORM_TEXT' | translate }}</p>
+      <form id="checkoutForm" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+        <app-customer-fields [form]="form" />
+      </form>
+    </section>
+
+    <aside class="card summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle" class="card-title">{{ 'STORE.ORDER_SUMMARY' | translate }} <span class="muted">({{ cart.count() }})</span></h2>
+      <ul class="lines">
+        @for (item of cart.items(); track item.product_id + '-' + item.variant_id) {
+          <li class="line">
+            <span class="thumb">
+              @if (item.image_url) {
+                <img [src]="item.image_url" alt="" />
+              } @else {
+                <i class="pi pi-image" aria-hidden="true"></i>
+              }
+            </span>
+            <span class="line-body">
+              <span class="line-name" dir="auto">{{ item.name }}</span>
+              @if (item.variant_name) {
+                <span class="line-variant" dir="auto">{{ item.variant_name }}</span>
+              }
+              <span class="line-foot">
+                <span class="stepper">
+                  <button type="button" [disabled]="item.quantity <= 1" [attr.aria-label]="'STORE.DECREASE_QUANTITY' | translate" (click)="step(item, -1)">
+                    <i class="pi pi-minus" aria-hidden="true"></i>
+                  </button>
+                  <span dir="ltr">{{ item.quantity }}</span>
+                  <button type="button" [attr.aria-label]="'STORE.INCREASE_QUANTITY' | translate" (click)="step(item, 1)">
+                    <i class="pi pi-plus" aria-hidden="true"></i>
+                  </button>
+                </span>
+                <strong><span dir="ltr">{{ item.unit_price * item.quantity | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</strong>
+              </span>
+            </span>
+            <button type="button" class="remove-btn" [attr.aria-label]="('STORE.REMOVE_FROM_CART' | translate) + ' ' + item.name" (click)="cart.remove(item)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <dl class="totals" aria-live="polite">
+        <div>
+          <dt>{{ 'STORE.SUBTOTAL' | translate }} ({{ cart.count() }})</dt>
+          <dd><span dir="ltr">{{ cart.pricing().subtotal | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</dd>
+        </div>
+        @if (cart.pricing().saving > 0) {
+          <div class="saving">
+            <dt>{{ 'STORE.PACKAGE_DISCOUNT' | translate }}</dt>
+            <dd><span dir="ltr">−{{ cart.pricing().saving | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'STORE.SHIPPING' | translate }}</dt>
+          <dd>
+            @if (shipping.free()) {
+              {{ 'STORE.FREE_SHIPPING' | translate }}
+            } @else if (shippingFee != null) {
+              <span dir="ltr">{{ shippingFee | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}
+            } @else {
+              {{ 'STORE.SHIPPING_BY_GOVERNORATE' | translate }}
+            }
+          </dd>
+        </div>
+        <div class="total">
+          <dt>{{ 'STORE.TOTAL' | translate }}</dt>
+          <dd id="orderTotal"><span dir="ltr">{{ orderTotal | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</dd>
+        </div>
+      </dl>
+      <p class="note"><i class="pi pi-wallet" aria-hidden="true"></i>{{ 'STORE.PAY_ON_DELIVERY_NOTE' | translate }}</p>
+
+      @if (captchaSiteKey) {
+        <app-store-captcha [siteKey]="captchaSiteKey" (tokenChange)="captchaToken = $event" />
+      }
+
+      <button type="submit" form="checkoutForm" class="submit-btn" id="placeOrderBtn" [disabled]="submitting">
+        @if (submitting) {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        }
+        {{ (submitting ? 'STORE.SENDING_ORDER' : 'STORE.CONFIRM_ORDER') | translate }}
+      </button>
+    </aside>
+  </div>
+}

@@ -1,79 +1,172 @@
-<h1 class="sr-only">{{ 'STORE.PRODUCTS' | translate }}</h1>
+<section class="hero" [class.has-cover]="!!coverImage" aria-labelledby="heroTitle">
+  @if (coverImage; as cover) {
+    <img class="hero-cover" [src]="cover" alt="" fetchpriority="high" />
+  } @else {
+    <span class="hero-letter" aria-hidden="true">{{ brandInitial }}</span>
+  }
+  <div class="hero-copy">
+    <h1 id="heroTitle" class="hero-title" dir="auto">{{ brandName }}</h1>
+    <p class="hero-text">{{ 'STORE.HERO_TEXT' | translate }}</p>
+    <div class="hero-actions">
+      <button type="button" class="hero-btn" (click)="scrollToProducts()">
+        <span>{{ 'STORE.SHOP_NOW' | translate }}</span>
+        <i class="pi pi-arrow-down" aria-hidden="true"></i>
+      </button>
+      @if (totalItems > 0) {
+        <span class="hero-count">{{ 'STORE.ALL_PRODUCTS_TEXT' | translate: { count: totalItems } }}</span>
+      }
+    </div>
+  </div>
+  @if (!coverImage && heroImages.length) {
+    <div class="hero-visual" [attr.data-count]="heroImages.length" aria-hidden="true">
+      @for (image of heroImages; track $index) {
+        <span class="hero-photo"><img [src]="image" alt="" /></span>
+      }
+    </div>
+  }
+</section>
+
+<ul class="benefits">
+  <li>
+    <i class="pi pi-wallet" aria-hidden="true"></i>
+    <span><strong>{{ 'STORE.BENEFIT_COD' | translate }}</strong>{{ 'STORE.BENEFIT_COD_TEXT' | translate }}</span>
+  </li>
+  <li>
+    <i class="pi pi-truck" aria-hidden="true"></i>
+    <span><strong>{{ 'STORE.BENEFIT_DELIVERY' | translate }}</strong>{{ 'STORE.BENEFIT_DELIVERY_TEXT' | translate }}</span>
+  </li>
+  <li>
+    <i class="pi pi-phone" aria-hidden="true"></i>
+    <span><strong>{{ 'STORE.BENEFIT_CALL' | translate }}</strong>{{ 'STORE.BENEFIT_CALL_TEXT' | translate }}</span>
+  </li>
+  <li>
+    <i class="pi pi-bolt" aria-hidden="true"></i>
+    <span><strong>{{ 'STORE.BENEFIT_FAST' | translate }}</strong>{{ 'STORE.BENEFIT_FAST_TEXT' | translate }}</span>
+  </li>
+</ul>
 
 @if (categories.length > 0) {
-  <nav class="category-bar" [attr.aria-label]="'STORE.CATEGORIES' | translate">
-    <button
-      type="button"
-      class="category-chip"
-      [class.is-selected]="isSelected(null)"
-      [attr.aria-pressed]="isSelected(null)"
-      (click)="selectCategory(null)"
-    >
-      {{ 'STORE.ALL' | translate }}
-    </button>
-    @for (category of categories; track category.id) {
+  <section class="section" aria-labelledby="categoriesTitle">
+    <div class="section-head">
+      <h2 id="categoriesTitle" class="section-title">{{ 'STORE.SHOP_BY_CATEGORY' | translate }}</h2>
+    </div>
+    <ul class="category-tiles">
+      @for (category of categories; track category.id) {
+        <li>
+          <button type="button" class="category-tile" (click)="openCategory(category.id)">
+            <span class="category-photo">
+              @if (categoryImages[category.id]; as image) {
+                <img [src]="image" alt="" loading="lazy" />
+              } @else {
+                <span class="category-letter" aria-hidden="true">{{ category.name.charAt(0) }}</span>
+              }
+            </span>
+            <span class="category-name" dir="auto">{{ category.name }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (newArrivals.length >= 4) {
+  <section class="section" aria-labelledby="arrivalsTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="arrivalsTitle" class="section-title">{{ 'STORE.NEW_ARRIVALS' | translate }}</h2>
+        <p class="section-text">{{ 'STORE.NEW_ARRIVALS_TEXT' | translate }}</p>
+      </div>
+      <div class="rail-controls">
+        <button type="button" class="round-btn" [attr.aria-label]="'STORE.PREVIOUS' | translate" (click)="scrollRail(-1)">
+          <i class="pi pi-chevron-right rtl-only" aria-hidden="true"></i>
+          <i class="pi pi-chevron-left ltr-only" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="round-btn" [attr.aria-label]="'STORE.NEXT' | translate" (click)="scrollRail(1)">
+          <i class="pi pi-chevron-left rtl-only" aria-hidden="true"></i>
+          <i class="pi pi-chevron-right ltr-only" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <ul #arrivalsRail class="rail">
+      @for (product of newArrivals; track product.id) {
+        <li><app-product-card [product]="product" /></li>
+      }
+    </ul>
+  </section>
+}
+
+<section #productsSection id="products" class="section products-section" aria-labelledby="productsTitle">
+  <div class="section-head">
+    <div>
+      <h2 id="productsTitle" class="section-title">{{ 'STORE.ALL_PRODUCTS' | translate }}</h2>
+      @if (totalItems > 0) {
+        <p class="section-text">{{ 'STORE.ALL_PRODUCTS_TEXT' | translate: { count: totalItems } }}</p>
+      }
+    </div>
+    @if (totalItems > homeLimit) {
+      <a class="view-all-link" [routerLink]="storeInfoService.storeBase + '/products'" [queryParams]="viewAllParams">
+        {{ 'STORE.VIEW_ALL' | translate }}
+        <i class="pi pi-arrow-left rtl-only" aria-hidden="true"></i>
+        <i class="pi pi-arrow-right ltr-only" aria-hidden="true"></i>
+      </a>
+    }
+  </div>
+
+  @if (categories.length > 0) {
+    <nav class="category-bar" [attr.aria-label]="'STORE.CATEGORIES' | translate">
       <button
         type="button"
         class="category-chip"
-        [class.is-selected]="isSelected(category.id)"
-        [attr.aria-pressed]="isSelected(category.id)"
-        (click)="selectCategory(category.id)"
+        [class.is-selected]="isSelected(null)"
+        [attr.aria-pressed]="isSelected(null)"
+        (click)="selectCategory(null)"
       >
-        {{ category.name }}
+        {{ 'STORE.ALL' | translate }}
       </button>
-    }
-  </nav>
-}
+      @for (category of categories; track category.id) {
+        <button
+          type="button"
+          class="category-chip"
+          [class.is-selected]="isSelected(category.id)"
+          [attr.aria-pressed]="isSelected(category.id)"
+          (click)="selectCategory(category.id)"
+        >
+          {{ category.name }}
+        </button>
+      }
+    </nav>
+  }
 
-@if (failedLoad) {
-  <div class="workspace-state workspace-state-error mb-4">
-    <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
-    <button type="button" class="btn gray-btn" [disabled]="loading" (click)="retryLoad()">
-      {{ 'COMMON.RETRY' | translate }}
-    </button>
-  </div>
-}
-
-@if (products.length > 0) {
-  <ul class="product-grid">
-    @for (product of products; track product.id) {
-      <li>
-        <a class="product-card" [routerLink]="['/p', product.id]">
-          <span class="product-image">
-            @if (product.image_url) {
-              <img [src]="product.image_url" [alt]="product.name" loading="lazy" />
-            } @else {
-              <i class="pi pi-image" aria-hidden="true"></i>
-            }
-          </span>
-          <span class="product-body">
-            <span class="product-name">{{ product.name }}</span>
-            <span class="product-price">
-              <span dir="ltr">{{ product.price | number: '1.0-2' }}</span>
-              {{ 'STORE.CURRENCY' | translate }}
-            </span>
-          </span>
-        </a>
-      </li>
-    }
-  </ul>
-
-  @if (hasMore) {
-    <div class="flex justify-center mt-6">
-      <button
-        type="button"
-        class="btn gray-btn"
-        id="loadMoreBtn"
-        [disabled]="loading"
-        (click)="loadMore()"
-      >
-        {{ 'STORE.LOAD_MORE' | translate }}
+  @if (failedLoad) {
+    <div class="workspace-state workspace-state-error mb-4">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="btn gray-btn" [disabled]="loading" (click)="retryLoad()">
+        {{ 'COMMON.RETRY' | translate }}
       </button>
     </div>
   }
-} @else if (!failedLoad) {
-  <div class="workspace-panel workspace-state" role="status">
-    <i class="pi pi-inbox empty-icon" aria-hidden="true"></i>
-    <p>{{ 'STORE.NO_PRODUCTS' | translate }}</p>
-  </div>
-}
+
+  @if (products.length > 0) {
+    <ul class="product-grid" [class.is-loading]="loading">
+      @for (product of shownProducts; track product.id) {
+        <li><app-product-card [product]="product" /></li>
+      }
+    </ul>
+
+    @if (totalItems > homeLimit) {
+      <div class="more-row">
+        <a class="more-btn" [routerLink]="storeInfoService.storeBase + '/products'" [queryParams]="viewAllParams">
+          {{ 'STORE.VIEW_ALL' | translate }}
+          <span class="more-count" dir="ltr">({{ totalItems }})</span>
+          <i class="pi pi-arrow-left rtl-only" aria-hidden="true"></i>
+          <i class="pi pi-arrow-right ltr-only" aria-hidden="true"></i>
+        </a>
+      </div>
+    }
+  } @else if (!failedLoad) {
+    <div class="empty-state" role="status">
+      <i class="pi pi-inbox" aria-hidden="true"></i>
+      <p>{{ 'STORE.NO_PRODUCTS' | translate }}</p>
+    </div>
+  }
+</section>

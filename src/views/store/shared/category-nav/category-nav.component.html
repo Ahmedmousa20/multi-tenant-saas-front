@@ -1,0 +1,142 @@
+@if (menu().length > 0) {
+  <nav class="cat-nav" [attr.aria-label]="'STORE.CATEGORIES' | translate">
+    <!-- Wide screens -->
+    <ul class="cat-row">
+      @for (item of menu(); track item.category.id) {
+        <li
+          class="cat-item"
+          (mouseenter)="item.subs.length && open(item.category.id)"
+          (mouseleave)="close(item.category.id)"
+          (focusout)="onFocusOut($event, item.category.id)"
+        >
+          @if (item.subs.length) {
+            <button
+              type="button"
+              class="cat-link"
+              [class.is-active]="activeMainId() === item.category.id"
+              [attr.data-menu-trigger]="item.category.id"
+              [attr.aria-expanded]="openId() === item.category.id"
+              [attr.aria-controls]="'cat-menu-' + item.category.id"
+              (click)="toggle(item.category.id)"
+            >
+              <span dir="auto">{{ item.category.name }}</span>
+              <i class="pi pi-chevron-down cat-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="cat-dropdown" [id]="'cat-menu-' + item.category.id" [class.is-open]="openId() === item.category.id">
+              <a class="cat-all" [routerLink]="productsLink" [queryParams]="{ category: item.category.id }">
+                {{ 'STORE.VIEW_ALL_IN' | translate: { name: item.category.name } }}
+              </a>
+              <ul class="cat-subs">
+                @for (sub of item.subs; track sub.category.id) {
+                  <li (mouseenter)="showSub(sub)" (focusin)="showSub(sub)">
+                    <a
+                      class="cat-sub"
+                      [class.has-children]="sub.children.length"
+                      [class.is-open]="openSubId() === sub.category.id"
+                      [routerLink]="productsLink"
+                      [queryParams]="{ category: sub.category.id }"
+                      [attr.aria-haspopup]="sub.children.length ? 'true' : null"
+                      [attr.aria-expanded]="sub.children.length ? openSubId() === sub.category.id : null"
+                    >
+                      <span dir="auto">{{ sub.category.name }}</span>
+                      @if (sub.children.length) {
+                        <i class="pi pi-angle-left cat-sub-arrow rtl-only" aria-hidden="true"></i>
+                        <i class="pi pi-angle-right cat-sub-arrow ltr-only" aria-hidden="true"></i>
+                      }
+                    </a>
+                    @if (sub.children.length) {
+                      <!-- The third level: a column beside the dropdown -->
+                      <div class="cat-flyout" [class.is-open]="openSubId() === sub.category.id">
+                        <a class="cat-all" [routerLink]="productsLink" [queryParams]="{ category: sub.category.id }">
+                          {{ 'STORE.VIEW_ALL_IN' | translate: { name: sub.category.name } }}
+                        </a>
+                        <ul class="cat-subs">
+                          @for (child of sub.children; track child.id) {
+                            <li>
+                              <a class="cat-sub" [routerLink]="productsLink" [queryParams]="{ category: child.id }" dir="auto">{{ child.name }}</a>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <a
+              class="cat-link"
+              [class.is-active]="activeMainId() === item.category.id"
+              [routerLink]="productsLink"
+              [queryParams]="{ category: item.category.id }"
+              dir="auto"
+            >{{ item.category.name }}</a>
+          }
+        </li>
+      }
+    </ul>
+
+    <!-- Small screens -->
+    <div class="cat-mobile">
+      <button type="button" class="cat-mobile-toggle" [attr.aria-expanded]="mobileOpen()" aria-controls="cat-mobile-list"
+        (click)="toggleMobile()">
+        <i class="pi pi-bars" aria-hidden="true"></i>
+        <span>{{ 'STORE.CATEGORIES' | translate }}</span>
+        <i class="pi pi-chevron-down cat-chevron" aria-hidden="true"></i>
+      </button>
+      <ul id="cat-mobile-list" class="cat-mobile-list" [hidden]="!mobileOpen()">
+        @for (item of menu(); track item.category.id) {
+          <li>
+            @if (item.subs.length) {
+              <button type="button" class="cat-mobile-link" [attr.aria-expanded]="mobileExpandedId() === item.category.id"
+                (click)="toggleMobileGroup(item.category.id)">
+                <span dir="auto">{{ item.category.name }}</span>
+                <i class="pi pi-chevron-down cat-chevron" aria-hidden="true"></i>
+              </button>
+              @if (mobileExpandedId() === item.category.id) {
+                <ul class="cat-mobile-subs">
+                  <li>
+                    <a class="cat-mobile-sub" [routerLink]="productsLink" [queryParams]="{ category: item.category.id }">
+                      {{ 'STORE.VIEW_ALL_IN' | translate: { name: item.category.name } }}
+                    </a>
+                  </li>
+                  @for (sub of item.subs; track sub.category.id) {
+                    <li>
+                      @if (sub.children.length) {
+                        <button type="button" class="cat-mobile-sub cat-mobile-sub-toggle"
+                          [attr.aria-expanded]="mobileExpandedSubId() === sub.category.id" (click)="toggleMobileSub(sub.category.id)">
+                          <span dir="auto">{{ sub.category.name }}</span>
+                          <i class="pi pi-chevron-down cat-chevron" aria-hidden="true"></i>
+                        </button>
+                        @if (mobileExpandedSubId() === sub.category.id) {
+                          <ul class="cat-mobile-subs">
+                            <li>
+                              <a class="cat-mobile-sub" [routerLink]="productsLink" [queryParams]="{ category: sub.category.id }">
+                                {{ 'STORE.VIEW_ALL_IN' | translate: { name: sub.category.name } }}
+                              </a>
+                            </li>
+                            @for (child of sub.children; track child.id) {
+                              <li>
+                                <a class="cat-mobile-sub" [routerLink]="productsLink" [queryParams]="{ category: child.id }" dir="auto">{{ child.name }}</a>
+                              </li>
+                            }
+                          </ul>
+                        }
+                      } @else {
+                        <a class="cat-mobile-sub" [routerLink]="productsLink" [queryParams]="{ category: sub.category.id }" dir="auto">{{ sub.category.name }}</a>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            } @else {
+              <a class="cat-mobile-link" [routerLink]="productsLink" [queryParams]="{ category: item.category.id }" dir="auto">
+                {{ item.category.name }}
+              </a>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </nav>
+}
