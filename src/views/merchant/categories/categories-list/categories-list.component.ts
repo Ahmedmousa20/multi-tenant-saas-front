@@ -50,6 +50,11 @@ export class CategoriesListComponent extends BaseListComponent<
 
   override initListComponent(): void {}
 
+  // The list shows main categories; their sub categories are edited inside the main category's popup
+  override loadList() {
+    return this.service.loadPaginated(this.paginationParams, { ...(this.appliedFilter ?? {}), main_only: true });
+  }
+
   protected override getBreadcrumbKeys() {
     return [{ labelKey: 'CATEGORIES.CATEGORIES' }];
   }

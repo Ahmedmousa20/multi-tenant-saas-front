@@ -9,6 +9,7 @@ export const EndPoints = {
   NOTIFICATIONS: '/notifications',
   USERS: '/users',
   SHIPPING_SETTINGS: '/shipping-settings',
+  STORE_SETTINGS: '/store-settings',
   ACTIVITY_LOGS: '/activity-logs',
   FILE_UPLOAD: '/fileupload',
   STORE_PRODUCTS: '/store/products',

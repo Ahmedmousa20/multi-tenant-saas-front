@@ -190,7 +190,13 @@
     "STAFF_EMAIL_EXISTS": "A user with this email already exists.",
     "STAFF_CANNOT_CHANGE_SELF": "You can't change the role or status of your own account, or delete it.",
     "STAFF_LAST_ADMIN": "The store needs at least one active admin.",
-    "PRODUCT_SKU_EXISTS": "Another product already uses this SKU."
+    "PRODUCT_SKU_EXISTS": "Another product already uses this SKU.",
+    "PRODUCT_CATEGORY_HAS_SUBCATEGORIES": "This category has sub categories. Pick a sub category for the product.",
+    "CATEGORY_INVALID_PARENT": "Categories go up to 3 levels: a main category, its sub categories, and one level under each sub category.",
+    "CATEGORY_PARENT_HAS_PRODUCTS": "This main category has products. Move its products to another category first, then add sub categories under it.",
+    "STORE_HERO_INVALID": "The cover image must be at least 1200 × 450 pixels and wide (about 8:3).",
+    "SUB_CATEGORY_HAS_PRODUCTS": "A sub category that has products can't be removed. Move its products first.",
+    "SUB_CATEGORY_DUPLICATE_NAME": "Two sub categories have the same name."
   },
   "LOGIN_PAGE": {
     "LOGIN_LBL": "Log in",
@@ -212,7 +218,8 @@
     "SHIPPING_SETTINGS": "Shipping settings",
     "USERS": "Manage users",
     "ACTIVITY_LOG": "Activity log",
-    "VIEW_STORE": "View my store"
+    "VIEW_STORE": "View my store",
+    "STORE_APPEARANCE": "Store appearance"
   },
   "TENANTS": {
     "TENANTS": "Stores",
@@ -269,7 +276,18 @@
     "ADD_NEW_CATEGORY": "Add category",
     "EDIT_CATEGORY": "Edit category",
     "NAME": "Category name",
-    "INACTIVE_HINT": "An inactive category is not offered in the product form, and its products are hidden from the store."
+    "INACTIVE_HINT": "An inactive category is not offered in the product form, and its products are hidden from the store.",
+    "SUB_CATEGORIES": "Sub categories",
+    "SUBS_HINT": "Products go into the last level; on the store, a category shows the products of every category under it. Up to 3 levels.",
+    "SUB_NAME": "Sub category name",
+    "ADD_SUB": "Add sub category",
+    "REMOVE_SUB": "Remove sub category",
+    "PRODUCTS_N": "{{count}} products",
+    "SUB_HAS_PRODUCTS_HINT": "This sub category has products. Move them to another category before removing it.",
+    "LEVEL3": "Categories under it",
+    "LEVEL3_HINT": "Third level categories under this sub category",
+    "ADD_LEVEL3": "Add a category under {{name}}",
+    "LEVEL3_BLOCKED": "This category has products, so categories can't be added under it until its products move to another category."
   },
   "PRODUCTS": {
     "ENTER": "Enter",
@@ -806,5 +824,34 @@
     "TODAY": "Today",
     "APPLY": "Apply",
     "TITLE": "Choose dates"
+  },
+  "STORE_APPEARANCE": {
+    "SUBTITLE": "The cover picture customers see first when they open your store.",
+    "COVER": "Cover picture",
+    "USING_DEFAULT": "Default cover",
+    "USING_OWN": "Your picture",
+    "NOT_SAVED": "Not saved yet",
+    "PREVIEW_ALT": "Cover picture preview",
+    "PHONE_AREA": "Shown on phones",
+    "UPLOAD": "Upload a cover picture",
+    "CHANGE": "Change picture",
+    "CHOOSE_ANOTHER": "Choose another picture",
+    "SAVE_COVER": "Save cover picture",
+    "USE_DEFAULT": "Use the default cover",
+    "COVER_SAVED": "Cover picture saved",
+    "DEFAULT_RESTORED": "The store uses the default cover again",
+    "SIZE_TITLE": "Picture size",
+    "RECOMMENDED": "Recommended",
+    "MINIMUM": "Minimum",
+    "SHAPE": "Shape",
+    "SHAPE_VALUE": "Wide, about 8:3",
+    "FILE": "File",
+    "FILE_VALUE": "JPG, PNG or WebP, up to {{max}} MB",
+    "TIP": "Phones crop the sides of the picture, so keep text, products and faces in the middle.",
+    "ERROR_TYPE": "This format isn't supported. Upload a JPG, PNG or WebP picture.",
+    "ERROR_FILE_SIZE": "The picture is larger than {{max}} MB.",
+    "ERROR_TOO_SMALL": "The picture is {{width}} × {{height}} pixels; the minimum is {{minWidth}} × {{minHeight}}. Upload a larger picture.",
+    "ERROR_SHAPE": "The picture is {{width}} × {{height}} pixels, which doesn't fit the cover. Use a wide picture, about 8:3, such as 1600 × 600.",
+    "ERROR_READ": "This picture can't be read. Try another one."
   }
 }

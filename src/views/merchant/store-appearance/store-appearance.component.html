@@ -1,0 +1,115 @@
+<section class="orders-workspace mw-page">
+  <app-page-header title="SIDE_MENU.STORE_APPEARANCE" subtitle="STORE_APPEARANCE.SUBTITLE">
+    @if (storeLink; as link) {
+      <a class="order-button" [href]="link" target="_blank" rel="noopener">
+        <i class="pi pi-external-link" aria-hidden="true"></i>
+        <span>{{ 'SIDE_MENU.VIEW_STORE' | translate }}</span>
+      </a>
+    }
+  </app-page-header>
+
+  @if (loading) {
+    <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
+  } @else if (loadFailed || !settings) {
+    <div class="mw-state">
+      <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      <button type="button" class="order-button" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </div>
+  } @else {
+    <div class="cover-layout">
+      <section class="mw-card cover-card" aria-labelledby="coverTitle">
+        <div class="cover-head">
+          <h2 id="coverTitle" class="mw-card-title">{{ 'STORE_APPEARANCE.COVER' | translate }}</h2>
+          @if (picked) {
+            <span class="cover-badge is-new">{{ 'STORE_APPEARANCE.NOT_SAVED' | translate }}</span>
+          } @else if (usesDefault) {
+            <span class="cover-badge">{{ 'STORE_APPEARANCE.USING_DEFAULT' | translate }}</span>
+          } @else {
+            <span class="cover-badge is-own">{{ 'STORE_APPEARANCE.USING_OWN' | translate }}</span>
+          }
+        </div>
+
+        <!-- The preview has the same 8:3 shape as the cover on a wide screen -->
+        <div class="cover-preview" [class.is-default]="!previewUrl">
+          @if (previewUrl; as url) {
+            <img [src]="url" [alt]="'STORE_APPEARANCE.PREVIEW_ALT' | translate" />
+            <div class="cover-shade" aria-hidden="true"></div>
+          } @else {
+            <span class="cover-letter" aria-hidden="true">{{ brandName.charAt(0) }}</span>
+          }
+          <div class="cover-copy" aria-hidden="true">
+            <p class="cover-brand" dir="auto">{{ brandName }}</p>
+            <p class="cover-text">{{ 'STORE.HERO_TEXT' | translate }}</p>
+            <span class="cover-cta">{{ 'STORE.SHOP_NOW' | translate }}</span>
+          </div>
+          <!-- The part a phone keeps -->
+          @if (previewUrl) {
+            <div class="cover-safe" aria-hidden="true"><span>{{ 'STORE_APPEARANCE.PHONE_AREA' | translate }}</span></div>
+          }
+        </div>
+
+        @if (error; as e) {
+          <p class="cover-error" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+            <span>{{ e.key | translate: e }}</span>
+          </p>
+        }
+
+        <input #fileInput type="file" class="sr-only" [accept]="accept" (change)="onFileSelected($event)"
+          [attr.aria-label]="'STORE_APPEARANCE.UPLOAD' | translate" tabindex="-1" />
+
+        <div class="cover-actions">
+          @if (picked) {
+            <button type="button" class="order-button primary" [disabled]="saving" (click)="savePicked()">
+              <i class="pi" [class.pi-check]="!saving" [class.pi-spin]="saving" [class.pi-spinner]="saving" aria-hidden="true"></i>
+              <span>{{ 'STORE_APPEARANCE.SAVE_COVER' | translate }}</span>
+            </button>
+            <button type="button" class="order-button" [disabled]="saving" (click)="chooseFile()">
+              {{ 'STORE_APPEARANCE.CHOOSE_ANOTHER' | translate }}
+            </button>
+            <button type="button" class="order-button" [disabled]="saving" (click)="cancelPicked()">
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+          } @else {
+            <button type="button" class="order-button primary" [disabled]="saving" (click)="chooseFile()">
+              <i class="pi pi-upload" aria-hidden="true"></i>
+              <span>{{ (usesDefault ? 'STORE_APPEARANCE.UPLOAD' : 'STORE_APPEARANCE.CHANGE') | translate }}</span>
+            </button>
+            @if (!usesDefault) {
+              <button type="button" class="order-button" [disabled]="saving" (click)="useDefault()">
+                <i class="pi pi-replay" aria-hidden="true"></i>
+                <span>{{ 'STORE_APPEARANCE.USE_DEFAULT' | translate }}</span>
+              </button>
+            }
+          }
+        </div>
+      </section>
+
+      <aside class="mw-card spec-card" aria-labelledby="specTitle">
+        <h2 id="specTitle" class="mw-card-title">{{ 'STORE_APPEARANCE.SIZE_TITLE' | translate }}</h2>
+        <dl class="spec-list">
+          <div>
+            <dt>{{ 'STORE_APPEARANCE.RECOMMENDED' | translate }}</dt>
+            <dd dir="ltr">{{ settings.hero_recommended_width }} × {{ settings.hero_recommended_height }} px</dd>
+          </div>
+          <div>
+            <dt>{{ 'STORE_APPEARANCE.MINIMUM' | translate }}</dt>
+            <dd dir="ltr">{{ settings.hero_min_width }} × {{ settings.hero_min_height }} px</dd>
+          </div>
+          <div>
+            <dt>{{ 'STORE_APPEARANCE.SHAPE' | translate }}</dt>
+            <dd>{{ 'STORE_APPEARANCE.SHAPE_VALUE' | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'STORE_APPEARANCE.FILE' | translate }}</dt>
+            <dd>{{ 'STORE_APPEARANCE.FILE_VALUE' | translate: { max: maxFileSize } }}</dd>
+          </div>
+        </dl>
+        <p class="spec-tip">
+          <i class="pi pi-mobile" aria-hidden="true"></i>
+          <span>{{ 'STORE_APPEARANCE.TIP' | translate }}</span>
+        </p>
+      </aside>
+    </div>
+  }
+</section>

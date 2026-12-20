@@ -169,6 +169,15 @@ export const routes: Routes = [
                   import('../views/merchant/pricing/pricing.component').then((m) => m.PricingComponent),
               },
               {
+                path: 'store-appearance',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/store-appearance/store-appearance.component').then(
+                    (m) => m.StoreAppearanceComponent
+                  ),
+              },
+              {
                 path: 'shipping-settings',
                 canActivate: [authGuard],
                 data: { roles: [ROLES_ENUM.Merchant] },

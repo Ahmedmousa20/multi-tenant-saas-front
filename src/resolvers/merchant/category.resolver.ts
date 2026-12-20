@@ -8,7 +8,8 @@ import { catchError, of } from 'rxjs';
 
 export const categoryResolver: ResolveFn<PaginatedList<Category> | null> = () => {
   const categoryService = inject(CategoryService);
-  return categoryService.loadPaginated(new PaginationParams()).pipe(catchError(() => of(null)));
+  // Main categories only: sub categories are edited inside their main category
+  return categoryService.loadPaginated(new PaginationParams(), { main_only: true }).pipe(catchError(() => of(null)));
 };
 
 // All the categories of the store (active and inactive), for dropdowns

@@ -20,6 +20,140 @@
         <app-validation-messages [control]="nameControl"></app-validation-messages>
       </div>
 
+      @if (!isSubCategory) {
+        <section class="subs" aria-labelledby="subsTitle">
+          <div class="subs-head">
+            <div>
+              <h3 id="subsTitle" class="subs-title">
+                {{ 'CATEGORIES.SUB_CATEGORIES' | translate }}
+                @if (subCategories.length) {
+                  <span class="subs-count">{{ subCategories.length }}</span>
+                }
+              </h3>
+              <p class="field-hint">{{ 'CATEGORIES.SUBS_HINT' | translate }}</p>
+            </div>
+          </div>
+
+          @if (subCategories.length) {
+            <ul class="sub-list" formArrayName="sub_categories">
+              @for (sub of subCategories.controls; track sub; let i = $index) {
+                @let children = childrenOf(sub);
+                <li class="sub-row" [formGroupName]="i">
+                  <div class="sub-line">
+                    <span class="sub-bullet" aria-hidden="true"></span>
+                    <div class="sub-name">
+                      <input
+                        pInputText
+                        type="text"
+                        fluid="true"
+                        formControlName="name"
+                        [id]="'subName' + i"
+                        [placeholder]="'CATEGORIES.SUB_NAME' | translate"
+                        [attr.aria-label]="('CATEGORIES.SUB_NAME' | translate) + ' ' + (i + 1)"
+                      />
+                      <app-validation-messages [control]="$any(sub.get('name'))"></app-validation-messages>
+                    </div>
+                    <button
+                      type="button"
+                      class="sub-toggle"
+                      [disabled]="!children"
+                      [attr.aria-expanded]="expanded.has(sub)"
+                      [attr.aria-controls]="'subList' + rowKey(sub)"
+                      (click)="toggleExpanded(sub)"
+                      [title]="'CATEGORIES.LEVEL3_HINT' | translate"
+                    >
+                      <i class="pi pi-sitemap" aria-hidden="true"></i>
+                      <span>{{ 'CATEGORIES.LEVEL3' | translate }}</span>
+                      @if (children?.length) {
+                        <span class="subs-count">{{ children?.length }}</span>
+                      }
+                      <i class="pi pi-chevron-down sub-chevron" aria-hidden="true"></i>
+                    </button>
+                    <label class="sub-active" [title]="'COMMON.ACTIVE' | translate">
+                      <input type="checkbox" formControlName="is_active" />
+                      <span>{{ 'COMMON.ACTIVE' | translate }}</span>
+                    </label>
+                    @if (productsCount(sub) > 0) {
+                      <span class="sub-products" [title]="'CATEGORIES.SUB_HAS_PRODUCTS_HINT' | translate">
+                        {{ 'CATEGORIES.PRODUCTS_N' | translate: { count: productsCount(sub) } }}
+                      </span>
+                    }
+                    <button
+                      type="button"
+                      class="table-action-gray-btn sub-remove"
+                      [disabled]="blocksRemoval(sub)"
+                      (click)="removeSubCategory(subCategories, i)"
+                      [title]="(blocksRemoval(sub) ? 'CATEGORIES.SUB_HAS_PRODUCTS_HINT' : 'CATEGORIES.REMOVE_SUB') | translate"
+                      [attr.aria-label]="('CATEGORIES.REMOVE_SUB' | translate) + ' ' + (sub.get('name')?.value || i + 1)"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+
+                  @if (children && expanded.has(sub)) {
+                    <div class="level3" [id]="'subList' + rowKey(sub)">
+                      @if (productsCount(sub) > 0) {
+                        <p class="field-hint">{{ 'CATEGORIES.LEVEL3_BLOCKED' | translate }}</p>
+                      }
+                      @if (children.length) {
+                        <ul class="sub-list" formArrayName="sub_categories" [attr.data-row-list]="rowKey(sub)">
+                          @for (child of children.controls; track child; let j = $index) {
+                            <li class="sub-row" [formGroupName]="j">
+                              <div class="sub-line">
+                                <span class="sub-bullet" aria-hidden="true"></span>
+                                <div class="sub-name">
+                                  <input
+                                    pInputText
+                                    type="text"
+                                    fluid="true"
+                                    formControlName="name"
+                                    [placeholder]="'CATEGORIES.SUB_NAME' | translate"
+                                    [attr.aria-label]="('CATEGORIES.SUB_NAME' | translate) + ' ' + (j + 1)"
+                                  />
+                                  <app-validation-messages [control]="$any(child.get('name'))"></app-validation-messages>
+                                </div>
+                                <label class="sub-active" [title]="'COMMON.ACTIVE' | translate">
+                                  <input type="checkbox" formControlName="is_active" />
+                                  <span>{{ 'COMMON.ACTIVE' | translate }}</span>
+                                </label>
+                                @if (productsCount(child) > 0) {
+                                  <span class="sub-products">{{ 'CATEGORIES.PRODUCTS_N' | translate: { count: productsCount(child) } }}</span>
+                                }
+                                <button
+                                  type="button"
+                                  class="table-action-gray-btn sub-remove"
+                                  [disabled]="productsCount(child) > 0"
+                                  (click)="removeSubCategory(children, j)"
+                                  [title]="(productsCount(child) > 0 ? 'CATEGORIES.SUB_HAS_PRODUCTS_HINT' : 'CATEGORIES.REMOVE_SUB') | translate"
+                                  [attr.aria-label]="('CATEGORIES.REMOVE_SUB' | translate) + ' ' + (child.get('name')?.value || j + 1)"
+                                >
+                                  <i class="pi pi-trash" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (productsCount(sub) === 0) {
+                        <button type="button" class="sub-add sub-add-sm" (click)="addSubCategory(children, 3, sub)">
+                          <i class="pi pi-plus" aria-hidden="true"></i>
+                          <span>{{ 'CATEGORIES.ADD_LEVEL3' | translate: { name: sub.get('name')?.value || '' } }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          <button type="button" class="sub-add" (click)="addSubCategory()">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            <span>{{ 'CATEGORIES.ADD_SUB' | translate }}</span>
+          </button>
+        </section>
+      }
+
       <div class="pt-4 mt-6 border-t border-surface-200">
         <app-geniric-checkbox [form]="form" controlName="is_active"></app-geniric-checkbox>
         <p class="field-hint">{{ 'CATEGORIES.INACTIVE_HINT' | translate }}</p>

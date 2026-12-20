@@ -27,12 +27,31 @@
             [options]="categories"
             optionValue="id"
             optionLabel="name"
+            optionDisabled="heading"
             inputId="productCategory"
             [fluid]="true"
+            [filter]="categories.length > 8"
+            filterBy="search"
+            scrollHeight="18rem"
             appendTo="body"
             placeholder="{{ 'PRODUCTS.CATEGORY' | translate }}"
             [emptyMessage]="'PRODUCTS.NO_ACTIVE_CATEGORIES' | translate"
-          ></p-select>
+            [emptyFilterMessage]="'COMMON.NO_DATA' | translate"
+          >
+            <ng-template #selectedItem let-option>
+              @if (option.parent) {
+                <span class="select-path-parent">{{ option.parent }} ›</span>
+              }
+              {{ option.name }}
+            </ng-template>
+            <ng-template #item let-option>
+              @if (option.heading) {
+                <span class="select-group-label">{{ option.name }}</span>
+              } @else {
+                <span [class.select-sub-option]="option.parent">{{ option.name }}</span>
+              }
+            </ng-template>
+          </p-select>
           <app-validation-messages [control]="categoryControl"></app-validation-messages>
         </div>
 

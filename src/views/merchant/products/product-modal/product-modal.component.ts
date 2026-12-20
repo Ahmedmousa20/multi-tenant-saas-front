@@ -21,6 +21,24 @@ import { TranslateModule } from '@ngx-translate/core';
 import { GenericCheckboxComponent } from '../../../../shared/geniric-checkbox/geniric-checkbox.component';
 import { GeniricAstricComponent } from '../../../../shared/geniric-astric/geniric-astric.component';
 
+// A category as the product list passes it to the dialog
+interface CategoryLookup {
+  id: number;
+  name: string;
+  parent_id?: number | null;
+  parent_name?: string | null;
+}
+
+// A row of the category dropdown. A heading row (a main category that has sub categories) cannot be
+// picked; its id is negative so it never matches a real category.
+interface CategoryOption {
+  id: number;
+  name: string;
+  parent: string | null;
+  heading: boolean;
+  search: string;
+}
+
 @Component({
   selector: 'app-product-modal',
   imports: [
@@ -48,8 +66,9 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
   isCreateMode = false;
   declare viewMode: ViewModeEnum;
 
-  // The options of the category dropdown: the active categories
-  categories: { id: number; name: string }[] = [];
+  // The rows of the category dropdown: active categories, each sub category under a heading row of its
+  // main category. Products go on a leaf only, so a main category that has sub categories is a heading.
+  categories: CategoryOption[] = [];
   // The images of the product in display order (the first one is the main image)
   images: ProductImage[] = [];
   uploading = false;
@@ -132,13 +151,35 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
   // A product can stay in a category that was deactivated after it was chosen:
   // that category is kept in the list so the form still shows it.
   private fillCategories(): void {
-    const activeCategories: { id: number; name: string }[] = this.data.lookups?.categories ?? [];
-    this.categories = activeCategories.map((category) => ({ id: category.id, name: category.name }));
+    const active: CategoryLookup[] = this.data.lookups?.categories ?? [];
+    const subsOf = new Map<number, CategoryLookup[]>();
+    for (const category of active) {
+      if (category.parent_id) subsOf.set(category.parent_id, [...(subsOf.get(category.parent_id) ?? []), category]);
+    }
+
+    const rows: CategoryOption[] = [];
+    const addSubs = (parentId: number, parentName: string) => {
+      rows.push({ id: -parentId, name: parentName, parent: null, heading: true, search: parentName });
+      for (const sub of subsOf.get(parentId) ?? []) {
+        rows.push({ id: sub.id, name: sub.name, parent: parentName, heading: false, search: `${parentName} ${sub.name}` });
+      }
+      subsOf.delete(parentId);
+    };
+
+    for (const category of active) {
+      if (category.parent_id) continue;
+      if (subsOf.has(category.id)) addSubs(category.id, category.name);
+      else rows.push({ id: category.id, name: category.name, parent: null, heading: false, search: category.name });
+    }
+    // Active sub categories of a main category that is not in the list (deactivated)
+    for (const [parentId, subs] of [...subsOf]) addSubs(parentId, subs[0].parent_name ?? '');
 
     const currentId = this.model.category_id;
-    if (currentId && !this.categories.some((category) => category.id === currentId)) {
-      this.categories.push({ id: currentId, name: this.model.category_name ?? '' });
+    if (currentId && !rows.some((row) => row.id === currentId)) {
+      const name = this.model.category_name ?? '';
+      rows.push({ id: currentId, name, parent: null, heading: false, search: name });
     }
+    this.categories = rows;
   }
 
   // Every chosen file is uploaded at once; the product keeps only the returned file name

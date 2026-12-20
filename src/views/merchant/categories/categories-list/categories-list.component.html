@@ -83,6 +83,7 @@
             <ng-template #header>
               <tr>
                 <th>{{ 'CATEGORIES.NAME' | translate }}</th>
+                <th>{{ 'CATEGORIES.SUB_CATEGORIES' | translate }}</th>
                 <th class="whitespace-nowrap">{{ 'COMMON.ACTIVATION_STATUS' | translate }}</th>
                 <th class="actions-col whitespace-nowrap">{{ 'COMMON.ACTION' | translate }}</th>
               </tr>
@@ -90,6 +91,18 @@
             <ng-template #body let-category>
               <tr>
                 <td title="{{ category.name }}">{{ category.name }}</td>
+                <td>
+                  @if (category.sub_categories?.length) {
+                    <ul class="category-subs">
+                      @for (sub of category.sub_categories; track sub.id) {
+                        <li class="category-sub" [class.is-off]="!sub.is_active" dir="auto"
+                          [title]="sub.is_active ? sub.name : sub.name + ' (' + ('COMMON.INACTIVE' | translate) + ')'">{{ sub.name }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <span class="text-surface-400">—</span>
+                  }
+                </td>
                 <td>
                   <div class="flex justify-center">
                     <app-geniric-status-icon [value]="category.is_active"></app-geniric-status-icon>

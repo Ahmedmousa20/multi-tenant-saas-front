@@ -12,6 +12,8 @@ import { map, Observable } from 'rxjs';
 export interface StoreCategory {
   id: number;
   name: string;
+  // null = a main category; otherwise the main category this sub category belongs to
+  parent_id: number | null;
 }
 
 // Public storefront: read only. loadPaginated comes from the base service
