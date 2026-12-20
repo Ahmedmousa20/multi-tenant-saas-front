@@ -8,7 +8,7 @@ import { AuthService } from '@/services/auth/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ROLES_ENUM, STORE_ROLES } from '@/enums/roles-enum';
 import { StoreInfoService } from '@/services/store/store-info.service';
-import { storefrontOrigin } from '@/guards/home-url';
+import { storefrontUrl as buildStorefrontUrl } from '@/utils/store-url';
 
 @Component({
   selector: 'app-side-menu',
@@ -116,7 +116,7 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   get storefrontUrl(): string | null {
     if (!this.authService.hasRole(ROLES_ENUM.Merchant)) return null;
     const subdomain = this.authService.getUser().value?.subdomain;
-    return subdomain ? storefrontOrigin(subdomain) : null;
+    return subdomain ? buildStorefrontUrl(subdomain) : null;
   }
 
   ngOnInit(): void {

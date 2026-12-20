@@ -13,6 +13,7 @@ import { HttpLoaderFactory } from '@/configs/translate-loader';
 import { LANGUAGE_ENUM } from '@/enums/language-enum';
 import { provideInterceptors } from 'cast-response';
 import { AuthInterceptor } from '@/http-interceptors/auth.interceptor';
+import { StoreInterceptor } from '@/http-interceptors/store.interceptor';
 import { MessageService } from 'primeng/api';
 import { AppTheme } from '@/configs/app-theme';
 
@@ -23,7 +24,7 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(
       withFetch(),
-      withInterceptors([loadingInterceptor, AuthInterceptor]) // Functional interceptor
+      withInterceptors([loadingInterceptor, StoreInterceptor, AuthInterceptor]) // Functional interceptor
     ),
     provideRouter(routes),
     MessageService,

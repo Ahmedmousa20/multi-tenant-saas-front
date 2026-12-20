@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { CookieService } from '@/services/shared/cookie.service';
 import { homeUrl, storeHomeFor } from '@/guards/home-url';
-import { toAdminHostGuard } from '@/guards/host-guard';
 import { authGuard } from '@/guards/auth-guard';
 import { guestGuard } from '@/guards/guest-guard';
 import { platformHostGuard, tenantHostGuard } from '@/guards/host-guard';
@@ -17,6 +16,7 @@ import {
   storeProductsResolver,
 } from '@/resolvers/store/store-product.resolver';
 import { storeClosedGuard, storeOpenGuard } from '@/guards/store-guard';
+import { STORE_PATH_PREFIX } from '@/utils/store-url';
 
 export const routes: Routes = [
   // ---------------------------------------------------------------------------
@@ -229,17 +229,13 @@ export const routes: Routes = [
   },
 
   // ---------------------------------------------------------------------------
-  // Store subdomain (<subdomain>.<base-domain>): the public storefront only (no login).
+  // Storefront (<base-domain>/store/<slug>): the public storefront only (no login).
+  // Store pages link with StoreInfoService.storeBase (/store/<slug>), never with "/".
   // ---------------------------------------------------------------------------
   {
-    path: '',
+    path: `${STORE_PATH_PREFIX}/:store`,
     canMatch: [tenantHostGuard],
     children: [
-      // The merchant area moved to the admin host: old <store>/admin links are forwarded there
-      {
-        path: 'admin',
-        children: [{ path: '**', canActivate: [toAdminHostGuard], children: [] }],
-      },
       // Suspended store: the storefront is replaced by one neutral page
       {
         path: 'unavailable',

@@ -20,6 +20,6 @@ export class NotFoundComponent {
   }
 
   BackToHome() {
-    this.router.navigate(['/']);
+    this.router.navigateByUrl(this.storeInfoService.homeUrl);
   }
 }

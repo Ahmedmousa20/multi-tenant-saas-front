@@ -18,6 +18,7 @@ import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { BreedCrumbComponent } from '../../../../shared/breed-crumb/breed-crumb.component';
 import { GeniricStatusIconComponent } from '../../../../shared/geniric-status-icon/geniric-status-icon.component';
+import { STORE_PATH_PREFIX, storefrontUrl } from '@/utils/store-url';
 
 @Component({
   selector: 'app-tenants-list',
@@ -84,11 +85,11 @@ export class TenantsListComponent extends BaseListComponent<
     this.openDialog(tenant ? tenant.clone<Tenant>() : new Tenant());
   }
 
-  // The address of the storefront of this tenant: {subdomain}.{base domain}
+  storePathPrefix = STORE_PATH_PREFIX;
+
+  // The address of the storefront of this tenant: {main domain}/store/{slug}
   getStoreUrl(tenant: Tenant): string {
-    const { protocol, host } = window.location;
-    const baseDomain = host.substring(host.indexOf('.') + 1);
-    return `${protocol}//${tenant.subdomain}.${baseDomain}`;
+    return storefrontUrl(tenant.subdomain);
   }
 
   // Suspend a merchant who has not paid, or restore the store. No data is deleted.

@@ -4,8 +4,9 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { OrderConfirmation } from '@/models/store/order-confirmation';
 import { StoreOrderService } from '@/services/store/store-order.service';
+import { StoreInfoService } from '@/services/store/store-info.service';
 
-// /order-confirmed/:order_number — shown after the order was placed
+// /store/:store/order-confirmed/:order_number — shown after the order was placed
 @Component({
   selector: 'app-order-confirmed',
   imports: [CommonModule, RouterModule, TranslateModule],
@@ -15,6 +16,7 @@ import { StoreOrderService } from '@/services/store/store-order.service';
 export class OrderConfirmedComponent implements OnInit {
   activatedRoute = inject(ActivatedRoute);
   storeOrderService = inject(StoreOrderService);
+  storeInfoService = inject(StoreInfoService);
 
   orderNumber = '';
   // The details exist only right after placing the order. After a refresh the page keeps the number
