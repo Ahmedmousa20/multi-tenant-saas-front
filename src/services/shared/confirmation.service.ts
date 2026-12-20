@@ -18,7 +18,7 @@ export class ConfirmationService {
   ) {
     return this.matDialog.open(ConfirmationDialogComponent, {
       width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '480px',
+      maxWidth: dialogSize?.maxWidth || 'min(480px, calc(100vw - 24px))',
       data: <ConfirmationDialogData>{
         icon: params.icon || 'warning',
         messages: params.messages || ['COMMON.CONFIRM'],

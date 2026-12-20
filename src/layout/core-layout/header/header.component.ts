@@ -113,13 +113,33 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.languageService.setLanguage(this.isArabic ? LANGUAGE_ENUM.ENGLISH : LANGUAGE_ENUM.ARABIC);
   }
 
+  toggleDark(): void {
+    this.appearance.toggleDark();
+    this.buildUserMenu();
+  }
+
   toggleSideMenu(): void {
     this.sharedService.toggleSideMenu();
   }
 
   private buildUserMenu(): void {
     const t = (key: string) => this.translate.instant(key);
-    const items: MenuItem[] = [];
+    // On phones the language and theme buttons leave the top bar and live here (.phone-only)
+    const items: MenuItem[] = [
+      {
+        label: this.isArabic ? 'English' : 'العربية',
+        icon: 'pi pi-language',
+        styleClass: 'phone-only',
+        command: () => this.toggleLanguage(),
+      },
+      {
+        label: t(this.appearance.dark ? 'HEADER.LIGHT_MODE' : 'HEADER.DARK_MODE'),
+        icon: this.appearance.dark ? 'pi pi-sun' : 'pi pi-moon',
+        styleClass: 'phone-only',
+        command: () => this.toggleDark(),
+      },
+      { separator: true, styleClass: 'phone-only' },
+    ];
     if (this.isStoreUser) {
       items.push({ label: t('HEADER.PROFILE'), icon: 'pi pi-user', command: () => this.router.navigate(['/admin/account']) });
     }

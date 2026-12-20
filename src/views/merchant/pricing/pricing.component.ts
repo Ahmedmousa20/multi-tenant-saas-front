@@ -155,7 +155,7 @@ export class PricingComponent implements OnInit {
     this.matDialog
       .open(AddPackageDialogComponent, {
         width: '100%',
-        maxWidth: '420px',
+        maxWidth: 'min(420px, calc(100vw - 24px))',
         direction: this.langService.getDirection(),
         panelClass: ORDER_PANEL_CLASS,
         backdropClass: ORDER_BACKDROP_CLASS,

@@ -102,4 +102,7 @@
   margin-top: 0.75rem;
   p { font-size: 0.875rem; }
 }
-@media (max-width: 639.98px) { .span-two { grid-column: auto; } }
+@media (max-width: 639.98px) {
+  .span-two { grid-column: auto; }
+  .edit-contact { grid-template-columns: minmax(0, 1fr); }
+}

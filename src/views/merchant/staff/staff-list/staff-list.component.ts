@@ -86,7 +86,7 @@ export class StaffListComponent implements OnInit, OnDestroy {
     this.matDialog
       .open(StaffModalComponent, {
         width: '100%',
-        maxWidth: '640px',
+        maxWidth: 'min(640px, calc(100vw - 24px))',
         maxHeight: 'calc(100dvh - 32px)',
         direction: this.langService.getDirection(),
         ariaModal: true,

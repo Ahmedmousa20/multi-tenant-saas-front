@@ -239,14 +239,24 @@
   &:hover { text-decoration: underline; }
 }
 
-// Phones: icons only
+// Phones: icons only, and the title gives way to the buttons
 @media (max-width: 639.98px) {
-  .topbar, .topbar-start, .topbar-end { gap: 0.5rem; }
-  .store-btn { width: 2.5rem; padding: 0; justify-content: center; }
+  .topbar { padding-inline: 0.75rem; }
+  .topbar, .topbar-start, .topbar-end { gap: 0.4rem; }
+  .topbar-start { flex: 1 1 auto; }
+  .topbar-end { flex: 0 1 auto; }
+  .icon-btn, .store-btn, .avatar { width: 2.25rem; height: 2.25rem; }
+  .store-btn { padding: 0; justify-content: center; }
   .store-label, .user-text { display: none; }
-  .topbar-title { font-size: 1.05rem; }
+  .topbar-title { font-size: 1rem; }
+  .divider { display: none; }
 }
 
-@media (max-width: 399.98px) {
-  .divider { display: none; }
+// Small phones: language and dark mode move into the user menu
+@media (max-width: 479.98px) {
+  .wide-only { display: none; }
+}
+
+@media (max-width: 359.98px) {
+  .topbar-title { display: none; }
 }

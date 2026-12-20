@@ -15,11 +15,10 @@ export function homeUrlFor(user: LoggedInUser | null | undefined): string {
   return roles.includes(ROLES_ENUM.PlatformOwner) ? OWNER_HOME_URL : STORE_HOME_URL;
 }
 
-// First page inside /admin: the dashboard for the store administrator, the orders page for staff
-export function storeHomeFor(cookieService: CookieService): string {
-  const user = cookieService.getCookie(COOKIE_ENUM.USER_DATA) as LoggedInUser | null;
-  const roles = !user ? [] : Array.isArray(user.roles) ? user.roles : user.roles ? [user.roles] : [];
-  return roles.includes(ROLES_ENUM.Merchant) ? '/admin/dashboard' : '/admin/orders';
+// First page inside /admin: the orders page for every store account (administrator and staff);
+// the overview stays one click away in the side menu
+export function storeHomeFor(_cookieService: CookieService): string {
+  return '/admin/orders';
 }
 
 export function homeUrl(cookieService: CookieService): string {

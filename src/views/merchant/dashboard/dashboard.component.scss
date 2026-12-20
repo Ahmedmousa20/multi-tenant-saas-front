@@ -53,11 +53,19 @@
   border-radius: var(--radius-sm);
 }
 
+// Phones: the day and the product filter each take the full width
+@media (max-width: 479.98px) {
+  .filters-controls { width: 100%; }
+  .date-pill, .product-select { width: 100%; }
+  .chart-card { padding: 1rem; }
+}
+
 .muted { color: var(--order-muted); }
 
 .status-cards {
   margin-bottom: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  // Two cards a row on phones, more as the screen widens
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, calc(50% - 0.5rem)), 1fr));
 
   .tone-info .mw-stat-icon { color: var(--color-info-text); }
   .tone-warn .mw-stat-icon { color: var(--color-warning-text); }
@@ -92,8 +100,9 @@
   border-radius: 0.5rem;
   background: var(--order-soft);
   color: var(--order-text);
+  max-width: 100%;
   font-size: 0.95rem;
-  white-space: nowrap;
+  flex-wrap: wrap;
 
   i { font-size: 1.05rem; }
   strong { font-weight: 700; }
