@@ -1,0 +1,317 @@
+<fieldset class="options-box">
+  <legend class="label">{{ 'PRODUCTS.OPTIONS' | translate }}</legend>
+  <p class="field-hint">{{ 'PRODUCTS.OPTIONS_HINT' | translate }}</p>
+
+  @for (option of options(); track $index; let optionIndex = $index) {
+    <div class="option-card">
+      <div class="option-head">
+        <label class="option-name">
+          <span class="sr-only">{{ 'PRODUCTS.OPTION_NAME' | translate }}</span>
+          <input
+            pInputText
+            type="text"
+            maxlength="50"
+            [placeholder]="'PRODUCTS.OPTION_NAME' | translate"
+            [ngModel]="option.name"
+            (ngModelChange)="option.name = $event; onOptionNameChange()"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </label>
+        <button type="button" class="table-action-gray-btn" (click)="removeOption(optionIndex)"
+          [attr.aria-label]="'PRODUCTS.REMOVE_OPTION' | translate" [title]="'PRODUCTS.REMOVE_OPTION' | translate">
+          <i class="pi pi-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      @if (isColorOption(option)) {
+        <p class="field-hint">{{ 'PRODUCTS.COLOR_PHOTOS_HINT' | translate }}</p>
+        <ul class="color-rows">
+          @for (value of option.values; track value.value; let valueIndex = $index) {
+            <li class="color-row">
+              <div class="color-title">
+                <label class="swatch" [class.is-empty]="!value.color_hex" [style.background]="value.color_hex || null"
+                  [title]="'PRODUCTS.PICK_COLOR' | translate">
+                  <input type="color" [ngModel]="value.color_hex || '#ffffff'" (ngModelChange)="value.color_hex = $event; onOptionNameChange()"
+                    [ngModelOptions]="{ standalone: true }" [attr.aria-label]="('PRODUCTS.PICK_COLOR' | translate) + ' ' + value.value" />
+                </label>
+                <input class="color-name" pInputText type="text" maxlength="50" [value]="value.value"
+                  (change)="renameValue(optionIndex, valueIndex, $any($event.target).value)"
+                  [attr.aria-label]="option.name + ' ' + (valueIndex + 1)" />
+                @if (uploadingFor === valueKey(optionIndex, valueIndex)) {
+                  <span class="uploading-note"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'PRODUCTS.UPLOADING' | translate }}</span>
+                }
+                <button type="button" class="table-action-gray-btn remove-color" (click)="removeValue(optionIndex, valueIndex)"
+                  [attr.aria-label]="('PRODUCTS.REMOVE_VALUE' | translate) + ' ' + value.value" [title]="'PRODUCTS.REMOVE_VALUE' | translate">
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="color-sections">
+                <!-- The main photo: the one the customer picks the colour by -->
+                <section class="photo-section main-section">
+                  <h4 class="section-title">{{ 'PRODUCTS.MAIN_PHOTO_TITLE' | translate }}</h4>
+                  <div class="main-photo">
+                    @if (imageUrl(value.images.length ? value.images[0] : null); as url) {
+                      <img [src]="url" alt="" />
+                    } @else {
+                      <span class="main-empty">
+                        <i class="pi pi-image" aria-hidden="true"></i>
+                        {{ 'PRODUCTS.NO_MAIN_PHOTO' | translate }}
+                      </span>
+                    }
+                  </div>
+                  <div class="section-actions">
+                    <label class="action-btn primary" [class.is-disabled]="uploading">
+                      <input type="file" accept="image/*" [disabled]="uploading"
+                        (change)="onValueFilesSelected(optionIndex, valueIndex, $event, 'main')" />
+                      <i class="pi pi-upload" aria-hidden="true"></i>
+                      <span>{{ (value.images.length ? 'PRODUCTS.CHANGE_MAIN_PHOTO' : 'PRODUCTS.UPLOAD_MAIN_PHOTO') | translate }}</span>
+                    </label>
+                    @if (images().length > 0) {
+                      <button type="button" class="action-btn"
+                        [class.is-on]="pickerFor === valueKey(optionIndex, valueIndex) && pickerTarget === 'main'"
+                        [attr.aria-expanded]="pickerFor === valueKey(optionIndex, valueIndex) && pickerTarget === 'main'"
+                        (click)="togglePicker(optionIndex, valueIndex, 'main')">
+                        <i class="pi pi-images" aria-hidden="true"></i>
+                        <span>{{ 'PRODUCTS.PICK_FROM_PRODUCT_PHOTOS' | translate }}</span>
+                      </button>
+                    }
+                  </div>
+                </section>
+
+                <!-- The other photos of the same colour, shown in the gallery after the main one -->
+                <section class="photo-section">
+                  <h4 class="section-title">
+                    {{ 'PRODUCTS.EXTRA_PHOTOS_TITLE' | translate }}
+                    <span class="count">({{ extraImages(value).length }})</span>
+                  </h4>
+                  @if (extraImages(value).length > 0) {
+                    <ul class="extra-photos">
+                      @for (file of extraImages(value); track file) {
+                        <li class="extra-photo">
+                          <div class="extra-img">
+                            @if (imageUrl(file); as url) {
+                              <img [src]="url" alt="" />
+                            }
+                          </div>
+                          <div class="extra-tools">
+                            <button type="button" class="tool-btn" (click)="setValueMainImage(value, file)"
+                              [title]="'PRODUCTS.MAKE_MAIN_PHOTO' | translate" [attr.aria-label]="'PRODUCTS.MAKE_MAIN_PHOTO' | translate">
+                              <i class="pi pi-star" aria-hidden="true"></i>
+                            </button>
+                            <label class="tool-btn" [class.is-disabled]="uploading"
+                              [title]="'PRODUCTS.REPLACE_PHOTO' | translate">
+                              <input type="file" accept="image/*" [disabled]="uploading"
+                                (change)="onValueFilesSelected(optionIndex, valueIndex, $event, file)"
+                                [attr.aria-label]="'PRODUCTS.REPLACE_PHOTO' | translate" />
+                              <i class="pi pi-pencil" aria-hidden="true"></i>
+                            </label>
+                            <button type="button" class="tool-btn danger" (click)="removeValueImage(value, file)"
+                              [title]="'PRODUCTS.REMOVE_COLOR_PHOTO' | translate" [attr.aria-label]="'PRODUCTS.REMOVE_COLOR_PHOTO' | translate">
+                              <i class="pi pi-trash" aria-hidden="true"></i>
+                            </button>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="section-empty">{{ 'PRODUCTS.NO_EXTRA_PHOTOS' | translate }}</p>
+                  }
+                  <div class="section-actions">
+                    @if (value.images.length < maxValueImages) {
+                      <label class="action-btn" [class.is-disabled]="uploading">
+                        <input type="file" accept="image/*" multiple [disabled]="uploading"
+                          (change)="onValueFilesSelected(optionIndex, valueIndex, $event, 'extra')" />
+                        <i class="pi pi-plus" aria-hidden="true"></i>
+                        <span>{{ 'PRODUCTS.ADD_EXTRA_PHOTOS' | translate }}</span>
+                      </label>
+                    }
+                    @if (images().length > 0) {
+                      <button type="button" class="action-btn"
+                        [class.is-on]="pickerFor === valueKey(optionIndex, valueIndex) && pickerTarget === 'extra'"
+                        [attr.aria-expanded]="pickerFor === valueKey(optionIndex, valueIndex) && pickerTarget === 'extra'"
+                        (click)="togglePicker(optionIndex, valueIndex, 'extra')">
+                        <i class="pi pi-images" aria-hidden="true"></i>
+                        <span>{{ 'PRODUCTS.PICK_FROM_PRODUCT_PHOTOS' | translate }}</span>
+                      </button>
+                    }
+                  </div>
+                </section>
+              </div>
+
+              @if (pickerFor === valueKey(optionIndex, valueIndex)) {
+                <div class="photo-picker-box">
+                  <p class="picker-hint">
+                    {{ (pickerTarget === 'main' ? 'PRODUCTS.PICK_MAIN_HINT' : 'PRODUCTS.PICK_EXTRA_HINT') | translate }}
+                  </p>
+                  <ul class="photo-picker">
+                    @for (image of images(); track image.file_name) {
+                      <li>
+                        <button type="button" class="picker-item"
+                          [class.is-on]="pickerTarget === 'main' ? value.images[0] === image.file_name : value.images.includes(image.file_name)"
+                          [attr.aria-pressed]="pickerTarget === 'main' ? value.images[0] === image.file_name : value.images.includes(image.file_name)"
+                          (click)="pickImage(value, image.file_name)">
+                          <img [src]="image.url" alt="" />
+                          @if (pickerTarget === 'main' ? value.images[0] === image.file_name : value.images.includes(image.file_name)) {
+                            <i class="pi pi-check" aria-hidden="true"></i>
+                          }
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </li>
+          }
+          <li class="value-add">
+            <input
+              pInputText
+              type="text"
+              [placeholder]="'PRODUCTS.ADD_COLOR_PLACEHOLDER' | translate"
+              [(ngModel)]="newValues[optionIndex]"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown.enter)="addValue(optionIndex, $event)"
+              (blur)="addValue(optionIndex)"
+            />
+            <button type="button" class="btn gray-btn" (click)="addValue(optionIndex)">
+              <i class="pi pi-plus" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_VALUE' | translate }}
+            </button>
+          </li>
+        </ul>
+      } @else {
+        <ul class="value-chips">
+          @for (value of option.values; track value.value; let valueIndex = $index) {
+            <li class="value-chip">
+              <input class="chip-text" type="text" maxlength="50" [value]="value.value" [size]="value.value.length + 1"
+                (change)="renameValue(optionIndex, valueIndex, $any($event.target).value)"
+                [attr.aria-label]="option.name + ' ' + (valueIndex + 1)" />
+              <button type="button" class="chip-remove" (click)="removeValue(optionIndex, valueIndex)"
+                [attr.aria-label]="('PRODUCTS.REMOVE_VALUE' | translate) + ' ' + value.value">
+                <i class="pi pi-times" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+          <li class="value-add">
+            <input
+              pInputText
+              type="text"
+              [placeholder]="'PRODUCTS.ADD_VALUE_PLACEHOLDER' | translate"
+              [(ngModel)]="newValues[optionIndex]"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown.enter)="addValue(optionIndex, $event)"
+              (blur)="addValue(optionIndex)"
+            />
+            <button type="button" class="btn gray-btn" (click)="addValue(optionIndex)">
+              <i class="pi pi-plus" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_VALUE' | translate }}
+            </button>
+          </li>
+        </ul>
+      }
+    </div>
+  }
+
+  @if (options().length < maxOptions) {
+    <div class="add-option-row">
+      <button type="button" class="btn gray-btn" (click)="addOption('color')">
+        <i class="pi pi-palette" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_COLOR_OPTION' | translate }}
+      </button>
+      <button type="button" class="btn gray-btn" (click)="addOption('size')">
+        <i class="pi pi-arrows-h" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_SIZE_OPTION' | translate }}
+      </button>
+      <button type="button" class="btn gray-btn" (click)="addOption('other')">
+        <i class="pi pi-plus" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_OTHER_OPTION' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (variants().length > 0) {
+    <div class="variants">
+      <div class="variants-head">
+        <p class="label">{{ 'PRODUCTS.VARIANTS' | translate }} ({{ variants().length }})</p>
+        <p class="field-hint">{{ 'PRODUCTS.VARIANTS_HINT' | translate }}</p>
+      </div>
+
+      <div class="bulk-row">
+        <label>
+          <span>{{ 'PRODUCTS.STOCK_QUANTITY' | translate }}</span>
+          <input pInputText type="number" min="0" step="1" dir="ltr" [(ngModel)]="bulkStock" [ngModelOptions]="{ standalone: true }" />
+        </label>
+        <label>
+          <span>{{ 'PRODUCTS.VARIANT_PRICE' | translate }}</span>
+          <input pInputText type="number" min="0" step="0.01" dir="ltr" [(ngModel)]="bulkPrice" [ngModelOptions]="{ standalone: true }" />
+        </label>
+        <button type="button" class="btn gray-btn" (click)="applyToAll()">{{ 'PRODUCTS.APPLY_TO_ALL' | translate }}</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="variants-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'PRODUCTS.VARIANT' | translate }}</th>
+              <th scope="col">{{ 'PRODUCTS.IMAGE' | translate }}</th>
+              <th scope="col">{{ 'PRODUCTS.VARIANT_PRICE' | translate }}</th>
+              <th scope="col">{{ 'PRODUCTS.STOCK_QUANTITY' | translate }}</th>
+              <th scope="col">{{ 'PRODUCTS.VARIANT_ON_SALE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (variant of variants(); track variantLabel(variant)) {
+              <tr [class.is-off]="!variant.is_active">
+                <th scope="row">
+                  <span class="variant-name">
+                    @for (value of variant.values; track $index; let i = $index) {
+                      @if (colorOf(i, value); as color) {
+                        <span class="mini-swatch" [style.background]="color" aria-hidden="true"></span>
+                      }
+                      <span>{{ value }}</span>
+                      @if (i < variant.values.length - 1) {
+                        <span class="sep" aria-hidden="true">/</span>
+                      }
+                    }
+                  </span>
+                </th>
+                <td>
+                  <button type="button" class="variant-image" [disabled]="images().length === 0 || hasColorPhoto(variant)" (click)="cycleImage(variant)"
+                    [attr.aria-label]="('PRODUCTS.VARIANT_IMAGE' | translate) + ' ' + variantLabel(variant)"
+                    [title]="'PRODUCTS.VARIANT_IMAGE_HINT' | translate">
+                    @if (variantPhoto(variant); as url) {
+                      <img [src]="url" alt="" />
+                    } @else {
+                      <i class="pi pi-image" aria-hidden="true"></i>
+                    }
+                  </button>
+                </td>
+                <td>
+                  <input pInputText type="number" min="0" step="0.01" dir="ltr" class="num-input"
+                    [placeholder]="basePrice() !== null ? ((basePrice() | number: '1.0-2') ?? '') : ''"
+                    [(ngModel)]="variant.price" (ngModelChange)="onVariantChange()" [ngModelOptions]="{ standalone: true }"
+                    [attr.aria-label]="('PRODUCTS.VARIANT_PRICE' | translate) + ' ' + variantLabel(variant)" />
+                </td>
+                <td>
+                  <input pInputText type="number" min="0" step="1" dir="ltr" class="num-input"
+                    [(ngModel)]="variant.stock_quantity" (ngModelChange)="onVariantChange()" [ngModelOptions]="{ standalone: true }"
+                    [attr.aria-label]="('PRODUCTS.STOCK_QUANTITY' | translate) + ' ' + variantLabel(variant)" />
+                </td>
+                <td>
+                  <input type="checkbox" class="variant-check" [(ngModel)]="variant.is_active" (ngModelChange)="onVariantChange()"
+                    [ngModelOptions]="{ standalone: true }" [attr.aria-label]="('PRODUCTS.VARIANT_ON_SALE' | translate) + ' ' + variantLabel(variant)" />
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">{{ 'PRODUCTS.TOTAL_STOCK' | translate }}</th>
+              <td dir="ltr">{{ totalStock() }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (!valid) {
+    <p class="field-error" role="alert">{{ 'PRODUCTS.OPTIONS_INVALID' | translate }}</p>
+  }
+</fieldset>

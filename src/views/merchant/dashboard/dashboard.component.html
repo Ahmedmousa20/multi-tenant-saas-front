@@ -1,23 +1,27 @@
 <section class="orders-workspace mw-page">
-  <app-page-header title="SIDE_MENU.DASHBOARD" subtitle="DASHBOARD.SUBTITLE" />
+  <app-page-header title="DASHBOARD.OVERVIEW" />
 
-  <div class="mw-card filters">
-    <label class="order-field">
-      <span>{{ 'DASHBOARD.DATE' | translate }}</span>
-      <input type="date" name="date" [(ngModel)]="date" [max]="today" (change)="load()" />
-    </label>
-    <label class="order-field product-field">
-      <span>{{ 'DASHBOARD.PRODUCT' | translate }}</span>
-      <select name="product" [(ngModel)]="productId" (ngModelChange)="load()">
+  <div class="filters">
+    <h2 class="filters-title">{{ 'DASHBOARD.STATUS_BY_CREATED' | translate }}</h2>
+    <div class="filters-controls">
+      <!-- The pill shows the chosen day; the native date input covers it and opens the browser's picker -->
+      <label class="date-pill">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        @if (date === today) {
+          <strong>{{ 'DASHBOARD.TODAY' | translate }}</strong>
+        }
+        <span>{{ fullDate(date) }}</span>
+        <input type="date" name="date" [(ngModel)]="date" [max]="today" (change)="load()" (click)="openPicker($event)"
+          [attr.aria-label]="'DASHBOARD.DATE' | translate" />
+      </label>
+      <select class="product-select" name="product" [(ngModel)]="productId" (ngModelChange)="load()"
+        [attr.aria-label]="'DASHBOARD.PRODUCT' | translate">
         <option [ngValue]="null">{{ 'DASHBOARD.ALL_PRODUCTS' | translate }}</option>
         @for (product of products; track product.id) {
           <option [ngValue]="product.id">{{ product.name }}</option>
         }
       </select>
-    </label>
-    @if (date !== today) {
-      <button type="button" class="order-button quiet" (click)="resetDate()">{{ 'DASHBOARD.TODAY' | translate }}</button>
-    }
+    </div>
   </div>
 
   @if (loadFailed) {
@@ -38,65 +42,50 @@
   </div>
 
   <article class="mw-card chart-card">
-    <header class="mw-toolbar chart-head">
+    <header class="chart-head">
       <div>
-        <h2 class="mw-card-title">{{ 'DASHBOARD.DAILY_ORDERS' | translate }}</h2>
+        <h2 class="chart-title">{{ 'DASHBOARD.DAILY_ORDERS' | translate }}</h2>
         @if (overview) {
-          <p class="muted">{{ 'DASHBOARD.CHART_RANGE' | translate: { count: overview.chart_total } }}</p>
+          <p class="chart-sub">{{ 'DASHBOARD.CHART_RANGE' | translate: { count: overview.chart_total } }}</p>
         }
       </div>
-      <button type="button" class="order-button quiet" (click)="showTable = !showTable" [attr.aria-pressed]="showTable">
-        <i class="pi" [class.pi-table]="!showTable" [class.pi-chart-line]="showTable" aria-hidden="true"></i>
-        {{ (showTable ? 'DASHBOARD.SHOW_CHART' : 'DASHBOARD.SHOW_TABLE') | translate }}
-      </button>
+      @if (overview?.daily?.length) {
+        <div class="range-pill">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <strong>{{ 'DASHBOARD.LAST_30_DAYS' | translate }}</strong>
+          <span>{{ rangeLabel() }}</span>
+        </div>
+      }
     </header>
 
-    @if (overview && !showTable) {
-      <div class="chart" dir="ltr">
-        <svg #svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" role="img"
+    <div class="chart" dir="ltr" #chartBox [hidden]="!overview">
+      @if (overview) {
+        <svg #svg [attr.width]="width" [attr.height]="height" [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img"
           [attr.aria-label]="'DASHBOARD.DAILY_ORDERS' | translate"
           (mousemove)="hoverAt($event, svg)" (mouseleave)="hovered = null">
           @for (tick of yTicks; track tick) {
             <line class="grid" [attr.x1]="pad.left" [attr.x2]="width - pad.right" [attr.y1]="yFor(tick)" [attr.y2]="yFor(tick)" />
-            <text class="axis" [attr.x]="pad.left - 8" [attr.y]="yFor(tick) + 4" text-anchor="end">{{ tick }}</text>
+            <text class="axis" [attr.x]="pad.left - 14" [attr.y]="yFor(tick) + 4" text-anchor="end">{{ tick }}</text>
           }
-          @for (point of xLabels; track point.day.date) {
-            <text class="axis" [attr.x]="point.x" [attr.y]="height - 8" text-anchor="middle">{{ point.day.date | date: 'd/M' }}</text>
+          @for (point of xLabels; track point.day.date; let first = $first; let last = $last) {
+            <text class="axis" [attr.x]="point.x" [attr.y]="height - 4"
+              [attr.text-anchor]="first ? 'start' : last ? 'end' : 'middle'">{{ dayLabel(point.day.date) }}</text>
           }
-          <path class="area" [attr.d]="areaPath" />
           <path class="line" [attr.d]="linePath" />
           @if (hovered) {
             <line class="crosshair" [attr.x1]="hovered.x" [attr.x2]="hovered.x" [attr.y1]="pad.top" [attr.y2]="height - pad.bottom" />
-            <circle class="dot" [attr.cx]="hovered.x" [attr.cy]="hovered.y" r="5" />
+            <circle class="dot" [attr.cx]="hovered.x" [attr.cy]="hovered.y" r="4" />
           }
         </svg>
         @if (hovered) {
-          <div class="tooltip" [style.left]="tooltipLeft(hovered)" [style.top]="tooltipTop(hovered)" role="status">
-            <span>{{ hovered.day.date | date: 'EEE d/M' }}</span>
-            <strong>{{ hovered.day.count | number }}</strong>
+          <div class="tooltip" [class.flip]="hovered.x > width - 200" [style.left.px]="hovered.x" [style.top.px]="hovered.y" role="status">
+            <span dir="ltr">{{ slashDate(hovered.day.date) }}</span>
+            <strong>{{ 'DASHBOARD.ORDERS_COUNT' | translate }} : {{ hovered.day.count | number }}</strong>
           </div>
         }
-      </div>
-    } @else if (overview) {
-      <div class="mw-table-wrap">
-        <table class="mw-table">
-          <thead>
-            <tr>
-              <th scope="col">{{ 'DASHBOARD.DAY' | translate }}</th>
-              <th scope="col">{{ 'DASHBOARD.ORDERS' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (day of overview.daily; track day.date) {
-              <tr>
-                <td class="num">{{ day.date }}</td>
-                <td class="num">{{ day.count | number }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    } @else if (loading) {
+      }
+    </div>
+    @if (!overview && loading) {
       <div class="mw-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'COMMON.LOADING' | translate }}</div>
     }
   </article>

@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { GenericCheckboxComponent } from '../../../../shared/geniric-checkbox/geniric-checkbox.component';
 import { GeniricAstricComponent } from '../../../../shared/geniric-astric/geniric-astric.component';
+import { storefrontPrefix } from '@/utils/store-url';
 
 @Component({
   selector: 'app-tenant-modal',
@@ -38,8 +39,8 @@ export class TenantModalComponent extends BasePopupComponent<Tenant> implements 
   fb = inject(FormBuilder);
   isCreateMode = false;
   declare viewMode: ViewModeEnum;
-  // The storefront address is {subdomain}.{base domain}
-  baseDomain = window.location.hostname.substring(window.location.hostname.indexOf('.') + 1);
+  // The storefront address is {main domain}/store/{slug}; the slug is typed after this prefix
+  storefrontPrefix = storefrontPrefix();
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: any) {
     super();

@@ -36,7 +36,8 @@ export class TenantThemeService {
     if (primary) {
       style.setProperty('--color-primary', primary);
       style.setProperty('--color-primary-hover', `color-mix(in srgb, ${primary} 85%, black)`);
-      style.setProperty('--color-primary-light', `color-mix(in srgb, ${primary} 10%, white)`);
+      // Mixed with the page surface, not white, so the tint stays dark in dark mode (.dark sets the strength)
+      style.setProperty('--color-primary-light', `color-mix(in srgb, ${primary} var(--color-primary-light-mix, 10%), var(--color-surface-0))`);
       style.setProperty('--color-primary-contrast', this.contrastText(primary));
     }
 

@@ -12,6 +12,14 @@ import { DateRange, isoDay, RangePickerComponent } from '@/shared/range-picker/r
 import { ORDER_BACKDROP_CLASS, ORDER_PANEL_CLASS } from '../../orders/order-ui';
 import { ExpenseDialogComponent } from './expense-dialog/expense-dialog.component';
 
+interface CalcFormula {
+  result: string;
+  terms: { op?: string; label: string }[];
+  note?: string;
+  wide?: boolean;
+  highlight?: boolean;
+}
+
 @Component({
   selector: 'app-product-profitability',
   imports: [RouterModule, TranslateModule, DecimalPipe, RangePickerComponent],
@@ -34,6 +42,23 @@ export class ProductProfitabilityComponent implements OnInit, OnDestroy {
   data: ProductProfitability | null = null;
   loading = false;
   loadFailed = false;
+
+  // "How are these numbers worked out?" box above the daily table, in the order the money adds up.
+  readonly formulas: CalcFormula[] = [
+    { result: 'PRODUCTS.NET_SALES', terms: [{ label: 'PRODUCTS.CALC_UNIT_PRICE' }, { op: '×', label: 'PRODUCTS.DELIVERED_PIECES' }], note: 'PRODUCTS.CALC_NOTE_NET_SALES' },
+    { result: 'PRODUCTS.PIECES_COST', terms: [{ label: 'PRODUCTS.UNIT_COST' }, { op: '×', label: 'PRODUCTS.DELIVERED_PIECES' }] },
+    { result: 'PRODUCTS.NET_SHIPPING_COST', terms: [{ label: 'PRODUCTS.CALC_CARRIER_COST' }, { op: '−', label: 'PRODUCTS.CALC_CUSTOMER_SHIPPING' }], note: 'PRODUCTS.CALC_NOTE_SHIPPING' },
+    {
+      result: 'PRODUCTS.EXPENSES',
+      terms: [{ label: 'PRODUCTS.AD_SPEND' }, { op: '+', label: 'PRODUCTS.OTHER_EXPENSES' }, { op: '+', label: 'PRODUCTS.PIECES_COST' }, { op: '+', label: 'PRODUCTS.NET_SHIPPING_COST' }],
+      note: 'PRODUCTS.CALC_NOTE_EXPENSES',
+      wide: true,
+    },
+    { result: 'PRODUCTS.PROFIT', terms: [{ label: 'PRODUCTS.NET_SALES' }, { op: '−', label: 'PRODUCTS.EXPENSES' }], highlight: true },
+    { result: 'PRODUCTS.MARGIN', terms: [{ label: 'PRODUCTS.PROFIT' }, { op: '÷', label: 'PRODUCTS.NET_SALES' }, { op: '×', label: '100' }] },
+    { result: 'PRODUCTS.CPR', terms: [{ label: 'PRODUCTS.AD_SPEND' }, { op: '÷', label: 'PRODUCTS.TOTAL_ORDERS_CARD' }] },
+    { result: 'PRODUCTS.COST_PER_DELIVERED', terms: [{ label: 'PRODUCTS.AD_SPEND' }, { op: '÷', label: 'PRODUCTS.CALC_DELIVERED_ORDERS' }] },
+  ];
 
   ngOnInit(): void {
     this.id = Number(this.route.snapshot.paramMap.get('id'));

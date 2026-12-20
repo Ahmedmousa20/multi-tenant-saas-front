@@ -42,6 +42,10 @@
   --color-border-hover: #cbd5e1; /* input hover border */
   --color-border-strong: #94a3b8; /* active input border */
   --color-selected: #e2e8f0; /* active nav item, selected row */
+  --color-selected-hover: color-mix(in srgb, var(--color-selected), var(--color-surface-900) 6%); /* hovered selected option */
+  /* Brand-coloured text on a surface (selected option, active item): the brand itself in light mode,
+     a lighter shade of it in dark mode so it stays readable */
+  --color-primary-text: var(--color-primary);
 
   /* Inverse (dark) card on the pricing page */
   --color-inverse-bg: #0f172a;
@@ -98,6 +102,8 @@
   --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 1px 3px 0 rgb(15 23 42 / 0.06);
   --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
   --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.08);
+  /* Floating panels: dropdown lists, date pickers, popovers, popup menus */
+  --shadow-overlay: 0 12px 28px -8px rgb(15 23 42 / 0.18), 0 2px 6px -2px rgb(15 23 42 / 0.08);
 
   /* Type: Cairo (Google Fonts, loaded in index.html) */
   --font-sans: 'Cairo Variable', 'Cairo', sans-serif;

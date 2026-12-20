@@ -26,15 +26,3 @@ export function homeUrl(cookieService: CookieService): string {
   return homeUrlFor(cookieService.getCookie(COOKIE_ENUM.USER_DATA) as LoggedInUser | null);
 }
 
-// The admin host of this deployment: the first label of the current host replaced with "admin"
-// (brand1.example.com -> admin.example.com, keeping the port).
-export function adminHostOrigin(): string {
-  const { protocol, host } = window.location;
-  return `${protocol}//admin.${host.substring(host.indexOf('.') + 1)}`;
-}
-
-// The public storefront of a store: <subdomain>.<base domain>
-export function storefrontOrigin(subdomain: string): string {
-  const { protocol, host } = window.location;
-  return `${protocol}//${subdomain}.${host.substring(host.indexOf('.') + 1)}`;
-}

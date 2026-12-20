@@ -10,10 +10,25 @@
 
   @if (confirmation) {
     <dl class="confirmation-details">
-      <div>
-        <dt>{{ 'STORE.PRODUCT' | translate }}</dt>
-        <dd>{{ confirmation.product_name }} × {{ confirmation.quantity }}</dd>
-      </div>
+      @if (confirmation.lines?.length) {
+        @for (line of confirmation.lines; track $index) {
+          <div>
+            <dt dir="auto">{{ line.product_name }}@if (line.variant_name) { <small> ({{ line.variant_name }})</small> }</dt>
+            <dd dir="ltr">× {{ line.quantity }}</dd>
+          </div>
+        }
+      } @else {
+        <div>
+          <dt>{{ 'STORE.PRODUCT' | translate }}</dt>
+          <dd>{{ confirmation.product_name }} × {{ confirmation.quantity }}</dd>
+        </div>
+      }
+      @if (confirmation.shipping_fee) {
+        <div>
+          <dt>{{ 'STORE.SHIPPING' | translate }}</dt>
+          <dd><span dir="ltr">{{ confirmation.shipping_fee | number: '1.0-2' }}</span> {{ 'STORE.CURRENCY' | translate }}</dd>
+        </div>
+      }
       <div>
         <dt>{{ 'STORE.TOTAL' | translate }}</dt>
         <dd>
@@ -24,5 +39,5 @@
     </dl>
   }
 
-  <a class="btn primary-btn back-btn" routerLink="/">{{ 'STORE.BACK_TO_STORE' | translate }}</a>
+  <a class="btn primary-btn back-btn" [routerLink]="storeInfoService.storeBase">{{ 'STORE.BACK_TO_STORE' | translate }}</a>
 </section>

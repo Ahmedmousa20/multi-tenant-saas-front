@@ -1,0 +1,115 @@
+<nav class="breadcrumbs" [attr.aria-label]="'STORE.BREADCRUMB' | translate">
+  <a [routerLink]="storeInfoService.storeBase">{{ 'STORE.HOME' | translate }}</a>
+  <i class="pi pi-angle-left rtl-only" aria-hidden="true"></i>
+  <i class="pi pi-angle-right ltr-only" aria-hidden="true"></i>
+  @if (categoryName; as name) {
+    <a [routerLink]="[]" [queryParams]="{}">{{ 'STORE.ALL_PRODUCTS' | translate }}</a>
+    @for (parent of parentPath; track parent.id) {
+      <i class="pi pi-angle-left rtl-only" aria-hidden="true"></i>
+      <i class="pi pi-angle-right ltr-only" aria-hidden="true"></i>
+      <a [routerLink]="[]" [queryParams]="{ category: parent.id }" dir="auto">{{ parent.name }}</a>
+    }
+    <i class="pi pi-angle-left rtl-only" aria-hidden="true"></i>
+    <i class="pi pi-angle-right ltr-only" aria-hidden="true"></i>
+    <span aria-current="page" dir="auto">{{ name }}</span>
+  } @else {
+    <span aria-current="page">{{ 'STORE.ALL_PRODUCTS' | translate }}</span>
+  }
+</nav>
+
+<header class="page-head">
+  <h1 class="page-title">{{ categoryName ?? ('STORE.ALL_PRODUCTS' | translate) }}</h1>
+  @if (totalItems > 0) {
+    <p class="page-text">{{ 'STORE.ALL_PRODUCTS_TEXT' | translate: { count: totalItems } }}</p>
+  }
+</header>
+
+@if (categories.length > 0) {
+  <nav class="category-bar" [attr.aria-label]="'STORE.CATEGORIES' | translate">
+    <button type="button" class="category-chip" [class.is-selected]="categoryId === null"
+      [attr.aria-pressed]="categoryId === null" (click)="selectCategory(null)">
+      {{ 'STORE.ALL' | translate }}
+    </button>
+    @for (category of mainCategories; track category.id) {
+      <button type="button" class="category-chip" [class.is-selected]="selectedMain?.id === category.id"
+        [attr.aria-pressed]="selectedMain?.id === category.id" (click)="selectCategory(category.id)">
+        {{ category.name }}
+      </button>
+    }
+  </nav>
+  @if (selectedSubs.length > 0 && selectedMain; as main) {
+    <nav class="sub-bar" [attr.aria-label]="'STORE.SUB_CATEGORIES_OF' | translate: { name: main.name }">
+      <button type="button" class="sub-chip" [class.is-selected]="categoryId === main.id"
+        [attr.aria-pressed]="categoryId === main.id" (click)="selectCategory(main.id)">
+        {{ 'STORE.ALL' | translate }}
+      </button>
+      @for (sub of selectedSubs; track sub.id) {
+        <button type="button" class="sub-chip" [class.is-selected]="selectedSub?.id === sub.id"
+          [attr.aria-pressed]="selectedSub?.id === sub.id" (click)="selectCategory(sub.id)">
+          {{ sub.name }}
+        </button>
+      }
+    </nav>
+  }
+  @if (selectedThirds.length > 0 && selectedSub; as sub) {
+    <nav class="sub-bar sub-bar-3" [attr.aria-label]="'STORE.SUB_CATEGORIES_OF' | translate: { name: sub.name }">
+      <button type="button" class="sub-chip" [class.is-selected]="categoryId === sub.id"
+        [attr.aria-pressed]="categoryId === sub.id" (click)="selectCategory(sub.id)">
+        {{ 'STORE.ALL' | translate }}
+      </button>
+      @for (third of selectedThirds; track third.id) {
+        <button type="button" class="sub-chip" [class.is-selected]="categoryId === third.id"
+          [attr.aria-pressed]="categoryId === third.id" (click)="selectCategory(third.id)">
+          {{ third.name }}
+        </button>
+      }
+    </nav>
+  }
+}
+
+@if (loadFailed) {
+  <div class="workspace-state workspace-state-error mb-4">
+    <p role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+    <button type="button" class="btn gray-btn" [disabled]="loading" (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+  </div>
+}
+
+@if (products.length > 0) {
+  <ul class="product-grid" [class.is-loading]="loading">
+    @for (product of products; track product.id) {
+      <li><app-product-card [product]="product" /></li>
+    }
+  </ul>
+
+  @if (pageCount > 1) {
+    <nav class="pager" [attr.aria-label]="'STORE.PAGES' | translate">
+      <button type="button" class="pager-btn" [disabled]="page === 1 || loading" (click)="goToPage(page - 1)"
+        [attr.aria-label]="'STORE.PREVIOUS_PAGE' | translate">
+        <i class="pi pi-chevron-right rtl-only" aria-hidden="true"></i>
+        <i class="pi pi-chevron-left ltr-only" aria-hidden="true"></i>
+      </button>
+      @for (n of pages; track $index) {
+        @if (n === null) {
+          <span class="pager-gap" aria-hidden="true">…</span>
+        } @else {
+          <button type="button" class="pager-btn" [class.is-current]="n === page" [attr.aria-current]="n === page ? 'page' : null"
+            [disabled]="loading" (click)="goToPage(n)" [attr.aria-label]="'STORE.PAGE_N' | translate: { page: n }">
+            {{ n }}
+          </button>
+        }
+      }
+      <button type="button" class="pager-btn" [disabled]="page === pageCount || loading" (click)="goToPage(page + 1)"
+        [attr.aria-label]="'STORE.NEXT_PAGE' | translate">
+        <i class="pi pi-chevron-left rtl-only" aria-hidden="true"></i>
+        <i class="pi pi-chevron-right ltr-only" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+} @else if (loading) {
+  <div class="empty-state" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></div>
+} @else if (!loadFailed) {
+  <div class="empty-state" role="status">
+    <i class="pi pi-inbox" aria-hidden="true"></i>
+    <p>{{ 'STORE.NO_PRODUCTS' | translate }}</p>
+  </div>
+}

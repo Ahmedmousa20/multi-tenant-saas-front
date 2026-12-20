@@ -1,0 +1,41 @@
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form()">
+  <div>
+    <app-geniric-astric labelKey="STORE.CUSTOMER_NAME" for="customerName"></app-geniric-astric>
+    <input fluid="true" id="customerName" pInputText type="text" autocomplete="name" formControlName="customer_name" />
+    <app-validation-messages [control]="control('customer_name')"></app-validation-messages>
+  </div>
+  <div>
+    <app-geniric-astric labelKey="STORE.PHONE" for="customerPhone"></app-geniric-astric>
+    <input fluid="true" id="customerPhone" pInputText type="tel" inputmode="numeric" autocomplete="tel" dir="ltr"
+      placeholder="01XXXXXXXXX" formControlName="phone" />
+    <app-validation-messages [control]="control('phone')"></app-validation-messages>
+  </div>
+  <div>
+    <app-geniric-astric labelKey="STORE.GOVERNORATE" for="governorate"></app-geniric-astric>
+    <p-select formControlName="governorate" [options]="governorates" optionValue="value" optionLabel="label" inputId="governorate"
+      [fluid]="true" appendTo="body" scrollHeight="260px" placeholder="{{ 'STORE.CHOOSE_GOVERNORATE' | translate }}"></p-select>
+    <app-validation-messages [control]="control('governorate')"></app-validation-messages>
+  </div>
+  <div>
+    <app-geniric-astric labelKey="STORE.CITY" for="city"></app-geniric-astric>
+    <input fluid="true" id="city" pInputText type="text" autocomplete="address-level2" formControlName="city" />
+    <app-validation-messages [control]="control('city')"></app-validation-messages>
+  </div>
+  <div class="sm:col-span-2">
+    <app-geniric-astric labelKey="STORE.ADDRESS" for="address"></app-geniric-astric>
+    <textarea class="w-full" id="address" pTextarea rows="2" autocomplete="street-address"
+      placeholder="{{ 'STORE.ADDRESS_PLACEHOLDER' | translate }}" formControlName="address"></textarea>
+    <app-validation-messages [control]="control('address')"></app-validation-messages>
+  </div>
+  <div class="sm:col-span-2">
+    <label class="label" for="notes">{{ 'STORE.NOTES' | translate }}</label>
+    <textarea class="w-full" id="notes" pTextarea rows="2" formControlName="notes"></textarea>
+    <app-validation-messages [control]="control('notes')"></app-validation-messages>
+  </div>
+  <!-- Bot trap: hidden from people (and screen readers); bots fill every field in.
+       Clipped in place: a far negative offset would make a right-to-left page scroll sideways. -->
+  <div style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0" aria-hidden="true">
+    <label for="website">Website</label>
+    <input id="website" type="text" tabindex="-1" autocomplete="off" formControlName="website" />
+  </div>
+</div>

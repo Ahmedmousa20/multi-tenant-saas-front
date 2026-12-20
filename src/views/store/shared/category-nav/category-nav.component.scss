@@ -1,0 +1,284 @@
+// The category menu sits inside the sticky header, under the brand row. It reads the --sf-* tokens of the store layout.
+:host {
+  display: block;
+}
+
+.cat-nav {
+  position: relative;
+  border-block-start: 1px solid var(--sf-line);
+}
+
+.cat-chevron {
+  font-size: 0.6875rem;
+  transition: transform 150ms ease;
+}
+
+[aria-expanded='true'] > .cat-chevron {
+  transform: rotate(180deg);
+}
+
+// Wide screens
+.cat-row {
+  display: none;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 900px) {
+    display: flex;
+  }
+}
+
+.cat-item {
+  position: relative;
+}
+
+.cat-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.875rem;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sf-body);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  // The line under the open or current category
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.75rem;
+    inset-block-end: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--sf-brand);
+    transform: scaleX(0);
+    transition: transform 150ms ease;
+  }
+
+  &:hover,
+  &[aria-expanded='true'],
+  &.is-active {
+    color: var(--sf-ink);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &.is-active {
+    color: var(--sf-brand);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sf-brand);
+    outline-offset: -2px;
+    border-radius: 0.5rem;
+  }
+}
+
+.cat-dropdown {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  min-width: 14rem;
+  padding: 0.5rem;
+  border-radius: var(--sf-r-md);
+  background: #fff;
+  border: 1px solid var(--sf-line);
+  box-shadow: 0 18px 40px -16px rgb(15 23 42 / 0.25);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s linear 120ms;
+
+  &.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease;
+  }
+}
+
+.cat-subs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:host-context([dir='rtl']) .ltr-only,
+:host-context([dir='ltr']) .rtl-only {
+  display: none;
+}
+
+.cat-sub.has-children {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cat-sub.is-open {
+  color: var(--sf-ink);
+  background: var(--sf-brand-soft);
+}
+
+.cat-sub-arrow {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+}
+
+// The third level column, beside the dropdown and as tall as it
+.cat-flyout {
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: calc(100% - 0.25rem);
+  min-width: 13rem;
+  padding: 0.5rem;
+  border-radius: var(--sf-r-md);
+  background: #fff;
+  border: 1px solid var(--sf-line);
+  box-shadow: 0 18px 40px -16px rgb(15 23 42 / 0.25);
+  display: none;
+
+  &.is-open {
+    display: block;
+  }
+}
+
+.cat-all,
+.cat-sub {
+  display: block;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  color: var(--sf-body);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sf-ink);
+    background: var(--sf-brand-soft);
+    outline: none;
+  }
+}
+
+.cat-all {
+  font-weight: 700;
+  color: var(--sf-brand);
+  margin-block-end: 0.25rem;
+  border-block-end: 1px solid var(--sf-line);
+  border-radius: 0.625rem 0.625rem 0 0;
+}
+
+// Small screens
+.cat-mobile {
+  @media (min-width: 900px) {
+    display: none;
+  }
+}
+
+.cat-mobile-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.875rem;
+  font-weight: 700;
+  color: var(--sf-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  .cat-chevron {
+    margin-inline-start: auto;
+  }
+}
+
+.cat-mobile-list {
+  margin: 0 0 0.75rem;
+  padding: 0.25rem;
+  list-style: none;
+  border-radius: var(--sf-r-md);
+  background: #fff;
+  border: 1px solid var(--sf-line);
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.cat-mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sf-ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0.625rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sf-brand-soft);
+  }
+}
+
+.cat-mobile-subs {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  padding-inline-start: 0.75rem;
+  list-style: none;
+  border-inline-start: 2px solid var(--sf-brand-soft);
+  margin-inline-start: 0.75rem;
+}
+
+.cat-mobile-sub-toggle {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+}
+
+.cat-mobile-sub {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--sf-body);
+  text-decoration: none;
+  border-radius: 0.5rem;
+
+  &:hover {
+    color: var(--sf-ink);
+    background: var(--sf-brand-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-dropdown,
+  .cat-chevron,
+  .cat-link::after {
+    transition: none;
+  }
+}

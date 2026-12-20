@@ -1,5 +1,5 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,6 +10,8 @@ import { Product } from '@/models/merchant/product/product';
 import { DailyCount, OrderOverview } from '@/models/merchant/insights/merchant-insights';
 import { ORDER_STATUS, getOrderStatusLabelKey } from '@/constants/order-status';
 import { PageHeaderComponent } from '@/shared/page-header/page-header.component';
+import { LanguageService } from '@/services/shared/language.service';
+import { LANGUAGE_ENUM } from '@/enums/language-enum';
 
 interface StatusCard {
   key: string;
@@ -34,13 +36,17 @@ const CHART_DAYS = 30;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterModule, TranslateModule, FormsModule, DatePipe, DecimalPipe, PageHeaderComponent],
+  imports: [RouterModule, TranslateModule, FormsModule, DecimalPipe, PageHeaderComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private orderService = inject(OrderService);
   private productService = inject(ProductService);
+  private languageService = inject(LanguageService);
+  private zone = inject(NgZone);
+  private resizeObserver?: ResizeObserver;
+  @ViewChild('chartBox') chartBox?: ElementRef<HTMLElement>;
   private destroy$ = new Subject<void>();
   private reload$ = new Subject<void>();
 
@@ -60,18 +66,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   overview: OrderOverview | null = null;
   loading = false;
   loadFailed = false;
-  showTable = false;
   hovered: ChartPoint | null = null;
 
-  // Chart geometry (SVG user units)
-  readonly width = 720;
-  readonly height = 240;
-  readonly pad = { top: 16, right: 16, bottom: 28, left: 36 };
+  // Chart geometry in CSS pixels: the width follows the card, so text is never stretched
+  width = 720;
+  readonly height = 250;
+  readonly pad = { top: 12, right: 12, bottom: 36, left: 56 };
   points: ChartPoint[] = [];
   yTicks: number[] = [];
   xLabels: ChartPoint[] = [];
   linePath = '';
-  areaPath = '';
 
   ngOnInit(): void {
     this.reload$
@@ -104,6 +108,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       )
       .subscribe((overview) => {
         this.overview = overview;
+        this.hovered = null;
         this.buildChart(overview.daily);
       });
     this.load();
@@ -113,18 +118,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({ next: (products) => (this.products = products), error: () => (this.products = []) });
   }
 
+  ngAfterViewInit(): void {
+    const box = this.chartBox?.nativeElement;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (next > 0 && next !== this.width) {
+        this.zone.run(() => {
+          this.width = next;
+          this.hovered = null;
+          if (this.overview) this.buildChart(this.overview.daily);
+        });
+      }
+    });
+    this.resizeObserver.observe(box);
+  }
+
   ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   load(): void {
     this.reload$.next();
-  }
-
-  resetDate(): void {
-    this.date = this.today;
-    this.load();
   }
 
   count(key: string): number | null {
@@ -140,7 +157,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private buildChart(days: DailyCount[]): void {
-    const innerW = this.width - this.pad.left - this.pad.right;
+    const innerW = Math.max(1, this.width - this.pad.left - this.pad.right);
     const innerH = this.height - this.pad.top - this.pad.bottom;
     const max = Math.max(...days.map((d) => d.count), 0);
     const step = niceStep(max);
@@ -154,13 +171,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       y: this.pad.top + innerH - (day.count / top) * innerH,
       day,
     }));
-    this.linePath = this.points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-    const base = this.pad.top + innerH;
-    this.areaPath = this.points.length
-      ? `${this.linePath} L${this.points[this.points.length - 1].x.toFixed(1)},${base} L${this.points[0].x.toFixed(1)},${base} Z`
-      : '';
-    const every = Math.max(1, Math.ceil(this.points.length / 6));
-    this.xLabels = this.points.filter((_, i) => i % every === 0 || i === this.points.length - 1);
+    this.linePath = smoothPath(this.points);
+
+    // About ten evenly spaced day labels, always ending on the last day
+    const every = Math.max(1, Math.ceil(this.points.length / 10));
+    const last = this.points.length - 1;
+    this.xLabels = this.points.filter((_, i) => (i % every === 0 && last - i >= every) || i === last);
   }
 
   yFor(value: number): number {
@@ -178,13 +194,79 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.hovered = nearest;
   }
 
-  tooltipLeft(point: ChartPoint): string {
-    return `${(point.x / this.width) * 100}%`;
+  private get locale(): string {
+    return this.languageService.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC ? 'ar-EG-u-nu-latn' : 'en-GB';
   }
 
-  tooltipTop(point: ChartPoint): string {
-    return `${(point.y / this.height) * 100}%`;
+  /** '19 نوفمبر' */
+  dayLabel(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'long' }).format(parseIsoDate(iso));
   }
+
+  /** '18 ديسمبر 2026' */
+  fullDate(iso: string): string {
+    if (!iso) return '';
+    return new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseIsoDate(iso));
+  }
+
+  /** '19 نوفمبر 2026 – 18 ديسمبر 2026' */
+  rangeLabel(): string {
+    const days = this.overview?.daily ?? [];
+    if (!days.length) return '';
+    return `${this.fullDate(days[0].date)} – ${this.fullDate(days[days.length - 1].date)}`;
+  }
+
+  // Chrome only opens the date picker from its own icon; open it from anywhere on the pill
+  openPicker(event: MouseEvent): void {
+    const input = event.target as HTMLInputElement;
+    try {
+      input.showPicker?.();
+    } catch {
+      // Older browsers: the input's own click behaviour still applies
+    }
+  }
+
+  /** '2026/12/03' */
+  slashDate(iso: string): string {
+    return iso.replace(/-/g, '/');
+  }
+}
+
+function parseIsoDate(iso: string): Date {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+// Monotone cubic curve (Fritsch–Carlson): smooth, and never dips below zero or overshoots a peak
+function smoothPath(points: { x: number; y: number }[]): string {
+  const n = points.length;
+  if (!n) return '';
+  if (n === 1) return `M${points[0].x},${points[0].y}`;
+  const dx: number[] = [];
+  const slope: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(points[i + 1].x - points[i].x);
+    slope.push((points[i + 1].y - points[i].y) / dx[i]);
+  }
+  const tangent: number[] = [slope[0]];
+  for (let i = 1; i < n - 1; i++) {
+    if (slope[i - 1] * slope[i] <= 0) tangent.push(0);
+    else {
+      const w1 = 2 * dx[i] + dx[i - 1];
+      const w2 = dx[i] + 2 * dx[i - 1];
+      tangent.push((w1 + w2) / (w1 / slope[i - 1] + w2 / slope[i]));
+    }
+  }
+  tangent.push(slope[n - 2]);
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(points[0].x)},${f(points[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i];
+    const q = points[i + 1];
+    const h = dx[i] / 3;
+    d += ` C${f(p.x + h)},${f(p.y + tangent[i] * h)} ${f(q.x - h)},${f(q.y - tangent[i + 1] * h)} ${f(q.x)},${f(q.y)}`;
+  }
+  return d;
 }
 
 function niceStep(max: number): number {

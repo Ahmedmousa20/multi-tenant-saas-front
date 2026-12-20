@@ -91,19 +91,7 @@
         <article class="mw-card images-card">
           <h2>{{ 'PRODUCTS.PRODUCT_IMAGES' | translate }}</h2>
           @if (p.images.length) {
-            <a class="main-image" [href]="p.images[selectedImage]?.url" target="_blank" rel="noopener">
-              <img [src]="p.images[selectedImage]?.url" [alt]="p.name" />
-            </a>
-            @if (p.images.length > 1) {
-              <div class="thumbs">
-                @for (image of p.images; track image.url; let i = $index) {
-                  <button type="button" [class.active]="i === selectedImage" (click)="selectedImage = i"
-                    [attr.aria-label]="('PRODUCTS.IMAGE' | translate) + ' ' + (i + 1)" [attr.aria-pressed]="i === selectedImage">
-                    <img [src]="image.url" alt="" loading="lazy" />
-                  </button>
-                }
-              </div>
-            }
+            <app-product-gallery [images]="imageUrls" [alt]="p.name" />
           } @else {
             <p class="muted">{{ 'PRODUCTS.NO_IMAGES' | translate }}</p>
           }

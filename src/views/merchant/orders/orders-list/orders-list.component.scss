@@ -140,3 +140,32 @@
   .order-search { flex-basis: 100%; max-width: none; }
   .toolbar-actions { margin-inline-start: auto; }
 }
+
+// "12 orders in «Pending confirmation»": how many orders the tab, search and filters match (all pages)
+.orders-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--order-line);
+  color: var(--order-muted);
+  font-size: 0.875rem;
+
+  > .pi { color: var(--order-accent); }
+  strong { color: var(--order-text); font-size: 0.95rem; font-weight: 700; }
+
+  .summary-filtered {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--order-tint);
+    color: var(--order-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    .pi { font-size: 0.7rem; }
+  }
+}

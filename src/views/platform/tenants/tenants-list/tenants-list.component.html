@@ -130,7 +130,7 @@
                     [href]="getStoreUrl(tenant)"
                     target="_blank"
                     rel="noopener"
-                    >{{ tenant.subdomain }}</a
+                    >/{{ storePathPrefix }}/{{ tenant.subdomain }}</a
                   >
                 </td>
                 <td>{{ tenant.monthly_fee | number: '1.0-2' }}</td>

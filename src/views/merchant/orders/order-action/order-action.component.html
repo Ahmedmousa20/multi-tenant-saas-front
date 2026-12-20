@@ -40,6 +40,7 @@
             <section class="delivery-line">
               <span class="muted">{{ 'ORDERS.PRODUCT' | translate }}</span>
               <h3>{{ line.product_name }}</h3>
+              @if (line.variant_name) { <p class="muted">{{ line.variant_name }}</p> }
               @if (line.specifications) { <p class="muted">{{ line.specifications }}</p> }
               <div class="order-grid">
                 <label class="order-field">{{ 'ORDERS.DELIVERED_QUANTITY' | translate }}
@@ -62,7 +63,7 @@
           <label class="order-field">{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}
             <span class="unit-field">
               <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping"
-                [(ngModel)]="deliveryShipping" (ngModelChange)="updateDelivery()" required />
+                [ngModel]="deliveryShipping" (ngModelChange)="setDeliveryShipping($event)" required />
               <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
             </span>
           </label>
@@ -138,6 +139,16 @@
                 @for (product of activeProducts; track product.id) { <option [ngValue]="product.id">{{ product.name }}</option> }
               </select>
             </label>
+            @if (variantsOf(line).length) {
+              <label class="order-field">{{ 'ORDERS.VARIANT' | translate }}
+                <select [name]="'variant_' + index" [ngModel]="line.variant_id" (ngModelChange)="selectVariant(line, $event)" required>
+                  <option [ngValue]="null">{{ 'ORDERS.CHOOSE_VARIANT' | translate }}</option>
+                  @for (variant of variantsOf(line); track variant.id) {
+                    <option [ngValue]="variant.id">{{ variant.name || variant.values.join(' / ') }}</option>
+                  }
+                </select>
+              </label>
+            }
             <div class="order-grid">
               <label class="order-field">{{ 'ORDERS.QUANTITY' | translate }}
                 <input type="number" min="1" [max]="maxQuantity" step="1" [name]="'quantity_' + index" [ngModel]="line.quantity" (ngModelChange)="onQuantityChange(line, $event)" required />

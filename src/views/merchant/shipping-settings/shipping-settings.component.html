@@ -62,6 +62,20 @@
       }
     </div>
   } @else {
+    <section class="mw-card fees-card customer-shipping">
+      <h2 id="customerShippingTitle">{{ 'SHIPPING.CUSTOMER_SHIPPING_TITLE' | translate }}</h2>
+      <div class="shipping-modes" role="radiogroup" aria-labelledby="customerShippingTitle">
+        <label class="shipping-mode" [class.selected]="!freeShipping">
+          <input type="radio" name="customerShipping" [value]="false" [(ngModel)]="freeShipping" />
+          <span><strong>{{ 'SHIPPING.CUSTOMER_PAYS' | translate }}</strong><small>{{ 'SHIPPING.CUSTOMER_PAYS_HINT' | translate }}</small></span>
+        </label>
+        <label class="shipping-mode" [class.selected]="freeShipping">
+          <input type="radio" name="customerShipping" [value]="true" [(ngModel)]="freeShipping" />
+          <span><strong>{{ 'SHIPPING.FREE_FOR_CUSTOMER' | translate }}</strong><small>{{ 'SHIPPING.FREE_FOR_CUSTOMER_HINT' | translate }}</small></span>
+        </label>
+      </div>
+    </section>
+
     <section class="mw-card fees-card">
       <h2>{{ 'SHIPPING.FEES_TITLE' | translate }}</h2>
       <label class="order-field default-fee">

@@ -7,11 +7,13 @@ import { SKIP_ERROR_TOAST } from '@/http-contexts/skip-error-toast';
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { CastResponse, CastResponseContainer } from 'cast-response';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, shareReplay, throwError } from 'rxjs';
 
 export interface StoreCategory {
   id: number;
   name: string;
+  // null = a main category; otherwise the main category this sub category belongs to
+  parent_id: number | null;
 }
 
 // Public storefront: read only. loadPaginated comes from the base service
@@ -45,10 +47,21 @@ export class StoreProductService extends BaseCrudService<StoreProduct> {
       .pipe(map((response) => response.data));
   }
 
-  // The active categories of the store
+  private categories$?: Observable<StoreCategory[]>;
+
+  // The active categories of the store (main and sub). Loaded once and shared by the header menu and the pages;
+  // a failed load is tried again next time.
   loadCategories(): Observable<StoreCategory[]> {
-    return this.http
+    this.categories$ ??= this.http
       .get<ListResponseData<StoreCategory>>(this.urlService.URLS.STORE_CATEGORIES)
-      .pipe(map((response) => response.data as StoreCategory[]));
+      .pipe(
+        map((response) => (response.data as StoreCategory[]) ?? []),
+        catchError((error) => {
+          this.categories$ = undefined;
+          return throwError(() => error);
+        }),
+        shareReplay(1)
+      );
+    return this.categories$;
   }
 }

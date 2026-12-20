@@ -56,3 +56,28 @@
 
 @media (max-width: 1279.98px) { .fees-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639.98px) { .fees-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.customer-shipping { margin-bottom: 1rem; }
+
+.shipping-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.shipping-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--order-line);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+
+  input { margin-top: 0.25rem; accent-color: var(--color-primary); }
+  span { display: grid; gap: 0.25rem; }
+  small { color: var(--color-surface-500); }
+  &:hover { background: var(--order-soft); }
+  &.selected { border-color: var(--color-primary); }
+}

@@ -67,6 +67,9 @@
               <div class="product-copy">
                 <h4>{{ group.name }}</h4>
                 @for (line of group.lines; track line.id) {
+                  @if (line.variant_name) {
+                    <span class="spec">{{ line.variant_name }} · {{ line.delivered_quantity ?? line.quantity }}×</span>
+                  }
                   @if (line.specifications) {
                     <span class="spec">{{ line.specifications }} · {{ line.delivered_quantity ?? line.quantity }}×</span>
                   }

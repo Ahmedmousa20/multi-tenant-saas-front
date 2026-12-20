@@ -6,10 +6,6 @@
       <h1>{{ 'ORDERS.ORDERS' | translate }}</h1>
     </div>
     <div class="workspace-actions">
-      <button type="button" class="order-button quiet language-button"
-        (click)="langService.setLanguage(langService.getCurrentLanguage() === 'ar' ? 'en' : 'ar')">
-        {{ langService.getCurrentLanguage() === 'ar' ? 'English' : 'العربية' }}
-      </button>
       @if (canManage) {
         <button type="button" class="order-button primary" (click)="openAction('create')">
           <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.CREATE' | translate }}
@@ -58,8 +54,23 @@
             </div>
           }
         </div>
+        <button type="button" class="order-button" [disabled]="exporting || loading" (click)="exportExcel()">
+          <i [class]="exporting ? 'pi pi-spin pi-spinner' : 'pi pi-file-excel'" aria-hidden="true"></i>
+          {{ (exporting ? 'ORDERS.EXPORTING' : 'ORDERS.EXPORT_EXCEL') | translate }}
+        </button>
       </div>
     </div>
+
+    @if (!listFailed) {
+      <div class="orders-summary" role="status" aria-live="polite">
+        <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+        <strong>{{ 'ORDERS.RESULTS_COUNT' | translate: { count: (paginationInfo.total_items | number) } }}</strong>
+        <span>{{ 'ORDERS.RESULTS_IN' | translate: { tab: (tabLabel(activeTab) | translate) } }}</span>
+        @if (filterCount || query.trim()) {
+          <span class="summary-filtered"><i class="pi pi-filter" aria-hidden="true"></i>{{ 'ORDERS.FILTER_BUTTON' | translate }}</span>
+        }
+      </div>
+    }
 
     @if (selected.size) {
       <div class="selection-bar">
@@ -110,7 +121,7 @@
                     @case ('product') {
                       <div class="cell-lines">
                         @for (line of order.lines; track line.id) {
-                          <span [title]="line.specifications || line.product_name">{{ line.product_name }}</span>
+                          <span [title]="line.specifications || line.product_name">{{ line.product_name }}@if (line.variant_name) { <small> ({{ line.variant_name }})</small> }</span>
                         }
                       </div>
                     }
@@ -136,7 +147,7 @@
                         {{ getStatusLabel(order.status) | translate }}
                       </span>
                     }
-                    @case ('created_at') { {{ date(order.created_at) }} }
+                    @case ('created_at') { {{ date(order.created_at, true) }} }
                     @case ('shipped_at') { {{ date(order.shipped_at) }} }
                     @case ('updated_at') { {{ date(order.updated_at) }} }
                     @case ('governorate') { {{ order.governorate || '—' }} }

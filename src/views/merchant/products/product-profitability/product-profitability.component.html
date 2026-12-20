@@ -74,6 +74,39 @@
       <article class="mw-card daily" id="dailyPerformance">
         <h2>{{ 'PRODUCTS.DAILY_PERFORMANCE' | translate }}</h2>
         <p class="muted daily-hint">{{ 'PRODUCTS.DAILY_PERFORMANCE_HINT' | translate }}</p>
+        <details class="calc-guide" open>
+          <summary>
+            <span class="calc-icon"><i class="pi pi-calculator" aria-hidden="true"></i></span>
+            <span class="calc-heading">
+              <strong>{{ 'PRODUCTS.CALC_TITLE' | translate }}</strong>
+              <small>{{ 'PRODUCTS.CALC_SUBTITLE' | translate }}</small>
+            </span>
+            <i class="pi pi-chevron-down calc-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="calc-grid">
+            @for (f of formulas; track f.result) {
+              <div class="calc-item" [class.wide]="f.wide" [class.highlight]="f.highlight">
+                <div class="calc-line">
+                  <span class="calc-result">{{ f.result | translate }}</span>
+                  <span class="calc-op">=</span>
+                  @for (t of f.terms; track $index) {
+                    @if (t.op) { <span class="calc-op">{{ t.op }}</span> }
+                    <span class="calc-term">{{ t.label | translate }}</span>
+                  }
+                </div>
+                @if (f.note) { <p class="calc-note">{{ f.note | translate }}</p> }
+              </div>
+            }
+          </div>
+          <p class="calc-footer">
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            <span>
+              {{ 'PRODUCTS.CALC_FOOTER' | translate }}
+              <strong>{{ 'PRODUCTS.UNIT_COST' | translate }}: {{ d.unit_cost | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</strong>
+              — <a [routerLink]="['/admin/products', id]">{{ 'PRODUCTS.CALC_EDIT_COST' | translate }}</a>
+            </span>
+          </p>
+        </details>
         @if (d.days.length) {
           <div class="mw-table-wrap">
             <table class="mw-table">
@@ -86,6 +119,10 @@
                   <th scope="col">{{ 'PRODUCTS.CPR' | translate }}</th>
                   <th scope="col">{{ 'PRODUCTS.COST_PER_DELIVERED' | translate }}</th>
                   <th scope="col">{{ 'PRODUCTS.NET_SALES' | translate }}</th>
+                  <th scope="col">{{ 'PRODUCTS.DELIVERED_PIECES' | translate }}</th>
+                  <th scope="col">{{ 'PRODUCTS.UNIT_COST' | translate }}</th>
+                  <th scope="col">{{ 'PRODUCTS.PIECES_COST' | translate }}</th>
+                  <th scope="col">{{ 'PRODUCTS.NET_SHIPPING_COST' | translate }}</th>
                   <th scope="col">{{ 'PRODUCTS.EXPENSES' | translate }}</th>
                   <th scope="col" class="profit-col">{{ 'PRODUCTS.PROFIT' | translate }}</th>
                   <th scope="col">{{ 'PRODUCTS.MARGIN' | translate }}</th>
@@ -103,6 +140,10 @@
                     <td class="num">{{ day.cost_per_result === null ? '—' : (day.cost_per_result | number: '1.0-2') }}</td>
                     <td class="num">{{ day.cost_per_delivered_order === null ? '—' : (day.cost_per_delivered_order | number: '1.0-2') }}</td>
                     <td class="num">{{ day.net_sales | number: '1.0-2' }} {{ 'ORDERS.CURRENCY' | translate }}</td>
+                    <td class="num">{{ day.delivered_pieces }}</td>
+                    <td class="num">{{ day.unit_cost === null ? '—' : (day.unit_cost | number: '1.0-2') }}</td>
+                    <td class="num">{{ day.product_cost | number: '1.0-2' }}</td>
+                    <td class="num">{{ day.shipping_cost | number: '1.0-2' }}</td>
                     <td class="num">{{ day.expenses === null ? '—' : (day.expenses | number: '1.0-2') }}</td>
                     <td class="num profit-col" [class.positive]="(day.profit ?? 0) > 0" [class.negative]="(day.profit ?? 0) < 0">
                       {{ day.profit === null ? '—' : (day.profit | number: '1.0-2') }}

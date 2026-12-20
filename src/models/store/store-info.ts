@@ -11,6 +11,8 @@ export class StoreInfo {
   accent_color: string | null = null;
   // Public key of the order form CAPTCHA (Cloudflare Turnstile); null when the API has none configured
   captcha_site_key: string | null = null;
+  // The store's own cover picture for the home page; null = the default cover in the brand colour
+  hero_image_url: string | null = null;
 
   isPlatform(): boolean {
     return this.host_type === HOST_TYPE_ENUM.PLATFORM;

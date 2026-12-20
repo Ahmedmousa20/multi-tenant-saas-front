@@ -1,1 +1,25 @@
 // The shared classes (buttons, labels, empty state) are in src/styles.scss
+
+.category-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-sub {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-surface-700);
+  background: var(--color-surface-100);
+  border: 1px solid var(--color-surface-200);
+
+  &.is-off {
+    color: var(--color-surface-400);
+    text-decoration: line-through;
+  }
+}

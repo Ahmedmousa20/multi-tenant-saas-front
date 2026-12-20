@@ -14,6 +14,8 @@ export interface ShippingScheduleDay {
 
 export interface ShippingSettings {
   default_fee: number;
+  // Storefront customers pay no shipping
+  free_shipping_for_customers: boolean;
   fees: ShippingGovernorateFee[];
   schedule: ShippingScheduleDay[];
 }
@@ -131,6 +133,10 @@ export interface ProductProfitabilityDay {
   cost_per_result: number | null;
   cost_per_delivered_order: number | null;
   net_sales: number;
+  delivered_pieces: number;
+  unit_cost: number | null;
+  product_cost: number;
+  shipping_cost: number;
   expenses: number | null;
   profit: number | null;
   margin: number | null;

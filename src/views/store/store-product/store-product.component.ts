@@ -1,51 +1,30 @@
-import { AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { InputTextModule } from 'primeng/inputtext';
-import { TextareaModule } from 'primeng/textarea';
-import { Select } from 'primeng/select';
-import { finalize } from 'rxjs';
-import { StoreProduct } from '@/models/store/store-product';
+import { finalize, Subscription } from 'rxjs';
+import { StorePriceTier, StoreProduct, StoreProductOption, StoreProductVariant } from '@/models/store/store-product';
 import { PlaceOrder } from '@/models/store/place-order';
 import { StoreOrderService } from '@/services/store/store-order.service';
 import { StoreInfoService } from '@/services/store/store-info.service';
-import { LanguageService } from '@/services/shared/language.service';
-import { LANGUAGE_ENUM } from '@/enums/language-enum';
-import { GOVERNORATES } from '@/constants/governorates';
+import { StoreProductService } from '@/services/store/store-product.service';
+import { CartService } from '@/services/store/cart.service';
+import { StoreShippingService } from '@/services/store/store-shipping.service';
+import { PaginationParams } from '@/models/shared/pagination-params';
 import { CustomValidators } from '@/validators/custom-validators';
 import { markFormGroupTouched } from '@/utils/general-helper';
 import { ValidationMessagesComponent } from '../../../shared/validation-message/validation-message.component';
-import { GeniricAstricComponent } from '../../../shared/geniric-astric/geniric-astric.component';
+import { ProductGalleryComponent } from '../shared/product-gallery/product-gallery.component';
+import { ProductCardComponent } from '../shared/product-card/product-card.component';
+import { CustomerFieldsComponent } from '../shared/customer-fields/customer-fields.component';
+import { StoreCaptchaComponent } from '../shared/store-captcha/store-captcha.component';
 
-// Cloudflare Turnstile (the CAPTCHA of the order form), loaded only when the API sends a site key
-type TurnstileApi = {
-  render(container: HTMLElement, options: Record<string, unknown>): string;
-  reset(widgetId?: string): void;
-  remove(widgetId?: string): void;
-};
-const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-let turnstileScript: Promise<TurnstileApi> | null = null;
-
-function loadTurnstile(): Promise<TurnstileApi> {
-  turnstileScript ??= new Promise<TurnstileApi>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = TURNSTILE_SCRIPT_URL;
-    script.async = true;
-    script.onload = () => resolve((window as unknown as { turnstile: TurnstileApi }).turnstile);
-    script.onerror = () => {
-      turnstileScript = null;
-      reject(new Error('Turnstile could not be loaded'));
-    };
-    document.head.appendChild(script);
-  });
-  return turnstileScript;
-}
-
-// The product page (/p/:id, the address customers share) with the order form.
-// There is no cart and no customer account: one product, one form, one order.
+// The product page (/store/:store/p/:id, the address customers share): photos, colour / size, packages,
+// "add to basket", and an order form for this product alone ("buy now").
+// The component is reused when the customer opens a related product, so it follows the route data.
 @Component({
   selector: 'app-store-product',
   imports: [
@@ -53,11 +32,11 @@ function loadTurnstile(): Promise<TurnstileApi> {
     RouterModule,
     ReactiveFormsModule,
     TranslateModule,
-    InputTextModule,
-    TextareaModule,
-    Select,
     ValidationMessagesComponent,
-    GeniricAstricComponent,
+    ProductGalleryComponent,
+    ProductCardComponent,
+    CustomerFieldsComponent,
+    StoreCaptchaComponent,
   ],
   templateUrl: './store-product.component.html',
   styleUrl: './store-product.component.scss',
@@ -70,46 +49,80 @@ export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
   elementRef = inject(ElementRef);
   storeOrderService = inject(StoreOrderService);
   storeInfoService = inject(StoreInfoService);
-  languageService = inject(LanguageService);
+  storeProductService = inject(StoreProductService);
+  cart = inject(CartService);
+  shipping = inject(StoreShippingService);
   ngZone = inject(NgZone);
+  private destroyRef = inject(DestroyRef);
 
-  @ViewChild('captchaBox') captchaBox?: ElementRef<HTMLElement>;
+  @ViewChild(ProductGalleryComponent) gallery?: ProductGalleryComponent;
+  @ViewChild(StoreCaptchaComponent) captcha?: StoreCaptchaComponent;
+  @ViewChild('orderSection') orderSection?: ElementRef<HTMLElement>;
+
   // The CAPTCHA of the store (null = none): the order is sent only with its answer
   captchaSiteKey: string | null = null;
   captchaToken: string | null = null;
-  captchaError = false;
-  private turnstile: TurnstileApi | null = null;
-  private captchaWidgetId: string | null = null;
 
   declare product: StoreProduct;
   declare form: FormGroup;
-  selectedImage: string | null = null;
-  governorates: { label: string; value: string }[] = [];
   maxQuantity = CustomValidators.defaultLengths.ORDER_QUANTITY_MAX;
   submitting = false;
-  private languageSubscription = this.languageService.languageChanged$.subscribe(() =>
-    this.fillGovernorates()
-  );
+
+  // The chosen value of each option (colour, size...)
+  selectedValues: (string | null)[] = [];
+  // Shown when "add to basket" / "order" is pressed before a colour / size is chosen
+  variantMissing = false;
+  // A short "added" state on the basket button
+  justAdded = false;
+  private addedTimer?: ReturnType<typeof setTimeout>;
+
+  // Other products of the same category
+  relatedProducts: StoreProduct[] = [];
+  private relatedSubscription?: Subscription;
+  // The phone bar with the "Order now" button hides while the order form is on screen
+  orderInView = false;
+  private orderObserver?: IntersectionObserver;
 
   ngOnInit(): void {
-    // From the route resolver (an unknown product never reaches this component)
-    this.product = this.activatedRoute.snapshot.data['product'];
-    this.selectedImage = this.product.images?.[0] ?? this.product.image_url ?? null;
     this.form = this.fb.group(new PlaceOrder().buildForm());
-    this.fillGovernorates();
+    this.shipping.load();
     this.captchaSiteKey = this.storeInfoService.info.captcha_site_key ?? null;
 
-    const brandName = this.storeInfoService.info.brand_name;
-    this.titleService.setTitle(brandName ? `${this.product.name} | ${brandName}` : this.product.name);
+    // From the route resolver (an unknown product never reaches this component)
+    this.activatedRoute.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
+      const isChange = !!this.product;
+      this.product = data['product'];
+      this.selectedValues = this.options.map(() => null);
+      this.variantMissing = false;
+      // The first combination on sale is chosen at first; the customer changes it with one tap
+      const first = this.product.variants?.[0];
+      if (first) this.selectedValues = [...first.values];
+      this.galleryImages = this.computeGalleryImages();
+      const brandName = this.storeInfoService.info.brand_name;
+      this.titleService.setTitle(brandName ? `${this.product.name} | ${brandName}` : this.product.name);
+      this.loadRelated();
+      if (isChange) {
+        // Another product in the same page: start again from one piece and the first photo
+        this.quantityControl.setValue(1);
+        this.gallery?.reset();
+        window.scrollTo({ top: 0 });
+      }
+    });
   }
 
   ngAfterViewInit(): void {
-    if (this.captchaSiteKey) this.renderCaptcha();
+    if (this.orderSection && 'IntersectionObserver' in window) {
+      this.orderObserver = new IntersectionObserver(([entry]) =>
+        this.ngZone.run(() => (this.orderInView = entry.isIntersecting))
+      );
+      this.orderObserver.observe(this.orderSection.nativeElement);
+    }
   }
 
   ngOnDestroy(): void {
-    this.languageSubscription.unsubscribe();
-    if (this.turnstile && this.captchaWidgetId) this.turnstile.remove(this.captchaWidgetId);
+    this.relatedSubscription?.unsubscribe();
+    this.orderObserver?.disconnect();
+    clearTimeout(this.addedTimer);
     this.titleService.setTitle(this.storeInfoService.info.brand_name ?? '');
   }
 
@@ -117,46 +130,166 @@ export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.form.get('quantity') as FormControl;
   }
 
-  get customerNameControl() {
-    return this.form.get('customer_name') as FormControl;
-  }
-
-  get phoneControl() {
-    return this.form.get('phone') as FormControl;
-  }
-
-  get governorateControl() {
-    return this.form.get('governorate') as FormControl;
-  }
-
-  get cityControl() {
-    return this.form.get('city') as FormControl;
-  }
-
-  get addressControl() {
-    return this.form.get('address') as FormControl;
-  }
-
-  get notesControl() {
-    return this.form.get('notes') as FormControl;
-  }
-
   get quantity(): number {
     const value = Number(this.quantityControl.value);
     return Number.isInteger(value) && value > 0 ? value : 1;
   }
 
-  get total(): number {
-    return this.product.price * this.quantity;
+  // ---- Colour / size ----
+
+  get options(): StoreProductOption[] {
+    return this.product?.options ?? [];
   }
 
-  // The stored value is always the Arabic name; only the label follows the language
-  fillGovernorates(): void {
-    const isArabic = this.languageService.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC;
-    this.governorates = GOVERNORATES.map((governorate) => ({
-      label: isArabic ? governorate.value : governorate.label_en,
-      value: governorate.value,
-    }));
+  get hasOptions(): boolean {
+    return this.options.length > 0 && (this.product.variants?.length ?? 0) > 0;
+  }
+
+  // The combination matching every chosen value, if any
+  get selectedVariant(): StoreProductVariant | undefined {
+    if (!this.hasOptions) return undefined;
+    return this.product.variants!.find((variant) => variant.values.every((value, index) => this.selectedValues[index] === value));
+  }
+
+  isColorOption(option: StoreProductOption): boolean {
+    return option.values.some((value) => !!value.color_hex || value.images?.length > 0);
+  }
+
+  // A colour with photos is picked by its main photo
+  hasPhotos(option: StoreProductOption): boolean {
+    return option.values.some((value) => value.images?.length > 0);
+  }
+
+  // An option with one value (a product in one colour) needs no choice: it is not shown
+  get visibleOptions(): { option: StoreProductOption; index: number }[] {
+    return this.options.map((option, index) => ({ option, index })).filter((item) => item.option.values.length > 1);
+  }
+
+  // A value can be picked when a combination on sale has it together with the other chosen values
+  isAvailable(optionIndex: number, value: string): boolean {
+    return (this.product.variants ?? []).some(
+      (variant) =>
+        variant.values[optionIndex] === value &&
+        variant.values.every((other, index) => index === optionIndex || !this.selectedValues[index] || this.selectedValues[index] === other)
+    );
+  }
+
+  // Any combination on sale with this value (used when the other option has to change with it)
+  private hasValue(optionIndex: number, value: string): boolean {
+    return (this.product.variants ?? []).some((variant) => variant.values[optionIndex] === value);
+  }
+
+  selectValue(optionIndex: number, value: string): void {
+    if (!this.hasValue(optionIndex, value)) return;
+    const values = [...this.selectedValues];
+    values[optionIndex] = value;
+    // The other option keeps its value when the combination exists, otherwise it moves to one that does
+    if (!this.product.variants!.some((variant) => variant.values.every((v, i) => values[i] === v))) {
+      const match = this.product.variants!.find((variant) => variant.values[optionIndex] === value);
+      if (match) values.splice(0, values.length, ...match.values);
+    }
+    this.selectedValues = values;
+    this.variantMissing = false;
+
+    // A colour with its own photos: the gallery shows them, from the main one
+    const images = this.computeGalleryImages();
+    if (images.join('\n') !== this.galleryImages.join('\n')) {
+      this.galleryImages = images;
+      this.gallery?.reset();
+      return;
+    }
+
+    // Otherwise the photo of the chosen combination, when the merchant set one
+    const photo =
+      this.selectedVariant?.image_url ??
+      this.product.variants!.find((variant) => variant.values[optionIndex] === value && variant.image_url)?.image_url;
+    if (photo) this.gallery?.showImage(photo);
+  }
+
+  get variantName(): string | null {
+    return this.selectedVariant ? this.selectedVariant.values.join(' / ') : null;
+  }
+
+  // ---- Prices ----
+
+  // The price of one piece: the chosen variant's, or the product's
+  get unitPrice(): number {
+    return Number(this.selectedVariant?.price ?? this.product.price);
+  }
+
+  // The packages the customer can still order (within the quantity limit)
+  get priceTiers(): StorePriceTier[] {
+    return (this.product?.price_tiers ?? []).filter((tier) => tier.quantity > 0 && tier.quantity <= this.maxQuantity);
+  }
+
+  // The package whose piece count is exactly the chosen quantity, if any (the server applies the same rule)
+  get activeTier(): StorePriceTier | undefined {
+    return this.priceTiers.find((tier) => tier.quantity === this.quantity);
+  }
+
+  get total(): number {
+    return this.activeTier ? Number(this.activeTier.price) : this.unitPrice * this.quantity;
+  }
+
+  // The shipping of the chosen governorate (null until one is chosen)
+  get shippingFee(): number | null {
+    return this.shipping.feeFor(this.form?.get('governorate')?.value);
+  }
+
+  // What the customer pays: the pieces and the shipping
+  get orderTotal(): number {
+    return this.total + (this.shippingFee ?? 0);
+  }
+
+  // The price of the pieces one by one, before any package
+  get subtotal(): number {
+    return this.unitPrice * this.quantity;
+  }
+
+  get packageSaving(): number {
+    return Math.max(0, this.subtotal - this.total);
+  }
+
+  get images(): string[] {
+    const images = this.product?.images ?? [];
+    if (images.length) return images;
+    return this.product?.image_url ? [this.product.image_url] : [];
+  }
+
+  // The photos in the gallery: those of the chosen colour when it has some, otherwise all the product photos
+  galleryImages: string[] = [];
+
+  private computeGalleryImages(): string[] {
+    for (let i = 0; i < this.options.length; i++) {
+      const photos = this.options[i].values.find((value) => value.value === this.selectedValues[i])?.images;
+      if (photos?.length) return photos;
+    }
+    return this.images;
+  }
+
+  get summaryImage(): string | null {
+    return this.selectedVariant?.image_url ?? this.galleryImages[0] ?? this.images[0] ?? null;
+  }
+
+  // The package with the lowest price per piece (marked "best value")
+  get bestTier(): StorePriceTier | undefined {
+    const tiers = this.priceTiers;
+    if (tiers.length < 2) return undefined;
+    return tiers.reduce((best, tier) => (Number(tier.price) / tier.quantity < Number(best.price) / best.quantity ? tier : best));
+  }
+
+  unitPriceOf(tier: StorePriceTier): number {
+    return Number(tier.price) / tier.quantity;
+  }
+
+  // What the package saves compared with buying the pieces one by one
+  saving(tier: StorePriceTier): number {
+    return Math.max(0, this.unitPrice * tier.quantity - Number(tier.price));
+  }
+
+  chooseTier(tier: StorePriceTier): void {
+    this.quantityControl.setValue(tier.quantity);
+    this.quantityControl.markAsTouched();
   }
 
   changeQuantity(step: number): void {
@@ -165,8 +298,46 @@ export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
     this.quantityControl.markAsTouched();
   }
 
+  // ---- Basket and order ----
+
+  private ensureVariant(): boolean {
+    if (this.hasOptions && !this.selectedVariant) {
+      this.variantMissing = true;
+      this.elementRef.nativeElement.querySelector('.options')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return false;
+    }
+    return true;
+  }
+
+  addToCart(): void {
+    if (!this.ensureVariant()) return;
+    this.cart.add({
+      product_id: this.product.id,
+      variant_id: this.selectedVariant?.id ?? null,
+      name: this.product.name,
+      variant_name: this.variantName,
+      image_url: this.summaryImage,
+      unit_price: this.unitPrice,
+      quantity: this.quantity,
+      price_tiers: this.product.price_tiers ?? [],
+    });
+    this.justAdded = true;
+    clearTimeout(this.addedTimer);
+    this.addedTimer = setTimeout(() => (this.justAdded = false), 1800);
+    this.cart.drawerOpen.set(true);
+  }
+
+  scrollToOrder(): void {
+    if (!this.ensureVariant()) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.orderSection?.nativeElement.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    // The first field gets the focus once the form is in view
+    setTimeout(() => this.elementRef.nativeElement.querySelector('#customerName')?.focus({ preventScroll: true }), reduce ? 0 : 450);
+  }
+
   placeOrder(): void {
     if (this.submitting) return;
+    if (!this.ensureVariant()) return;
 
     markFormGroupTouched(this.form);
     if (this.form.invalid) {
@@ -175,12 +346,13 @@ export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (this.captchaSiteKey && !this.captchaToken) {
-      this.captchaError = true;
+      this.captcha?.markMissing();
       return;
     }
 
-    const model = Object.assign(new PlaceOrder(), { ...this.form.value }, {
-      product_id: this.product.id,
+    const { quantity, ...customer } = this.form.value;
+    const model = Object.assign(new PlaceOrder(), customer, {
+      lines: [{ product_id: this.product.id, variant_id: this.selectedVariant?.id ?? null, quantity: Number(quantity) }],
       captcha_token: this.captchaToken,
     });
 
@@ -191,44 +363,33 @@ export class StoreProductComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(finalize(() => (this.submitting = false)))
       .subscribe({
         next: (confirmation) => {
-          this.router.navigate(['/order-confirmed', confirmation.order_number]);
+          this.router.navigate([this.storeInfoService.storeBase, 'order-confirmed', confirmation.order_number]);
         },
-        error: () => {
-          // already shown to the user by the auth interceptor; the form keeps what was typed.
-          // A CAPTCHA answer is good for one try only: a new one is needed.
-          this.resetCaptcha();
-        },
+        // already shown to the user by the auth interceptor; the form keeps what was typed.
+        // A CAPTCHA answer is good for one try only: a new one is needed.
+        error: () => this.captcha?.reset(),
       });
   }
 
-  private renderCaptcha(): void {
-    loadTurnstile()
-      .then((turnstile) => {
-        if (!this.captchaBox) return;
-        this.turnstile = turnstile;
-        this.captchaWidgetId = turnstile.render(this.captchaBox.nativeElement, {
-          sitekey: this.captchaSiteKey,
-          language: this.languageService.getCurrentLanguage(),
-          callback: (token: string) =>
-            this.ngZone.run(() => {
-              this.captchaToken = token;
-              this.captchaError = false;
-            }),
-          'expired-callback': () => this.ngZone.run(() => (this.captchaToken = null)),
-          'error-callback': () => this.ngZone.run(() => (this.captchaToken = null)),
-        });
-      })
-      .catch(() => this.ngZone.run(() => (this.captchaError = true)));
-  }
-
-  private resetCaptcha(): void {
-    this.captchaToken = null;
-    if (this.turnstile && this.captchaWidgetId) this.turnstile.reset(this.captchaWidgetId);
+  private loadRelated(): void {
+    this.relatedSubscription?.unsubscribe();
+    this.relatedProducts = [];
+    const paginationParams = new PaginationParams();
+    paginationParams.page_size = 9;
+    const currentId = this.product.id;
+    this.relatedSubscription = this.storeProductService
+      .loadPaginated(paginationParams, { category_id: this.product.category_id })
+      .subscribe({
+        next: (page) =>
+          (this.relatedProducts = (page?.list ?? []).filter((product) => product.id !== currentId).slice(0, 8)),
+        // The page works without them
+        error: () => (this.relatedProducts = []),
+      });
   }
 
   private focusFirstInvalidField(): void {
     const element: HTMLElement | null = this.elementRef.nativeElement.querySelector(
-      'form .ng-invalid input, form input.ng-invalid, form textarea.ng-invalid'
+      'form .ng-invalid input, form input.ng-invalid, form textarea.ng-invalid, #quantity.ng-invalid'
     );
     element?.focus();
   }

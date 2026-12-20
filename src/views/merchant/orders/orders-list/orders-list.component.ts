@@ -15,6 +15,7 @@ import { AuthService } from '@/services/auth/auth.service';
 import { ROLES_ENUM } from '@/enums/roles-enum';
 import { SharedService } from '@/services/shared.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { NotificationService } from '@/services/merchant/notification.service';
 import { OrderDetailsModalComponent } from '../order-details-modal/order-details-modal.component';
 import { OrderActionComponent, OrderActionMode } from '../order-action/order-action.component';
 import {
@@ -33,8 +34,10 @@ const columns = [
 
 type OrderColumn = (typeof columns)[number][0];
 
-const defaultColumns: OrderColumn[] = ['customer_name', 'phone', 'total', 'status'];
-const columnsKey = 'merchant.orders.columns';
+const defaultColumns: OrderColumn[] = ['customer_name', 'phone', 'product', 'total', 'status', 'created_at'];
+const columnsKey = 'merchant.orders.columns.v2';
+// Choices saved before product name and created date became defaults: kept, with those two added once.
+const oldColumnsKey = 'merchant.orders.columns';
 const quickActions = {
   new: { label: 'CONFIRM', next: ORDER_STATUS.CONFIRMED },
   confirmed: { label: 'SHIP', next: ORDER_STATUS.SHIPPED },
@@ -57,6 +60,7 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
+  private readonly notifications = inject(NotificationService);
   private readonly reload = new Subject<void>();
   private readonly searchQuery = new Subject<string>();
   @ViewChild('statusTabs') private statusTabs?: ElementRef<HTMLElement>;
@@ -89,6 +93,7 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
   productsFailed = false;
   loading = false;
   listFailed = false;
+  exporting = false;
 
   override initListComponent(): void {
     this.activeTab = getOrdersTab(this.activatedRoute.snapshot);
@@ -122,6 +127,8 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
       this.revealActiveTab();
       this.search();
     });
+    // A customer ordered on the store's website: show it without a refresh (the selection is kept)
+    this.notifications.newOrder$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reload.next());
   }
 
   private revealActiveTab(): void {
@@ -255,6 +262,33 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
     this.goToPage(1);
   }
 
+  // Every order of the current tab, search and filters (all pages) as an Excel file
+  exportExcel(): void {
+    if (this.exporting) return;
+    if (!this.paginationInfo.total_items) {
+      this.toast.show('error', 'ORDERS.EXPORT_EMPTY');
+      return;
+    }
+    this.exporting = true;
+    this.service.exportExcel(this.appliedFilter ?? {}, this.langService.getCurrentLanguage())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: file => {
+          this.exporting = false;
+          const url = URL.createObjectURL(file);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `orders-${new Date().toISOString().slice(0, 10)}.xlsx`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        error: () => {
+          this.exporting = false;
+          this.toast.show('error', 'ORDERS.EXPORT_FAILED');
+        },
+      });
+  }
+
   selectOrder(order: Order, checked: boolean): void {
     if (checked) this.selected.add(order.id);
     else this.selected.delete(order.id);
@@ -285,6 +319,14 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(columnsKey) ?? 'null');
       if (Array.isArray(stored)) return columns.filter(([id]) => stored.includes(id)).map(([id]) => id);
+      const old: unknown = JSON.parse(localStorage.getItem(oldColumnsKey) ?? 'null');
+      if (Array.isArray(old)) {
+        const chosen = new Set<string>([...old, 'product', 'created_at']);
+        const merged = columns.filter(([id]) => chosen.has(id)).map(([id]) => id);
+        localStorage.setItem(columnsKey, JSON.stringify(merged));
+        localStorage.removeItem(oldColumnsKey);
+        return merged;
+      }
     } catch {
       // Column selection also works when storage is unavailable.
     }
@@ -304,8 +346,8 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
     return 'ORDERS.' + columns.find(([id]) => id === column)?.[1];
   }
 
-  date(value: string | null): string {
-    return orderDate(value, this.langService.getCurrentLanguage());
+  date(value: string | null, withTime = false): string {
+    return orderDate(value, this.langService.getCurrentLanguage(), withTime);
   }
 
   quickAction(status: OrderStatus) {

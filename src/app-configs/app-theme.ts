@@ -1,12 +1,48 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
+// Aura writes most of its colours as light-dark(<light>, <dark>), which the browser resolves from
+// color-scheme. Dark mode sets color-scheme: dark on <html> (for native controls and scrollbars), so
+// those colours took their dark branch on top of app tokens that are already dark: a light dropdown
+// panel with light text. The app's tokens flip by themselves under .dark, so the light branch is
+// always the right one and is the only one kept.
+const lightBranch = (value: string): string => {
+  const open = 'light-dark(';
+  let result = '';
+  let from = 0;
+  for (;;) {
+    const start = value.indexOf(open, from);
+    if (start < 0) return result + value.slice(from);
+    let depth = 0;
+    let comma = -1;
+    let end = start + open.length - 1;
+    for (; end < value.length; end++) {
+      const char = value[end];
+      if (char === '(') depth++;
+      else if (char === ')' && --depth === 0) break;
+      else if (char === ',' && depth === 1 && comma < 0) comma = end;
+    }
+    if (comma < 0 || end >= value.length) return result + value.slice(from);
+    result += value.slice(from, start) + value.slice(start + open.length, comma).trim();
+    from = end + 1;
+  }
+};
+
+const keepLightBranch = <T>(node: T): T => {
+  if (typeof node === 'string') return lightBranch(node) as T;
+  if (Array.isArray(node)) return node.map(keepLightBranch) as T;
+  if (node && typeof node === 'object') {
+    return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, keepLightBranch(value)])) as T;
+  }
+  return node;
+};
+
 // PrimeNG reads the same CSS variables as Tailwind and the SCSS (tokens in tailwind.css @theme),
 // so a tenant's brand colours, set at runtime by TenantThemeService, reach every PrimeNG component.
 const mix = (percent: number, base = 'var(--color-surface-0)') =>
   `color-mix(in srgb, var(--color-primary) ${percent}%, ${base})`;
 
-export const AppTheme = definePreset(Aura, {
+export const AppTheme = definePreset(keepLightBranch(Aura), {
   semantic: {
     primary: {
       50: 'var(--color-primary-light)',
@@ -53,20 +89,92 @@ export const AppTheme = definePreset(Aura, {
     },
     highlight: {
       background: 'var(--color-selected)',
-      focusBackground: 'var(--color-border-hover)',
-      color: 'var(--color-primary)',
-      focusColor: 'var(--color-primary)',
+      focusBackground: 'var(--color-selected-hover)',
+      color: 'var(--color-primary-text)',
+      focusColor: 'var(--color-primary-text)',
     },
     content: {
       background: 'var(--color-surface-0)',
       borderRadius: 'var(--radius-md)',
       hoverBackground: 'var(--color-surface-100)',
       borderColor: 'var(--color-surface-200)',
+      color: 'var(--color-surface-700)',
+      hoverColor: 'var(--color-surface-900)',
     },
+    // Every floating panel: select / multiselect / autocomplete / datepicker panels, popovers, menus
     overlay: {
-      select: { borderRadius: 'var(--radius-md)', shadow: 'var(--shadow-md)' },
-      popover: { borderRadius: 'var(--radius-md)', shadow: 'var(--shadow-md)' },
+      select: {
+        borderRadius: 'var(--radius-md)',
+        shadow: 'var(--shadow-overlay)',
+        background: 'var(--color-surface-0)',
+        borderColor: 'var(--color-surface-200)',
+        color: 'var(--color-surface-700)',
+      },
+      popover: {
+        borderRadius: 'var(--radius-md)',
+        shadow: 'var(--shadow-overlay)',
+        background: 'var(--color-surface-0)',
+        borderColor: 'var(--color-surface-200)',
+        color: 'var(--color-surface-700)',
+      },
       modal: { borderRadius: 'var(--radius-lg)', shadow: 'var(--shadow-lg)' },
+      navigation: { shadow: 'var(--shadow-overlay)' },
+    },
+    // The options inside select / multiselect / autocomplete / listbox panels
+    list: {
+      padding: '0.375rem',
+      gap: '2px',
+      header: { padding: '0.5rem 0.75rem 0.25rem' },
+      option: {
+        padding: '0.5rem 0.75rem',
+        borderRadius: 'var(--radius-sm)',
+        focusBackground: 'var(--color-surface-100)',
+        selectedBackground: 'var(--color-selected)',
+        selectedFocusBackground: 'var(--color-selected-hover)',
+        color: 'var(--color-surface-700)',
+        focusColor: 'var(--color-surface-900)',
+        selectedColor: 'var(--color-primary-text)',
+        selectedFocusColor: 'var(--color-primary-text)',
+        selectedFontWeight: '600',
+        icon: { color: 'var(--color-surface-400)', focusColor: 'var(--color-surface-500)' },
+      },
+      optionGroup: {
+        padding: '0.625rem 0.75rem 0.25rem',
+        fontWeight: '700',
+        fontSize: '0.75rem',
+        background: 'transparent',
+        color: 'var(--color-surface-500)',
+      },
+    },
+    // The items of popup menus (user menu, row actions)
+    navigation: {
+      list: { padding: '0.375rem', gap: '2px' },
+      item: {
+        padding: '0.5rem 0.75rem',
+        borderRadius: 'var(--radius-sm)',
+        gap: '0.625rem',
+        focusBackground: 'var(--color-surface-100)',
+        activeBackground: 'var(--color-selected)',
+        color: 'var(--color-surface-700)',
+        focusColor: 'var(--color-surface-900)',
+        activeColor: 'var(--color-primary-text)',
+        icon: {
+          color: 'var(--color-surface-400)',
+          focusColor: 'var(--color-surface-600)',
+          activeColor: 'var(--color-primary-text)',
+        },
+      },
+      submenuLabel: {
+        padding: '0.625rem 0.75rem 0.25rem',
+        fontWeight: '700',
+        fontSize: '0.75rem',
+        color: 'var(--color-surface-500)',
+      },
+      submenuIcon: {
+        color: 'var(--color-surface-400)',
+        focusColor: 'var(--color-surface-600)',
+        activeColor: 'var(--color-primary-text)',
+      },
     },
     mask: {
       background: 'var(--overlay-backdrop)',
@@ -77,6 +185,8 @@ export const AppTheme = definePreset(Aura, {
       borderRadius: 'var(--radius-sm)',
       background: 'var(--color-surface-0)',
       filledBackground: 'var(--color-surface-50)',
+      filledHoverBackground: 'var(--color-surface-50)',
+      filledFocusBackground: 'var(--color-surface-50)',
       disabledBackground: 'var(--color-surface-100)',
       color: 'var(--color-surface-900)',
       placeholderColor: 'var(--color-surface-400)',
@@ -87,6 +197,9 @@ export const AppTheme = definePreset(Aura, {
       focusBorderColor: 'var(--color-primary)',
       invalidBorderColor: 'var(--color-danger)',
       invalidPlaceholderColor: 'var(--color-danger-text)',
+      floatLabelColor: 'var(--color-surface-500)',
+      floatLabelFocusColor: 'var(--color-primary-text)',
+      floatLabelActiveColor: 'var(--color-surface-500)',
       focusRing: {
         width: '{focus.ring.width}',
         style: '{focus.ring.style}',

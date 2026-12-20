@@ -23,6 +23,7 @@
         <div>
           <app-geniric-astric labelKey="TENANTS.SUBDOMAIN" for="subdomain"></app-geniric-astric>
           <div class="flex items-center gap-2" dir="ltr">
+            <span class="max-w-1/2 wrap-anywhere text-sm text-surface-500">{{ storefrontPrefix }}</span>
             <input
               class="min-w-0 flex-1"
               fluid="true"
@@ -33,7 +34,6 @@
               autocapitalize="none"
               formControlName="subdomain"
             />
-            <span class="max-w-1/2 wrap-anywhere text-sm text-surface-500">.{{ baseDomain }}</span>
           </div>
           <app-validation-messages [control]="subdomainControl"></app-validation-messages>
           @if (!isCreateMode) {

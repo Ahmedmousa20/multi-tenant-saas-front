@@ -8,7 +8,7 @@ import { AuthService } from '@/services/auth/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ROLES_ENUM, STORE_ROLES } from '@/enums/roles-enum';
 import { StoreInfoService } from '@/services/store/store-info.service';
-import { storefrontOrigin } from '@/guards/home-url';
+import { storefrontUrl as buildStorefrontUrl } from '@/utils/store-url';
 
 @Component({
   selector: 'app-side-menu',
@@ -74,9 +74,9 @@ export class SideMenuComponent implements OnInit, OnDestroy {
       roles: [ROLES_ENUM.Merchant],
     },
     {
-      label: 'SIDE_MENU.ORDERS_REPORT',
-      icon: 'pi pi-chart-bar',
-      routerLink: ['/admin/orders-report'],
+      label: 'SIDE_MENU.STORE_APPEARANCE',
+      icon: 'pi pi-palette',
+      routerLink: ['/admin/store-appearance'],
       roles: [ROLES_ENUM.Merchant],
     },
     {
@@ -112,11 +112,16 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     return this.authService.getUser().value?.brand_name || this.storeInfoService.info.brand_name;
   }
 
+  // The first letter of the brand, shown as its mark (stores have no logo upload yet)
+  get brandInitial(): string {
+    return Array.from(this.brandName?.trim() ?? '')[0]?.toUpperCase() ?? '';
+  }
+
   // The public storefront of the signed-in merchant's store (store administrator only, not staff)
   get storefrontUrl(): string | null {
     if (!this.authService.hasRole(ROLES_ENUM.Merchant)) return null;
     const subdomain = this.authService.getUser().value?.subdomain;
-    return subdomain ? storefrontOrigin(subdomain) : null;
+    return subdomain ? buildStorefrontUrl(subdomain) : null;
   }
 
   ngOnInit(): void {

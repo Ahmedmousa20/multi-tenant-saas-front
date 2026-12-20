@@ -27,12 +27,31 @@
             [options]="categories"
             optionValue="id"
             optionLabel="name"
+            optionDisabled="heading"
             inputId="productCategory"
             [fluid]="true"
+            [filter]="categories.length > 8"
+            filterBy="search"
+            scrollHeight="18rem"
             appendTo="body"
             placeholder="{{ 'PRODUCTS.CATEGORY' | translate }}"
             [emptyMessage]="'PRODUCTS.NO_ACTIVE_CATEGORIES' | translate"
-          ></p-select>
+            [emptyFilterMessage]="'COMMON.NO_DATA' | translate"
+          >
+            <ng-template #selectedItem let-option>
+              @if (option.parent) {
+                <span class="select-path-parent">{{ option.parent }} ›</span>
+              }
+              {{ option.name }}
+            </ng-template>
+            <ng-template #item let-option>
+              @if (option.heading) {
+                <span class="select-group-label">{{ option.name }}</span>
+              } @else {
+                <span [class.select-sub-option]="option.parent">{{ option.name }}</span>
+              }
+            </ng-template>
+          </p-select>
           <app-validation-messages [control]="categoryControl"></app-validation-messages>
         </div>
 
@@ -83,7 +102,9 @@
             formControlName="stock_quantity"
           />
           <app-validation-messages [control]="stockQuantityControl"></app-validation-messages>
-          <p class="field-hint">{{ 'PRODUCTS.STOCK_HINT' | translate }}</p>
+          <p class="field-hint">
+            {{ (variants.length ? 'PRODUCTS.STOCK_FROM_VARIANTS' : 'PRODUCTS.STOCK_HINT') | translate }}
+          </p>
         </div>
 
         <fieldset class="lg:col-span-2 price-tiers">
@@ -114,6 +135,17 @@
             <i class="pi pi-plus" aria-hidden="true"></i> {{ 'PRODUCTS.ADD_TIER' | translate }}
           </button>
         </fieldset>
+
+        <div class="lg:col-span-2 pt-4 border-t border-surface-200">
+          <app-product-options
+            [(options)]="options"
+            [variants]="variants"
+            (variantsChange)="onVariantsChange($event)"
+            [images]="images"
+            (imageUploaded)="onOptionImageUploaded($event)"
+            [basePrice]="priceControl.value"
+          />
+        </div>
 
         <div class="lg:col-span-2">
           <label class="label" for="productDescription">{{ 'PRODUCTS.DESCRIPTION' | translate }}</label>
@@ -199,7 +231,7 @@
           <button type="button" class="btn gray-btn" (click)="close()">
             {{ 'COMMON.CANCEL' | translate }}
           </button>
-          <button type="submit" class="btn primary-btn" [disabled]="uploading">
+          <button type="submit" class="btn primary-btn" [disabled]="uploading || optionsEditor?.uploading">
             {{ 'COMMON.SAVE' | translate }}
           </button>
         </div>

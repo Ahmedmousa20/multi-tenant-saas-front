@@ -12,8 +12,19 @@ export class PlaceOrderInterceptor implements ModelInterceptorContract<PlaceOrde
     model.city = (model.city ?? '').trim();
     model.address = (model.address ?? '').trim();
     model.phone = normalizeEgyptMobile(model.phone ?? '');
-    model.quantity = Number(model.quantity ?? 1);
-    model.product_id = Number(model.product_id);
+    if (model.lines?.length) {
+      model.lines = model.lines.map((line) => ({
+        product_id: Number(line.product_id),
+        variant_id: line.variant_id ?? null,
+        quantity: Number(line.quantity),
+      }));
+      delete model.product_id;
+      delete model.variant_id;
+      delete model.quantity;
+    } else {
+      model.quantity = Number(model.quantity ?? 1);
+      model.product_id = Number(model.product_id);
+    }
     model.notes = (model.notes ?? '').trim();
     // notes is optional: '' is sent as null
     emptyStringsToNull(model);

@@ -25,7 +25,7 @@ interface OrderActionData {
 
 const defaultShipping = 60;
 const newLine = (): OrderWriteLine => ({
-  id: null, product_id: null, quantity: 1, unit_price: 0, delivered_quantity: null, specifications: '',
+  id: null, product_id: null, variant_id: null, quantity: 1, unit_price: 0, delivered_quantity: null, specifications: '',
 });
 
 @Component({
@@ -61,6 +61,7 @@ export class OrderActionComponent {
   products: Product[] = [];
   activeProducts: Product[] = [];
   private collectionEdited = false;
+  private deliveryShippingEdited = false;
 
   constructor() {
     const order = this.order;
@@ -77,6 +78,7 @@ export class OrderActionComponent {
       lines: order?.lines?.map(line => ({
         id: line.id,
         product_id: line.product_id,
+        variant_id: line.variant_id ?? null,
         quantity: line.quantity,
         unit_price: line.unit_price,
         delivered_quantity: line.delivered_quantity ?? (this.isDelivered ? line.quantity : null),
@@ -85,10 +87,14 @@ export class OrderActionComponent {
     };
 
     this.deliveryLines = order?.lines.map(line => ({ ...line, delivered_quantity: line.quantity })) ?? [];
-    this.deliveryShipping = order?.shipping_fee ?? 0;
-    this.collection = Math.max(0, this.netExpected);
+    // No customer shipping on the order (e.g. a storefront order): it starts as the carrier cost,
+    // unless the store has free shipping (checked below). The merchant can change it.
+    this.deliveryShipping = order?.shipping_fee || order?.carrier_shipping_cost || 0;
+    // The collected amount starts as what the customer pays (products + shipping); the merchant can change it.
+    this.collection = this.deliveryTotal;
     if (this.mode === 'create' || this.mode === 'edit') this.loadProducts();
     if (this.mode === 'create') this.loadShippingSettings();
+    if (this.mode === 'delivery' && order && !order.shipping_fee) this.applyFreeShipping();
   }
 
   // New order: the shipping fee and the carrier cost follow the fee of the chosen governorate
@@ -101,6 +107,24 @@ export class OrderActionComponent {
       },
       error: () => undefined,
     });
+  }
+
+  // Delivery of an order without customer shipping: a store with free shipping keeps it at 0
+  private applyFreeShipping(): void {
+    this.shippingSettings.getCached().pipe(take(1)).subscribe({
+      next: settings => {
+        if (!settings.free_shipping_for_customers || this.deliveryShippingEdited) return;
+        this.deliveryShipping = 0;
+        this.updateDelivery();
+      },
+      error: () => undefined,
+    });
+  }
+
+  setDeliveryShipping(fee: number | null): void {
+    this.deliveryShipping = fee;
+    this.deliveryShippingEdited = true;
+    this.updateDelivery();
   }
 
   onGovernorateChange(governorate: string): void {
@@ -117,7 +141,7 @@ export class OrderActionComponent {
     if (this.mode !== 'create' || !this.shipping) return;
     const fee = ShippingSettingsService.feeFor(this.shipping, this.formModel.governorate);
     this.formModel.carrier_shipping_cost = fee;
-    if (!this.shippingFeeEdited) this.formModel.shipping_fee = fee;
+    if (!this.shippingFeeEdited) this.formModel.shipping_fee = this.shipping.free_shipping_for_customers ? 0 : fee;
   }
 
   // The unit price of a quantity package of the product, when the quantity matches one.
@@ -157,7 +181,7 @@ export class OrderActionComponent {
   }
 
   get collectionDifference(): number {
-    return roundMoney((this.collection ?? 0) - this.netExpected);
+    return roundMoney((this.collection ?? 0) - this.deliveryTotal);
   }
 
   get deliveryHasItems(): boolean {
@@ -185,8 +209,22 @@ export class OrderActionComponent {
     if (this.formModel.lines.length > 1) this.formModel.lines.splice(index, 1);
   }
 
+  // The colours / sizes on sale of the line's product (empty = a product without variants)
+  variantsOf(line: OrderWriteLine) {
+    const product = this.products.find(item => item.id === line.product_id);
+    return (product?.variants ?? []).filter(variant => variant.is_active || variant.id === line.variant_id);
+  }
+
+  selectVariant(line: OrderWriteLine, id: number | null): void {
+    line.variant_id = id;
+    const product = this.products.find(item => item.id === line.product_id);
+    const variant = product?.variants?.find(item => item.id === id);
+    if (variant) line.unit_price = variant.price ?? product?.price ?? line.unit_price;
+  }
+
   selectProduct(line: OrderWriteLine, id: number | null): void {
     line.product_id = id;
+    line.variant_id = null;
     line.unit_price = this.products.find(product => product.id === id)?.price ?? 0;
     this.onQuantityChange(line, line.quantity);
   }
@@ -198,7 +236,7 @@ export class OrderActionComponent {
   }
 
   updateDelivery(): void {
-    if (!this.collectionEdited) this.collection = Math.max(0, this.netExpected);
+    if (!this.collectionEdited) this.collection = this.deliveryTotal;
   }
 
   setCollection(amount: number | null): void {

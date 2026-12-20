@@ -1,0 +1,55 @@
+<div class="gallery">
+  <div class="stage">
+    @if (count() > 0) {
+      <div #track class="track" (scroll)="onScroll()">
+        @for (image of images(); track $index; let i = $index) {
+          <button
+            type="button"
+            class="slide"
+            [attr.aria-label]="'STORE.OPEN_IMAGE' | translate: { index: i + 1 }"
+            (click)="open(i)"
+          >
+            <img [src]="image" [alt]="alt() + (count() > 1 ? ' ' + (i + 1) : '')" [attr.loading]="i === 0 ? 'eager' : 'lazy'" draggable="false" />
+          </button>
+        }
+      </div>
+      <span class="zoom-hint" aria-hidden="true"><i class="pi pi-arrow-up-right-and-arrow-down-left-from-center"></i></span>
+      @if (count() > 1) {
+        <button type="button" class="nav-btn nav-prev" [attr.aria-label]="'STORE.PREVIOUS' | translate" (click)="go(-1)">
+          <i class="pi" [class.pi-chevron-right]="isRtl" [class.pi-chevron-left]="!isRtl" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="nav-btn nav-next" [attr.aria-label]="'STORE.NEXT' | translate" (click)="go(1)">
+          <i class="pi" [class.pi-chevron-left]="isRtl" [class.pi-chevron-right]="!isRtl" aria-hidden="true"></i>
+        </button>
+        <span class="counter" aria-live="polite">
+          <span dir="ltr">{{ current() + 1 }} / {{ count() }}</span>
+        </span>
+      }
+    } @else {
+      <div class="empty"><i class="pi pi-image" aria-hidden="true"></i></div>
+    }
+  </div>
+
+  @if (count() > 1) {
+    <ul class="thumbs">
+      @for (image of images(); track $index; let i = $index) {
+        <li>
+          <button
+            type="button"
+            class="thumb"
+            [class.is-active]="i === current()"
+            [attr.aria-current]="i === current()"
+            [attr.aria-label]="'STORE.IMAGE_OF' | translate: { index: i + 1, count: count() }"
+            (click)="scrollToSlide(i)"
+          >
+            <img [src]="image" alt="" loading="lazy" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (lightboxOpen()) {
+  <app-image-lightbox [images]="images()" [alt]="alt()" [(index)]="current" (closed)="onLightboxClosed()" />
+}

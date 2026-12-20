@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { CookieService } from '@/services/shared/cookie.service';
 import { homeUrl, storeHomeFor } from '@/guards/home-url';
-import { toAdminHostGuard } from '@/guards/host-guard';
 import { authGuard } from '@/guards/auth-guard';
 import { guestGuard } from '@/guards/guest-guard';
 import { platformHostGuard, tenantHostGuard } from '@/guards/host-guard';
@@ -17,6 +16,7 @@ import {
   storeProductsResolver,
 } from '@/resolvers/store/store-product.resolver';
 import { storeClosedGuard, storeOpenGuard } from '@/guards/store-guard';
+import { STORE_PATH_PREFIX } from '@/utils/store-url';
 
 export const routes: Routes = [
   // ---------------------------------------------------------------------------
@@ -122,18 +122,6 @@ export const routes: Routes = [
                   ),
               },
               {
-                path: 'orders-report',
-                canActivate: [authGuard],
-                data: { roles: [ROLES_ENUM.Merchant] },
-                resolve: {
-                  categories: allCategoriesResolver,
-                },
-                loadComponent: () =>
-                  import('../views/merchant/orders-report/orders-report.component').then(
-                    (m) => m.OrdersReportComponent
-                  ),
-              },
-              {
                 path: 'products/:id',
                 canActivate: [authGuard],
                 data: { roles: [ROLES_ENUM.Merchant] },
@@ -167,6 +155,15 @@ export const routes: Routes = [
                 data: { roles: [ROLES_ENUM.Merchant] },
                 loadComponent: () =>
                   import('../views/merchant/pricing/pricing.component').then((m) => m.PricingComponent),
+              },
+              {
+                path: 'store-appearance',
+                canActivate: [authGuard],
+                data: { roles: [ROLES_ENUM.Merchant] },
+                loadComponent: () =>
+                  import('../views/merchant/store-appearance/store-appearance.component').then(
+                    (m) => m.StoreAppearanceComponent
+                  ),
               },
               {
                 path: 'shipping-settings',
@@ -229,17 +226,13 @@ export const routes: Routes = [
   },
 
   // ---------------------------------------------------------------------------
-  // Store subdomain (<subdomain>.<base-domain>): the public storefront only (no login).
+  // Storefront (<base-domain>/store/<slug>): the public storefront only (no login).
+  // Store pages link with StoreInfoService.storeBase (/store/<slug>), never with "/".
   // ---------------------------------------------------------------------------
   {
-    path: '',
+    path: `${STORE_PATH_PREFIX}/:store`,
     canMatch: [tenantHostGuard],
     children: [
-      // The merchant area moved to the admin host: old <store>/admin links are forwarded there
-      {
-        path: 'admin',
-        children: [{ path: '**', canActivate: [toAdminHostGuard], children: [] }],
-      },
       // Suspended store: the storefront is replaced by one neutral page
       {
         path: 'unavailable',
@@ -281,6 +274,21 @@ export const routes: Routes = [
               import('../views/store/store-product/store-product.component').then(
                 (m) => m.StoreProductComponent
               ),
+          },
+          {
+            // All the products, paged by the server (?page=&category=)
+            path: 'products',
+            resolve: {
+              categories: storeCategoriesResolver,
+            },
+            loadComponent: () =>
+              import('../views/store/store-products/store-products.component').then((m) => m.StoreProductsComponent),
+          },
+          {
+            // The basket's order form
+            path: 'checkout',
+            loadComponent: () =>
+              import('../views/store/checkout/checkout.component').then((m) => m.CheckoutComponent),
           },
           {
             path: 'order-confirmed/:order_number',
