@@ -288,8 +288,9 @@
   }
 }
 
+// The merchant pages keep the top bar (menu, theme, notifications, user) but not the footer
 .merchant-layout:has(.orders-workspace) {
-  .header, .footer { display: none; }
+  .footer { display: none; }
 }
 
 // Below sm: one column, 16px dialog padding, footer buttons stack

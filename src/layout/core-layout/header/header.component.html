@@ -1,53 +1,107 @@
-<div class="flex items-center justify-between gap-2 h-(--topbar-height) px-4 lg:px-6 bg-surface-0 border-b border-surface-200">
-  <!-- start: menu button (opens the slide-over below lg, collapses the sidebar on desktop) and logo -->
-  <div class="flex min-w-0 items-center gap-2">
-    <button
-      type="button"
-      (click)="toggleSideMenu()"
-      class="grid place-items-center size-10 shrink-0 rounded-sm text-surface-700 hover:bg-surface-100 transition-colors duration-150"
-      [attr.aria-label]="'COMMON.MENU' | translate"
-    >
-      <i class="pi pi-bars text-lg" aria-hidden="true"></i>
+<div class="topbar">
+  <!-- start: menu toggle (slide-over below lg, collapses the sidebar on desktop) and page title -->
+  <div class="topbar-start">
+    <button type="button" class="icon-btn" (click)="toggleSideMenu()" [attr.aria-label]="'COMMON.MENU' | translate">
+      <i class="pi pi-bars" aria-hidden="true"></i>
     </button>
-    <img
-      src="assets/brand/mosa-horizontal.svg"
-      alt="MOSA"
-      width="102"
-      height="26"
-      class="h-6 w-auto lg:hidden"
-    />
+    <h2 class="topbar-title">{{ 'HEADER.DASHBOARD' | translate }}</h2>
   </div>
 
-  <!-- end: user and language -->
-  <div class="flex min-w-0 items-center gap-2 sm:gap-4">
-    <div class="flex min-w-0 items-center gap-2 text-sm font-medium text-surface-700">
-      <span
-        class="grid place-items-center size-8 shrink-0 rounded-full bg-primary-light text-primary"
-        aria-hidden="true"
-      >
-        <i class="pi pi-user text-sm" aria-hidden="true"></i>
-      </span>
-      <span class="truncate" dir="auto">{{ getName() }}</span>
-    </div>
-
+  <!-- end, from the inside out: language, theme, brand colour, storefront, notifications | user -->
+  <div class="topbar-end">
+    <!-- Shows the language it switches to, in that language -->
     @if (isArabic) {
-      <button
-        type="button"
-        lang="en"
-        (click)="changeLanguage(languageEnum.ENGLISH)"
-        class="shrink-0 h-10 px-3 rounded-sm text-sm font-medium text-surface-900 hover:bg-surface-100 transition-colors duration-150"
-      >
-        English
-      </button>
+      <button type="button" class="icon-btn lang-btn" lang="en" (click)="toggleLanguage()" title="English">EN</button>
     } @else {
-      <button
-        type="button"
-        lang="ar"
-        (click)="changeLanguage(languageEnum.ARABIC)"
-        class="shrink-0 h-10 px-3 rounded-sm text-sm font-medium text-surface-900 hover:bg-surface-100 transition-colors duration-150"
-      >
-        العربية
-      </button>
+      <button type="button" class="icon-btn lang-btn" lang="ar" (click)="toggleLanguage()" title="العربية">ع</button>
     }
+
+    <button type="button" class="icon-btn" (click)="appearance.toggleDark()" [attr.aria-pressed]="appearance.dark"
+      [attr.aria-label]="(appearance.dark ? 'HEADER.LIGHT_MODE' : 'HEADER.DARK_MODE') | translate"
+      [title]="(appearance.dark ? 'HEADER.LIGHT_MODE' : 'HEADER.DARK_MODE') | translate">
+      <i class="pi" [class.pi-moon]="!appearance.dark" [class.pi-sun]="appearance.dark" aria-hidden="true"></i>
+    </button>
+
+    <button type="button" class="icon-btn" (click)="brandPanel.toggle($event)" aria-haspopup="dialog"
+      [attr.aria-label]="'HEADER.BRAND_COLOR' | translate" [title]="'HEADER.BRAND_COLOR' | translate">
+      <span class="brand-dot" aria-hidden="true"></span>
+    </button>
+    <p-popover #brandPanel>
+      <div class="brand-panel">
+        <p class="brand-panel-title">{{ 'HEADER.BRAND_COLOR' | translate }}</p>
+        <div class="brand-swatches" role="radiogroup" [attr.aria-label]="'HEADER.BRAND_COLOR' | translate">
+          @for (color of brandPresets; track color) {
+            <button type="button" class="swatch" role="radio" [style.background]="color"
+              [class.selected]="appearance.brand === color" [attr.aria-checked]="appearance.brand === color"
+              [attr.aria-label]="color" (click)="appearance.setBrand(color)"></button>
+          }
+        </div>
+        <button type="button" class="brand-reset" [disabled]="!appearance.brand" (click)="appearance.setBrand(null)">
+          {{ 'HEADER.BRAND_RESET' | translate }}
+        </button>
+      </div>
+    </p-popover>
+
+    @if (storefrontUrl; as url) {
+      <a class="store-btn" [href]="url" target="_blank" rel="noopener" [attr.aria-label]="'SIDE_MENU.VIEW_STORE' | translate">
+        <i class="pi pi-eye" aria-hidden="true"></i>
+        <span class="store-label">{{ 'SIDE_MENU.VIEW_STORE' | translate }}</span>
+      </a>
+    }
+
+    @if (isStoreUser) {
+      <button type="button" class="icon-btn bell" (click)="openBell($event, bellPanel)" aria-haspopup="dialog"
+        [attr.aria-label]="('HEADER.NOTIFICATIONS' | translate) + (unread ? ' (' + unreadLabel + ')' : '')">
+        <i class="pi pi-bell" aria-hidden="true"></i>
+        @if (unread) {
+          <span class="badge" aria-hidden="true">{{ unreadLabel }}</span>
+        }
+      </button>
+      <p-popover #bellPanel>
+        <div class="bell-panel">
+          <p class="bell-title">{{ 'HEADER.NOTIFICATIONS' | translate }}</p>
+          @if (notifications.recent.length) {
+            <ul class="bell-list">
+              @for (item of notifications.recent; track item.order_id) {
+                <li>
+                  <a routerLink="/admin/orders" [queryParams]="newOrdersParams" (click)="bellPanel.hide()">
+                    <span class="bell-icon" aria-hidden="true"><i class="pi pi-shopping-cart"></i></span>
+                    <span class="bell-text">
+                      <span class="bell-sentence">{{ 'HEADER.ORDER_SENTENCE' | translate: {
+                        customer: item.customer_name,
+                        number: item.order_number,
+                        quantity: item.quantity,
+                        product: item.product_name,
+                        total: (item.total_amount | number: '1.0-2')
+                      } }}</span>
+                      <small [title]="item.created_at | date: 'medium'">{{ timeAgo(item.created_at) }}</small>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="bell-empty">
+              {{ 'HEADER.NO_NOTIFICATIONS' | translate }}
+            </p>
+          }
+          <a class="bell-all" routerLink="/admin/orders" [queryParams]="newOrdersParams" (click)="bellPanel.hide()">
+            {{ 'HEADER.VIEW_NEW_ORDERS' | translate }}
+          </a>
+        </div>
+      </p-popover>
+    }
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <button type="button" class="user" (click)="userMenuRef.toggle($event)" aria-haspopup="menu"
+      [attr.aria-label]="name + ' – ' + (roleLabel | translate)">
+      <span class="avatar" aria-hidden="true">{{ initial }}</span>
+      <span class="user-text">
+        <span class="user-name" dir="auto">{{ name }}</span>
+        <span class="user-role">{{ roleLabel | translate }}</span>
+      </span>
+    </button>
+    <p-menu #userMenuRef [model]="userMenu" [popup]="true" appendTo="body" styleClass="topbar-user-menu" />
   </div>
 </div>

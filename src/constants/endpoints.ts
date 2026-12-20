@@ -6,6 +6,7 @@ export const EndPoints = {
   CATEGORIES: '/categories',
   PRODUCTS: '/products',
   ORDERS: '/orders',
+  NOTIFICATIONS: '/notifications',
   USERS: '/users',
   SHIPPING_SETTINGS: '/shipping-settings',
   ACTIVITY_LOGS: '/activity-logs',

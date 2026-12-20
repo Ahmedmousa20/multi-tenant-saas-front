@@ -61,6 +61,24 @@
       "rowsPerPageLabel": "Rows per page"
     }
   },
+  "HEADER": {
+    "NO_NOTIFICATIONS": "No new notifications.",
+    "NEW_ORDERS_WAITING": "{{count}} new orders are waiting.",
+    "VIEW_NEW_ORDERS": "View new orders",
+    "ORDER_SENTENCE": "{{customer}} placed new order #{{number}}: {{quantity}} × {{product}}, total {{total}} EGP",
+    "NEW_ORDER_TITLE": "New order #{{number}}",
+    "NEW_ORDER_DETAIL": "{{customer}} ordered {{quantity}} × {{product}}, total {{total}} EGP",
+    "DASHBOARD": "Dashboard",
+    "DARK_MODE": "Dark mode",
+    "LIGHT_MODE": "Light mode",
+    "BRAND_COLOR": "Interface colour",
+    "BRAND_RESET": "Back to the store colour",
+    "NOTIFICATIONS": "New orders",
+    "PROFILE": "My account",
+    "ROLE_MERCHANT": "Store owner",
+    "ROLE_STAFF": "Staff",
+    "ROLE_PLATFORM_OWNER": "Platform owner"
+  },
   "COMMON": {
     "OK": "OK",
     "CANCEL": "Cancel",

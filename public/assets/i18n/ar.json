@@ -61,6 +61,24 @@
       "rowsPerPageLabel": "عدد الصفوف في الصفحة"
     }
   },
+  "HEADER": {
+    "NO_NOTIFICATIONS": "لا توجد إشعارات جديدة.",
+    "NEW_ORDERS_WAITING": "{{count}} طلب جديد في انتظارك.",
+    "VIEW_NEW_ORDERS": "عرض الطلبات الجديدة",
+    "ORDER_SENTENCE": "أرسل {{customer}} طلبًا جديدًا رقم #{{number}}: {{quantity}} × {{product}} بإجمالي {{total}} ج.م",
+    "NEW_ORDER_TITLE": "طلب جديد #{{number}}",
+    "NEW_ORDER_DETAIL": "{{customer}} طلب {{quantity}} × {{product}} بإجمالي {{total}} ج.م",
+    "DASHBOARD": "لوحة التحكم",
+    "DARK_MODE": "الوضع الداكن",
+    "LIGHT_MODE": "الوضع الفاتح",
+    "BRAND_COLOR": "لون الواجهة",
+    "BRAND_RESET": "رجوع للون المتجر",
+    "NOTIFICATIONS": "الطلبات الجديدة",
+    "PROFILE": "حسابي",
+    "ROLE_MERCHANT": "صاحب متجر",
+    "ROLE_STAFF": "موظف",
+    "ROLE_PLATFORM_OWNER": "مالك المنصة"
+  },
   "COMMON": {
     "OK": "موافق",
     "CANCEL": "إلغاء",

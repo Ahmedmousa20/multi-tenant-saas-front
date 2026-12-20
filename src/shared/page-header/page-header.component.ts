@@ -1,9 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { SharedService } from '@/services/shared.service';
 
-// Title row of the merchant pages: menu button, title, optional subtitle and back link, actions on the other side.
+// Title row of the merchant pages (the menu button is in the top bar): title, optional subtitle and back link, actions on the other side.
 @Component({
   selector: 'app-page-header',
   imports: [TranslateModule, RouterLink],
@@ -15,8 +14,6 @@ import { SharedService } from '@/services/shared.service';
     <header class="mw-header">
       <div>
         <div class="mw-title">
-          <button type="button" class="order-button icon-only" [attr.aria-label]="'COMMON.MENU' | translate"
-            (click)="sharedService.toggleSideMenu()"><i class="pi pi-objects-column" aria-hidden="true"></i></button>
           <h1 dir="auto">{{ title() | translate }}</h1>
           <ng-content select="[titleExtra]"></ng-content>
         </div>
@@ -33,7 +30,6 @@ import { SharedService } from '@/services/shared.service';
   `,
 })
 export class PageHeaderComponent {
-  sharedService = inject(SharedService);
   // Translation key, or plain text (a product name)
   title = input.required<string>();
   subtitle = input<string>('');

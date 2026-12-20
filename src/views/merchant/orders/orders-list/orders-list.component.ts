@@ -15,6 +15,7 @@ import { AuthService } from '@/services/auth/auth.service';
 import { ROLES_ENUM } from '@/enums/roles-enum';
 import { SharedService } from '@/services/shared.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { NotificationService } from '@/services/merchant/notification.service';
 import { OrderDetailsModalComponent } from '../order-details-modal/order-details-modal.component';
 import { OrderActionComponent, OrderActionMode } from '../order-action/order-action.component';
 import {
@@ -57,6 +58,7 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
+  private readonly notifications = inject(NotificationService);
   private readonly reload = new Subject<void>();
   private readonly searchQuery = new Subject<string>();
   @ViewChild('statusTabs') private statusTabs?: ElementRef<HTMLElement>;
@@ -122,6 +124,8 @@ export class OrdersListComponent extends BaseListComponent<Order, OrderDetailsMo
       this.revealActiveTab();
       this.search();
     });
+    // A customer ordered on the store's website: show it without a refresh (the selection is kept)
+    this.notifications.newOrder$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reload.next());
   }
 
   private revealActiveTab(): void {

@@ -6,10 +6,6 @@
       <h1>{{ 'ORDERS.ORDERS' | translate }}</h1>
     </div>
     <div class="workspace-actions">
-      <button type="button" class="order-button quiet language-button"
-        (click)="langService.setLanguage(langService.getCurrentLanguage() === 'ar' ? 'en' : 'ar')">
-        {{ langService.getCurrentLanguage() === 'ar' ? 'English' : 'العربية' }}
-      </button>
       @if (canManage) {
         <button type="button" class="order-button primary" (click)="openAction('create')">
           <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ORDERS.CREATE' | translate }}
