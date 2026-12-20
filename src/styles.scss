@@ -572,6 +572,13 @@ p-select.w-full .p-select {
   .logout-item .p-menu-item-label {
     color: var(--color-danger-text);
   }
+
+  // Language and theme items: only on phones, where the top bar has no room for their buttons
+  @media (min-width: 480px) {
+    .phone-only {
+      display: none;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

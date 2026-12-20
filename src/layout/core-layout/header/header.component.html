@@ -11,12 +11,12 @@
   <div class="topbar-end">
     <!-- Shows the language it switches to, in that language -->
     @if (isArabic) {
-      <button type="button" class="icon-btn lang-btn" lang="en" (click)="toggleLanguage()" title="English">EN</button>
+      <button type="button" class="icon-btn lang-btn wide-only" lang="en" (click)="toggleLanguage()" title="English">EN</button>
     } @else {
-      <button type="button" class="icon-btn lang-btn" lang="ar" (click)="toggleLanguage()" title="العربية">ع</button>
+      <button type="button" class="icon-btn lang-btn wide-only" lang="ar" (click)="toggleLanguage()" title="العربية">ع</button>
     }
 
-    <button type="button" class="icon-btn" (click)="appearance.toggleDark()" [attr.aria-pressed]="appearance.dark"
+    <button type="button" class="icon-btn wide-only" (click)="toggleDark()" [attr.aria-pressed]="appearance.dark"
       [attr.aria-label]="(appearance.dark ? 'HEADER.LIGHT_MODE' : 'HEADER.DARK_MODE') | translate"
       [title]="(appearance.dark ? 'HEADER.LIGHT_MODE' : 'HEADER.DARK_MODE') | translate">
       <i class="pi" [class.pi-moon]="!appearance.dark" [class.pi-sun]="appearance.dark" aria-hidden="true"></i>

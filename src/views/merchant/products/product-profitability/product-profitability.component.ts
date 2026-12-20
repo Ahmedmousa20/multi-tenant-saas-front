@@ -104,7 +104,7 @@ export class ProductProfitabilityComponent implements OnInit, OnDestroy {
     this.matDialog
       .open(ExpenseDialogComponent, {
         width: '100%',
-        maxWidth: '480px',
+        maxWidth: 'min(480px, calc(100vw - 24px))',
         direction: this.langService.getDirection(),
         panelClass: ORDER_PANEL_CLASS,
         backdropClass: ORDER_BACKDROP_CLASS,

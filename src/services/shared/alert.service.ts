@@ -18,7 +18,7 @@ export class AlertService {
   ) {
     return this.matDialog.open(AlertDialogComponent, {
       width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '400px',
+      maxWidth: dialogSize?.maxWidth || 'min(400px, calc(100vw - 24px))',
       hasBackdrop: true,
       data: <AlertDialogData>{
         icon: params.icon || 'success',
@@ -37,7 +37,7 @@ export class AlertService {
   ) {
     return this.matDialog.open(AlertDialogComponent, {
       width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '400px',
+      maxWidth: dialogSize?.maxWidth || 'min(400px, calc(100vw - 24px))',
       hasBackdrop: true,
       data: <AlertDialogData>{
         icon: params.icon || 'error',
