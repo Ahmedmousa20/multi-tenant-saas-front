@@ -25,7 +25,7 @@ interface OrderActionData {
 
 const defaultShipping = 60;
 const newLine = (): OrderWriteLine => ({
-  id: null, product_id: null, quantity: 1, unit_price: 0, delivered_quantity: null, specifications: '',
+  id: null, product_id: null, variant_id: null, quantity: 1, unit_price: 0, delivered_quantity: null, specifications: '',
 });
 
 @Component({
@@ -77,6 +77,7 @@ export class OrderActionComponent {
       lines: order?.lines?.map(line => ({
         id: line.id,
         product_id: line.product_id,
+        variant_id: line.variant_id ?? null,
         quantity: line.quantity,
         unit_price: line.unit_price,
         delivered_quantity: line.delivered_quantity ?? (this.isDelivered ? line.quantity : null),
@@ -185,8 +186,22 @@ export class OrderActionComponent {
     if (this.formModel.lines.length > 1) this.formModel.lines.splice(index, 1);
   }
 
+  // The colours / sizes on sale of the line's product (empty = a product without variants)
+  variantsOf(line: OrderWriteLine) {
+    const product = this.products.find(item => item.id === line.product_id);
+    return (product?.variants ?? []).filter(variant => variant.is_active || variant.id === line.variant_id);
+  }
+
+  selectVariant(line: OrderWriteLine, id: number | null): void {
+    line.variant_id = id;
+    const product = this.products.find(item => item.id === line.product_id);
+    const variant = product?.variants?.find(item => item.id === id);
+    if (variant) line.unit_price = variant.price ?? product?.price ?? line.unit_price;
+  }
+
   selectProduct(line: OrderWriteLine, id: number | null): void {
     line.product_id = id;
+    line.variant_id = null;
     line.unit_price = this.products.find(product => product.id === id)?.price ?? 0;
     this.onQuantityChange(line, line.quantity);
   }

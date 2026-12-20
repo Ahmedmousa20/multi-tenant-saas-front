@@ -4,6 +4,9 @@ export class OrderLine {
   declare product_id: number;
   // The name and the price of the product when the order was placed
   declare product_name: string;
+  // The variant ordered ("أحمر / XL"), copied when the line was made
+  declare variant_id: number | null;
+  declare variant_name: string | null;
   declare unit_price: number;
   declare quantity: number;
   declare delivered_quantity: number | null;

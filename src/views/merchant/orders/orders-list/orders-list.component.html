@@ -106,7 +106,7 @@
                     @case ('product') {
                       <div class="cell-lines">
                         @for (line of order.lines; track line.id) {
-                          <span [title]="line.specifications || line.product_name">{{ line.product_name }}</span>
+                          <span [title]="line.specifications || line.product_name">{{ line.product_name }}@if (line.variant_name) { <small> ({{ line.variant_name }})</small> }</span>
                         }
                       </div>
                     }

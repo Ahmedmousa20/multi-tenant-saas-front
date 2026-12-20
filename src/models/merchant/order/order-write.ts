@@ -1,6 +1,8 @@
 export interface OrderWriteLine {
   id: number | null;
   product_id: number | null;
+  // Required for a new line of a product with colours / sizes
+  variant_id: number | null;
   quantity: number | null;
   unit_price: number | null;
   delivered_quantity: number | null;
@@ -23,6 +25,7 @@ export interface OrderWrite {
 export interface OrderDeliveryLine {
   id: number;
   product_name: string;
+  variant_name?: string | null;
   specifications: string | null;
   quantity: number;
   delivered_quantity: number | null;

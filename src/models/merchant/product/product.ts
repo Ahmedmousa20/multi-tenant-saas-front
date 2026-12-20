@@ -12,6 +12,36 @@ export interface ProductPriceTier {
   price: number;
 }
 
+// A choice of the product (colour, size...) with its values. At most two per product.
+export interface ProductOption {
+  name: string;
+  values: ProductOptionValue[];
+}
+
+export interface ProductOptionValue {
+  value: string;
+  // #rrggbb for a colour, null otherwise
+  color_hex: string | null;
+  // File names of product images; the first one is the main photo of the value (shown as the swatch on the storefront)
+  images: string[];
+}
+
+// One combination of the option values ("أحمر / XL")
+export interface ProductVariant {
+  id: number | null;
+  // One value per option, in the order of the options
+  values: string[];
+  // null = the product price
+  price: number | null;
+  stock_quantity: number;
+  // One of the product images (its file name)
+  image_file_name: string | null;
+  // Read only
+  image_url?: string | null;
+  name?: string | null;
+  is_active: boolean;
+}
+
 const { send, receive } = new ProductInterceptor();
 
 // Property names are the column names of the "products" table
@@ -39,6 +69,10 @@ export class Product extends BaseCrudModel<Product, ProductService> {
 
   // Quantity packages: quantity pieces for price in total
   declare price_tiers: ProductPriceTier[];
+
+  // Colour, size...; when there are variants, stock_quantity is their total (set by the API)
+  declare options: ProductOption[];
+  declare variants: ProductVariant[];
 
   getName(): string {
     return this.name;

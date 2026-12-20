@@ -7,7 +7,8 @@ import { Select } from 'primeng/select';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { Product } from '@/models/merchant/product/product';
 import { ProductImage } from '@/models/merchant/product/product-image';
-import { ProductPriceTier } from '@/models/merchant/product/product';
+import { ProductOption, ProductPriceTier, ProductVariant } from '@/models/merchant/product/product';
+import { colorPhotoOf, ProductOptionsComponent } from '../product-options/product-options.component';
 import { FormsModule } from '@angular/forms';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { AlertService } from '@/services/shared/alert.service';
@@ -32,6 +33,7 @@ import { GeniricAstricComponent } from '../../../../shared/geniric-astric/geniri
     GenericCheckboxComponent,
     ValidationMessagesComponent,
     GeniricAstricComponent,
+    ProductOptionsComponent,
   ],
   templateUrl: './product-modal.component.html',
   styleUrl: './product-modal.component.scss',
@@ -53,6 +55,10 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
   uploading = false;
   // Quantity packages, edited outside the reactive form like the images
   priceTiers: ProductPriceTier[] = [];
+  // Colour, size... and their combinations, edited outside the reactive form too
+  options: ProductOption[] = [];
+  variants: ProductVariant[] = [];
+  @ViewChild(ProductOptionsComponent) optionsEditor?: ProductOptionsComponent;
   imageAccept = FileUploadConfig.IMAGE_ACCEPT;
   @ViewChild('fileUploader') fileUploader!: ElementRef<HTMLInputElement>;
 
@@ -88,6 +94,11 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
     this.model = Object.assign(model, { ...form.value }, {
       images: [...this.images],
       price_tiers: this.priceTiers.map((tier) => ({ quantity: tier.quantity, price: tier.price })),
+      options: this.options,
+      // A combination of a colour that has photos always shows that colour's main photo (set by the server)
+      variants: this.variants.map((variant) =>
+        colorPhotoOf(this.options, variant) ? { ...variant, image_file_name: null } : variant
+      ),
     });
     return this.model;
   }
@@ -98,16 +109,19 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
     this.isCreateMode = this.viewMode == ViewModeEnum.CREATE;
     this.images = [...(this.model.images ?? [])];
     this.priceTiers = (this.model.price_tiers ?? []).map((tier) => ({ ...tier }));
+    this.options = (this.model.options ?? []).map((option) => ({ name: option.name, values: option.values.map((value) => ({ ...value, images: [...(value.images ?? [])] })) }));
+    this.variants = (this.model.variants ?? []).map((variant) => ({ ...variant, values: [...variant.values] }));
     this.fillCategories();
   }
 
   override buildForm() {
     this.form = this.fb.group(this.model.buildForm());
+    this.onVariantsChange(this.variants);
   }
 
   beforeSave(model: Product, form: FormGroup) {
     // Nothing is saved while an image is still being uploaded
-    return form.valid && !this.uploading && this.tiersValid;
+    return form.valid && !this.uploading && !this.optionsEditor?.uploading && this.tiersValid && (this.optionsEditor?.valid ?? true);
   }
 
   afterSave() {
@@ -182,6 +196,31 @@ export class ProductModalComponent extends BasePopupComponent<Product> implement
 
   removeImage(image: ProductImage): void {
     this.images = this.images.filter((item) => item !== image);
+    // A variant or a colour that showed this photo no longer shows it
+    for (const variant of this.variants) {
+      if (variant.image_file_name === image.file_name) variant.image_file_name = null;
+    }
+    for (const option of this.options) {
+      for (const value of option.values) value.images = value.images.filter((file) => file !== image.file_name);
+    }
+    this.options = [...this.options];
+  }
+
+  // With variants, the stock is entered per variant and the product stock is their total
+  onVariantsChange(variants: ProductVariant[]): void {
+    this.variants = variants;
+    const stock = this.stockQuantityControl;
+    if (variants.length > 0) {
+      stock.setValue(variants.reduce((sum, variant) => sum + (Number(variant.stock_quantity) || 0), 0), { emitEvent: false });
+      if (stock.enabled) stock.disable({ emitEvent: false });
+    } else if (stock.disabled) {
+      stock.enable({ emitEvent: false });
+    }
+  }
+
+  // A photo uploaded for a colour is also one of the product photos
+  onOptionImageUploaded(image: ProductImage): void {
+    this.images = [...this.images, image];
   }
 
   // The first image is the one shown in the lists
