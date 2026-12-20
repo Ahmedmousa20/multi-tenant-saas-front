@@ -102,3 +102,4 @@ Open the app through a subdomain, not plain localhost:
 
 - http://admin.localhost:4200 : the one login for everyone. The platform owner lands on Tenants, a merchant or staff member on their store dashboard (`/admin/...`)
 - http://brand1.localhost:4200 : public store of `brand1` (old `brand1.localhost:4200/admin` links forward to the admin host)
+
