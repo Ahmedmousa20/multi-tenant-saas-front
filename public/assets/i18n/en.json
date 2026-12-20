@@ -212,7 +212,6 @@
     "ORDERS": "Orders",
     "PRODUCTS": "Products",
     "CATEGORIES": "Categories",
-    "ORDERS_REPORT": "Orders report",
     "ACCOUNT": "My account",
     "PRICING": "Product pricing",
     "SHIPPING_SETTINGS": "Shipping settings",
@@ -619,13 +618,14 @@
       "5": "Friday",
       "6": "Saturday"
     },
+    "RESULTS_COUNT": "{{count}} orders",
+    "RESULTS_IN": "in “{{tab}}”",
+    "EXPORT_EXCEL": "Export Excel",
+    "EXPORTING": "Exporting…",
+    "EXPORT_FAILED": "Could not export the file. Please try again.",
+    "EXPORT_EMPTY": "There are no orders to export.",
     "VARIANT": "Colour / size",
     "CHOOSE_VARIANT": "Choose"
-  },
-  "REPORT": {
-    "ALL_CATEGORIES": "All categories",
-    "SHOW": "Show report",
-    "ORDERS_COUNT": "Number of orders"
   },
   "ACCOUNT": {
     "HINT": "Change your user name, your password, or both. Other devices signed in with this account will be signed out.",

@@ -212,7 +212,6 @@
     "ORDERS": "الطلبات",
     "PRODUCTS": "المنتجات",
     "CATEGORIES": "الأقسام",
-    "ORDERS_REPORT": "تقرير الطلبات",
     "ACCOUNT": "حسابي",
     "PRICING": "تسعير المنتجات",
     "SHIPPING_SETTINGS": "إعدادات الشحن",
@@ -619,13 +618,14 @@
       "5": "الجمعة",
       "6": "السبت"
     },
+    "RESULTS_COUNT": "{{count}} طلب",
+    "RESULTS_IN": "في «{{tab}}»",
+    "EXPORT_EXCEL": "تصدير Excel",
+    "EXPORTING": "جارٍ التصدير…",
+    "EXPORT_FAILED": "تعذّر تصدير الملف، حاول مرة أخرى.",
+    "EXPORT_EMPTY": "لا توجد طلبات لتصديرها.",
     "VARIANT": "اللون / المقاس",
     "CHOOSE_VARIANT": "اختر"
-  },
-  "REPORT": {
-    "ALL_CATEGORIES": "كل الأقسام",
-    "SHOW": "عرض التقرير",
-    "ORDERS_COUNT": "عدد الطلبات"
   },
   "ACCOUNT": {
     "HINT": "غيّر اسم المستخدم أو كلمة المرور أو كليهما. سيتم تسجيل الخروج من الأجهزة الأخرى المسجّلة بهذا الحساب.",

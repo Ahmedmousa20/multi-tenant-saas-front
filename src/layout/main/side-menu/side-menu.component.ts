@@ -74,12 +74,6 @@ export class SideMenuComponent implements OnInit, OnDestroy {
       roles: [ROLES_ENUM.Merchant],
     },
     {
-      label: 'SIDE_MENU.ORDERS_REPORT',
-      icon: 'pi pi-chart-bar',
-      routerLink: ['/admin/orders-report'],
-      roles: [ROLES_ENUM.Merchant],
-    },
-    {
       label: 'SIDE_MENU.STORE_APPEARANCE',
       icon: 'pi pi-palette',
       routerLink: ['/admin/store-appearance'],

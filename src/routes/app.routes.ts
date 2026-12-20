@@ -122,18 +122,6 @@ export const routes: Routes = [
                   ),
               },
               {
-                path: 'orders-report',
-                canActivate: [authGuard],
-                data: { roles: [ROLES_ENUM.Merchant] },
-                resolve: {
-                  categories: allCategoriesResolver,
-                },
-                loadComponent: () =>
-                  import('../views/merchant/orders-report/orders-report.component').then(
-                    (m) => m.OrdersReportComponent
-                  ),
-              },
-              {
                 path: 'products/:id',
                 canActivate: [authGuard],
                 data: { roles: [ROLES_ENUM.Merchant] },
