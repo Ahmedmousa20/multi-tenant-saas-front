@@ -87,7 +87,13 @@
   --color-surface-800: #f1f5f9;
   --color-surface-900: #f8fafc;
   --color-border-input: #64748b;
+  --color-border-hover: #94a3b8;
+  --color-border-strong: #cbd5e1;
+  --color-selected: #334155;
+  --color-primary-text: color-mix(in srgb, var(--color-primary) 55%, #ffffff);
+  --shadow-overlay: 0 16px 36px -8px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.3);
   --color-primary-light: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface-0));
+  --color-primary-light-mix: 22%; // read by TenantThemeService's tenant tint
   --color-success-text: #4ade80;
   --color-warning-text: #fbbf24;
   --color-danger-text: #f87171;
@@ -516,4 +522,140 @@ p-select.w-full .p-select {
     line-height: 1;
     color: var(--color-surface-500);
   }
+}
+
+// ---------------------------------------------------------------------------
+// One height for every single-line control. Native selects and PrimeNG selects size themselves from
+// padding + the font's line height, which made them taller than the text inputs next to them.
+// :root raises the specificity above the per-page field rules (.orders-workspace .order-field …).
+// ---------------------------------------------------------------------------
+:root body
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], .p-hidden-accessible),
+    select:not([multiple], [size]),
+    .p-select,
+    .p-multiselect,
+    .p-inputtext:not(textarea)
+  ) {
+  box-sizing: border-box;
+  height: var(--control-height);
+  min-height: var(--control-height);
+}
+
+:root body select:not([multiple], [size]) {
+  padding-block: 0;
+  line-height: normal;
+}
+
+:root body :is(.p-select, .p-multiselect) {
+  align-items: center;
+
+  .p-select-label,
+  .p-multiselect-label {
+    padding-block: 0;
+    line-height: calc(var(--control-height) - 2px);
+  }
+}
+
+// An input inside a bordered wrapper takes the wrapper's inner height, so the wrapper stays 40px
+:root body :is(.mw-input, .password-field) input {
+  height: calc(var(--control-height) - 2px);
+  min-height: calc(var(--control-height) - 2px);
+}
+
+// The user menu of the top bar (appended to <body>)
+.topbar-user-menu {
+  min-width: 12rem;
+
+  .logout-item .p-menu-item-link,
+  .logout-item .p-menu-item-icon,
+  .logout-item .p-menu-item-label {
+    color: var(--color-danger-text);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dropdowns. PrimeNG panels (select, multiselect, autocomplete, datepicker, popover, menu) are styled by
+// the preset in app-theme.ts; the rules below cover what tokens cannot reach.
+// ---------------------------------------------------------------------------
+
+// Native <select>: the same look as the PrimeNG select, with a chevron at the inline end that
+// follows the language direction and colours that follow light / dark mode.
+:root body select:not([multiple], [size]) {
+  appearance: none;
+  padding-inline: 0.75rem 2.25rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-0);
+  // The chevron: two thin diagonal strokes ("\" then "/") drawn with gradients in the icon colour
+  --select-chevron-stroke: transparent calc(50% - 0.8px), var(--color-surface-400) calc(50% - 0.8px),
+    var(--color-surface-400) calc(50% + 0.8px), transparent calc(50% + 0.8px);
+  background-image:
+    linear-gradient(45deg, var(--select-chevron-stroke)),
+    linear-gradient(-45deg, var(--select-chevron-stroke));
+  background-position:
+    calc(100% - 1.125rem) 50%,
+    calc(100% - 0.75rem) 50%;
+  background-size: 0.375rem 0.375rem;
+  background-repeat: no-repeat;
+  color: var(--color-surface-900);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-border-hover);
+  }
+
+  &:focus {
+    border-color: var(--color-primary);
+  }
+
+  &:disabled {
+    background-color: var(--color-surface-100);
+    color: var(--color-surface-400);
+    cursor: default;
+  }
+
+  option,
+  optgroup {
+    background-color: var(--color-surface-0);
+    color: var(--color-surface-900);
+  }
+}
+
+[dir='rtl'] body select:not([multiple], [size]) {
+  background-position:
+    0.75rem 50%,
+    1.125rem 50%;
+}
+
+// A heading row inside a select list (a main category above its sub categories): it is a disabled
+// option so it cannot be picked, but it reads as a label, not as a faded option.
+.p-select-option.p-disabled:has(.select-group-label) {
+  opacity: 1;
+  cursor: default;
+  padding-block: 0.625rem 0.25rem;
+  background: transparent;
+}
+
+.p-select-option:has(.select-group-label):not(:first-child) {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--color-surface-200);
+  border-radius: 0;
+}
+
+.select-group-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-surface-500);
+}
+
+// An option under a heading row is indented below it
+.select-sub-option {
+  padding-inline-start: 0.75rem;
+}
+
+// "Main › Sub" in the closed select
+.select-path-parent {
+  color: var(--color-surface-500);
 }

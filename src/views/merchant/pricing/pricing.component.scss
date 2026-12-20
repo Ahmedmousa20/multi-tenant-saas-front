@@ -19,7 +19,8 @@
   padding: 0.75rem;
   border-radius: var(--radius-md);
   background: var(--order-tint);
-  strong { color: var(--order-accent); }
+  color: var(--order-text);
+  strong { color: var(--color-primary-text); }
   i { font-size: 0.75rem; color: var(--order-muted); }
 }
 
