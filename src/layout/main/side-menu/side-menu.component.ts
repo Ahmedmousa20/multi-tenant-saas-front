@@ -112,6 +112,11 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     return this.authService.getUser().value?.brand_name || this.storeInfoService.info.brand_name;
   }
 
+  // The first letter of the brand, shown as its mark (stores have no logo upload yet)
+  get brandInitial(): string {
+    return Array.from(this.brandName?.trim() ?? '')[0]?.toUpperCase() ?? '';
+  }
+
   // The public storefront of the signed-in merchant's store (store administrator only, not staff)
   get storefrontUrl(): string | null {
     if (!this.authService.hasRole(ROLES_ENUM.Merchant)) return null;

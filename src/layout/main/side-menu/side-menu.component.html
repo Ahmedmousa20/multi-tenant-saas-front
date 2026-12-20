@@ -11,18 +11,29 @@
 >
   <div class="sidebar-navigation">
     <div class="sidebar-header">
-      <div class="sidebar-brand">
-        @if (collapsed) {
-          <img src="assets/brand/mosa-favicon.svg" alt="MOSA" width="32" height="32" />
-        } @else {
-          <img src="assets/brand/mosa-horizontal.svg" alt="MOSA" width="102" height="26" />
-          @if (brandName; as storeName) {
-            <span class="sidebar-store-name truncate" dir="auto" [title]="storeName">
-              {{ storeName }}
+      @if (brandName; as storeName) {
+        <!-- Store account: the store's own brand leads, the platform logo sits in the footer -->
+        <div class="sidebar-brand" [title]="storeName">
+          <span class="brand-mark" aria-hidden="true">{{ brandInitial }}</span>
+          <span class="brand-text">
+            <span class="brand-name" dir="auto">{{ storeName }}</span>
+            <span class="brand-caption">{{ 'SIDE_MENU.STORE_ADMIN' | translate }}</span>
+          </span>
+        </div>
+      } @else {
+        <!-- Platform owner: the Mosa Tec logo, in the colours that fit the theme -->
+        <div class="sidebar-brand is-platform">
+          @if (collapsed) {
+            <img src="assets/brand/mosa-tec-favicon.svg" alt="Mosa Tec" width="36" height="36" />
+          } @else {
+            <span class="brand-text">
+              <img class="logo-on-light" src="assets/brand/mosa-tec-horizontal.svg" alt="Mosa Tec" width="119" height="26" />
+              <img class="logo-on-dark" src="assets/brand/mosa-tec-horizontal-dark.svg" alt="Mosa Tec" width="119" height="26" />
+              <span class="brand-caption">{{ 'SIDE_MENU.PLATFORM' | translate }}</span>
             </span>
           }
-        }
-      </div>
+        </div>
+      }
       <button
         #closeButton
         type="button"
@@ -77,5 +88,15 @@
       <i class="pi pi-sign-out flip-rtl" aria-hidden="true"></i>
       <span class="menu-label">{{ 'COMMON.LOG_OUT' | translate }}</span>
     </button>
+    @if (brandName) {
+      <div class="powered-by">
+        @if (collapsed) {
+          <img src="assets/brand/mosa-tec-favicon.svg" alt="Mosa Tec" width="24" height="24" />
+        } @else {
+          <img class="logo-on-light" src="assets/brand/mosa-tec-horizontal.svg" alt="Mosa Tec" width="82" height="18" />
+          <img class="logo-on-dark" src="assets/brand/mosa-tec-horizontal-dark.svg" alt="Mosa Tec" width="82" height="18" />
+        }
+      </div>
+    }
   </div>
 </aside>
