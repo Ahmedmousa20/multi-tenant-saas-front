@@ -14,6 +14,8 @@ export interface ShippingScheduleDay {
 
 export interface ShippingSettings {
   default_fee: number;
+  // Storefront customers pay no shipping
+  free_shipping_for_customers: boolean;
   fees: ShippingGovernorateFee[];
   schedule: ShippingScheduleDay[];
 }

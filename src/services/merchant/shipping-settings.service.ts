@@ -27,8 +27,8 @@ export class ShippingSettingsService {
     return this.cached;
   }
 
-  saveFees(defaultFee: number, fees: ShippingGovernorateFee[]): Observable<ShippingSettings> {
-    return this.save('fees', { default_fee: defaultFee, fees });
+  saveFees(defaultFee: number, fees: ShippingGovernorateFee[], freeShipping: boolean): Observable<ShippingSettings> {
+    return this.save('fees', { default_fee: defaultFee, fees, free_shipping_for_customers: freeShipping });
   }
 
   saveSchedule(schedule: ShippingScheduleDay[]): Observable<ShippingSettings> {

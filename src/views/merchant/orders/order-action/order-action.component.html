@@ -63,7 +63,7 @@
           <label class="order-field">{{ 'ORDERS.SHIPPING_CUSTOMER' | translate }}
             <span class="unit-field">
               <input type="number" min="0" [max]="maxAmount" step="0.01" name="shipping"
-                [(ngModel)]="deliveryShipping" (ngModelChange)="updateDelivery()" required />
+                [ngModel]="deliveryShipping" (ngModelChange)="setDeliveryShipping($event)" required />
               <span>{{ 'ORDERS.CURRENCY' | translate }}</span>
             </span>
           </label>

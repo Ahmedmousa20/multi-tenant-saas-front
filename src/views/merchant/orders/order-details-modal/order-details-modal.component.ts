@@ -89,7 +89,7 @@ export class OrderDetailsModalComponent {
   }
 
   get difference(): number | null {
-    return this.order.collected_amount == null ? null : roundMoney(this.order.collected_amount - this.expectedNet);
+    return this.order.collected_amount == null ? null : roundMoney(this.order.collected_amount - this.order.total_amount);
   }
 
   get stageIndex(): number {
@@ -142,7 +142,7 @@ export class OrderDetailsModalComponent {
   }
 
   editCollection(): void {
-    this.collection = this.order.collected_amount ?? 0;
+    this.collection = this.order.collected_amount ?? this.order.total_amount;
     this.editingCollection = true;
   }
 

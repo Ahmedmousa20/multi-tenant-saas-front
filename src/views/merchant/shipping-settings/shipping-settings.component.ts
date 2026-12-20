@@ -43,6 +43,8 @@ export class ShippingSettingsComponent implements OnInit {
   // Fees: governorate -> fee (empty = use the default fee)
   defaultFee: number | null = 60;
   fees: Record<string, number | null> = {};
+  // Storefront customers pay no shipping (else they pay the fee of their governorate)
+  freeShipping = false;
   savedFees = '';
 
   ngOnInit(): void {
@@ -132,7 +134,7 @@ export class ShippingSettingsComponent implements OnInit {
       .filter(([, fee]) => fee !== null && fee !== undefined && `${fee}` !== '')
       .map(([governorate, fee]) => ({ governorate, fee: Number(fee) }));
     this.service
-      .saveFees(Number(this.defaultFee), fees)
+      .saveFees(Number(this.defaultFee), fees, this.freeShipping)
       .pipe(finalize(() => (this.saving = false)))
       .subscribe((settings) => {
         this.apply(settings);
@@ -146,6 +148,7 @@ export class ShippingSettingsComponent implements OnInit {
       this.schedule[day] = new Set(settings.schedule.find((item) => item.weekday === day)?.governorates ?? []);
     }
     this.defaultFee = settings.default_fee;
+    this.freeShipping = !!settings.free_shipping_for_customers;
     this.fees = {};
     for (const governorate of this.governorates) {
       this.fees[governorate.value] = settings.fees.find((fee) => fee.governorate === governorate.value)?.fee ?? null;
@@ -159,6 +162,6 @@ export class ShippingSettingsComponent implements OnInit {
   }
 
   private serializeFees(): string {
-    return JSON.stringify([this.defaultFee, this.fees]);
+    return JSON.stringify([this.defaultFee, this.fees, this.freeShipping]);
   }
 }

@@ -61,6 +61,7 @@ export class OrderActionComponent {
   products: Product[] = [];
   activeProducts: Product[] = [];
   private collectionEdited = false;
+  private deliveryShippingEdited = false;
 
   constructor() {
     const order = this.order;
@@ -86,10 +87,14 @@ export class OrderActionComponent {
     };
 
     this.deliveryLines = order?.lines.map(line => ({ ...line, delivered_quantity: line.quantity })) ?? [];
-    this.deliveryShipping = order?.shipping_fee ?? 0;
-    this.collection = Math.max(0, this.netExpected);
+    // No customer shipping on the order (e.g. a storefront order): it starts as the carrier cost,
+    // unless the store has free shipping (checked below). The merchant can change it.
+    this.deliveryShipping = order?.shipping_fee || order?.carrier_shipping_cost || 0;
+    // The collected amount starts as what the customer pays (products + shipping); the merchant can change it.
+    this.collection = this.deliveryTotal;
     if (this.mode === 'create' || this.mode === 'edit') this.loadProducts();
     if (this.mode === 'create') this.loadShippingSettings();
+    if (this.mode === 'delivery' && order && !order.shipping_fee) this.applyFreeShipping();
   }
 
   // New order: the shipping fee and the carrier cost follow the fee of the chosen governorate
@@ -102,6 +107,24 @@ export class OrderActionComponent {
       },
       error: () => undefined,
     });
+  }
+
+  // Delivery of an order without customer shipping: a store with free shipping keeps it at 0
+  private applyFreeShipping(): void {
+    this.shippingSettings.getCached().pipe(take(1)).subscribe({
+      next: settings => {
+        if (!settings.free_shipping_for_customers || this.deliveryShippingEdited) return;
+        this.deliveryShipping = 0;
+        this.updateDelivery();
+      },
+      error: () => undefined,
+    });
+  }
+
+  setDeliveryShipping(fee: number | null): void {
+    this.deliveryShipping = fee;
+    this.deliveryShippingEdited = true;
+    this.updateDelivery();
   }
 
   onGovernorateChange(governorate: string): void {
@@ -118,7 +141,7 @@ export class OrderActionComponent {
     if (this.mode !== 'create' || !this.shipping) return;
     const fee = ShippingSettingsService.feeFor(this.shipping, this.formModel.governorate);
     this.formModel.carrier_shipping_cost = fee;
-    if (!this.shippingFeeEdited) this.formModel.shipping_fee = fee;
+    if (!this.shippingFeeEdited) this.formModel.shipping_fee = this.shipping.free_shipping_for_customers ? 0 : fee;
   }
 
   // The unit price of a quantity package of the product, when the quantity matches one.
@@ -158,7 +181,7 @@ export class OrderActionComponent {
   }
 
   get collectionDifference(): number {
-    return roundMoney((this.collection ?? 0) - this.netExpected);
+    return roundMoney((this.collection ?? 0) - this.deliveryTotal);
   }
 
   get deliveryHasItems(): boolean {
@@ -213,7 +236,7 @@ export class OrderActionComponent {
   }
 
   updateDelivery(): void {
-    if (!this.collectionEdited) this.collection = Math.max(0, this.netExpected);
+    if (!this.collectionEdited) this.collection = this.deliveryTotal;
   }
 
   setCollection(amount: number | null): void {

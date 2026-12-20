@@ -15,6 +15,7 @@ export const EndPoints = {
   STORE_PRODUCTS: '/store/products',
   STORE_CATEGORIES: '/store/categories',
   STORE_ORDERS: '/store/orders',
+  STORE_SHIPPING_FEES: '/store/orders/shipping-fees',
 };
 
 export type EndpointsType = typeof EndPoints;
